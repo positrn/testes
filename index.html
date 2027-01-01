@@ -596,7 +596,7 @@
       const TILE = 48;
       const FIXED_DT = 1 / 60;
 
-      // Responsive, forgiving Mario-style movement physics
+      // Responsive, forgiving Mario-style movement physics + wall-slide/wall-jump
       const PHYS = {
         GRAV: 1520,
         APEX_GRAV_MULT: 0.70,
@@ -612,6 +612,11 @@
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13,
         CORNER_NUDGE: 9,
+        WALL_SLIDE_MAX: 140,
+        WALL_JUMP_X: 335,
+        WALL_JUMP_Y: -595,
+        WALL_COYOTE: 0.12,
+        WALL_LOCK: 0.11,
         STOMP_BOUNCE: -495,
         STOMP_HIGH: -635,
         SPRING_VEL: -940,
@@ -619,23 +624,22 @@
       };
 
       // Clean minimalist rounded recon-bot palettes (rust-orange, mech-olive, scrap-teal, hazard-ochre)
-      const AVATARS = [
-        { name: "Rust",  body: "#E46D3A", shade: "#B34B22", hi: "#FF9F70", accent: "#E9DFC8", visor: "#242D2B", eye: "#9EF6E8", style: "band" },
-        { name: "Olive", body: "#74A36E", shade: "#4E774A", hi: "#A6D19E", accent: "#F2A861", visor: "#232B26", eye: "#FFE28A", style: "stripe" },
-        { name: "Steel", body: "#5DA6B8", shade: "#3B7A8C", hi: "#9AD2E0", accent: "#F2D7A0", visor: "#1F2A2E", eye: "#FFF2B3", style: "pill" },
-        { name: "Ochre", body: "#E6AD47", shade: "#B57D20", hi: "#FFD480", accent: "#E8ECE8", visor: "#2B2620", eye: "#8FF2E2", style: "duo" }
+      const BOT_PALETTES = [
+        { name: "Rust",  body: "#E46D3A", hi: "#F4976C", shade: "#B4471F", visor: "#232B29", eye: "#FFF2C8", foot: "#6D3520" },
+        { name: "Moss",  body: "#74A36E", hi: "#9DC696", shade: "#4E7749", visor: "#202A25", eye: "#E8FFDA", foot: "#385634" },
+        { name: "Teal",  body: "#5FA9B8", hi: "#8CCAD6", shade: "#3E7B89", visor: "#1D282C", eye: "#D8FBFF", foot: "#2D5A66" },
+        { name: "Ochre", body: "#E8AE4C", hi: "#F8CE7D", shade: "#B87E25", visor: "#28241E", eye: "#FFF6D6", foot: "#7C5218" }
       ];
 
       /* =========================================================================
-         2. COMPACT WASTELAND LEVEL DATA (64 x 16)
-            G = Auto-rounded moss/concrete ground
-            # = Auto-rounded salvaged alloy solid block
-            P = Smooth rounded semisolid catwalk (dips when landed on)
-            M = Pneumatic rust-orange jump piston
-            C = Glowing amber energy cell
-            1,2 = Player spawns
-            E = Scrap walker, S = Coolant blob, T = Armored shell bot
-            B = Extraction signal beacon (Goal)
+         2. COMPACT TEST COURSE WITH WALL-JUMP SHAFTS
+         Legend:
+           G = Mossy Concrete Ground    # = Weathered Steel Block (wall-jumpable)
+           P = Semisolid Catwalk        M = Pneumatic Jump Piston
+           C = Energy Cell              E = Scrap Walker
+           S = Coolant Slime            T = Armored Shell Bot
+           1 = P1 Spawn                 2 = P2 Spawn
+           B = Extraction Beacon (Goal)
          ========================================================================= */
       const RAW_LEVEL = [
         "................................................................",
@@ -644,100 +648,30 @@
         "................................................................",
         "................................................................",
         "....................................CCC.........................",
-        "......................CCC..........PPPPP........................",
-        ".....................PPPP.......................................",
-        ".............CCC.........................CCC....................",
-        "............PPPP.........................###...CCC..............",
-        "......CCC.....................................PPPP..............",
-        "..........................T...............................B.....",
-        "...1.2...##..E......M...GGGG..###...M..E...S.....T...GGGGGGGGGGG",
+        "...........C..........CCC..........PPPPP........................",
+        "..........CCC........PPPP..................C....................",
+        ".............#...........................#...#..................",
+        ".............#...........................#...#.CCC..............",
+        ".............#...........................#...#PPPP..............",
+        ".........#................T..............#................B.....",
+        "...1.2...#...E......M...GGGG..###...M..E...S.....T...GGGGGGGGGGG",
         "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG",
         "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG",
         "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG"
       ];
 
       const LEVEL_ROWS = RAW_LEVEL.length;
-      const LEVEL_COLS = 64;
-      const LEVEL_W = LEVEL_COLS * TILE;
-      const LEVEL_H = LEVEL_ROWS * TILE;
+      const LEVEL_COLS = RAW_LEVEL[0].length;
+      const WORLD_W = LEVEL_COLS * TILE;
+      const WORLD_H = LEVEL_ROWS * TILE;
 
       /* =========================================================================
-         3. UTILITIES (Math, Hashing, Smooth Rounded Rects, Clipboard)
-         ========================================================================= */
-      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const approach = (v, target, delta) => (v < target ? Math.min(v + delta, target) : Math.max(v - delta, target));
-
-      function hash2(x, y) {
-        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-        return s - Math.floor(s);
-      }
-
-      // Safe rounded rect path helper supporting uniform radius or [tl, tr, br, bl]
-      function roundedRectPath(ctx, x, y, w, h, r) {
-        let tl, tr, br, bl;
-        if (Array.isArray(r)) {
-          [tl, tr, br, bl] = r;
-        } else {
-          tl = tr = br = bl = r;
-        }
-        const maxR = Math.max(0, Math.min(w * 0.5, h * 0.5));
-        tl = Math.min(tl, maxR);
-        tr = Math.min(tr, maxR);
-        br = Math.min(br, maxR);
-        bl = Math.min(bl, maxR);
-
-        ctx.beginPath();
-        ctx.moveTo(x + tl, y);
-        ctx.lineTo(x + w - tr, y);
-        if (tr > 0) ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
-        ctx.lineTo(x + w, y + h - br);
-        if (br > 0) ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
-        ctx.lineTo(x + bl, y + h);
-        if (bl > 0) ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
-        ctx.lineTo(x, y + tl);
-        if (tl > 0) ctx.quadraticCurveTo(x, y, x + tl, y);
-        ctx.closePath();
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-      }
-
-      // iFrame-safe clipboard helper using execCommand('copy')
-      function copyTextSafe(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try {
-          ok = document.execCommand("copy");
-        } catch (_) {
-          ok = false;
-        }
-        document.body.removeChild(ta);
-        return ok;
-      }
-
-      /* =========================================================================
-         4. PROCEDURAL WEB AUDIO SYNTH (Zero external audio assets)
+         3. PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL FILES)
          ========================================================================= */
       class SoundEngine {
         constructor() {
           this.ctx = null;
           this.muted = false;
-          this.coinCombo = 0;
-          this.lastCoinTime = 0;
         }
 
         unlock() {
@@ -753,6 +687,10 @@
           } catch (_) {}
         }
 
+        jitter(f, pct = 0.05) {
+          return f * (1 + (Math.random() * 2 - 1) * pct);
+        }
+
         tone(type, f0, f1, dur, vol = 0.12, delay = 0) {
           if (this.muted || !this.ctx) return;
           try {
@@ -760,9 +698,9 @@
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = type;
-            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.setValueAtTime(Math.max(20, f0), now);
             if (f1 !== f0) {
-              osc.frequency.exponentialRampToValueAtTime(Math.max(30, f1), now + dur);
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
             }
             gain.gain.setValueAtTime(0.0001, now);
             gain.gain.linearRampToValueAtTime(vol, now + 0.012);
@@ -774,74 +712,333 @@
           } catch (_) {}
         }
 
-        jitter(base) {
-          return base * (0.95 + Math.random() * 0.10);
-        }
-
         jump() {
           this.unlock();
           this.tone("sine", this.jitter(230), this.jitter(510), 0.13, 0.11);
           this.tone("triangle", this.jitter(170), this.jitter(360), 0.09, 0.05);
         }
 
+        wallJump() {
+          this.unlock();
+          this.tone("sine", this.jitter(280), this.jitter(590), 0.12, 0.10);
+          this.tone("triangle", this.jitter(190), this.jitter(420), 0.08, 0.05);
+        }
+
         land() {
           this.unlock();
-          this.tone("sine", this.jitter(130), 62, 0.07, 0.06);
+          this.tone("triangle", this.jitter(140), this.jitter(68), 0.07, 0.06);
         }
 
-        coin() {
+        coin(combo = 0) {
           this.unlock();
-          const now = performance.now();
-          this.coinCombo = (now - this.lastCoinTime < 950) ? Math.min(this.coinCombo + 1, 7) : 0;
-          this.lastCoinTime = now;
-          const semitone = Math.pow(2, this.coinCombo / 12);
-          const f = 587 * semitone;
-          this.tone("triangle", f, f * 1.01, 0.11, 0.10);
-          this.tone("sine", f * 1.5, f * 1.51, 0.15, 0.08, 0.045);
+          const step = Math.pow(1.06, Math.min(combo, 10));
+          this.tone("sine", 620 * step, 740 * step, 0.09, 0.09, 0);
+          this.tone("sine", 930 * step, 1080 * step, 0.14, 0.09, 0.055);
         }
 
-        stomp() {
+        stomp(combo = 0) {
           this.unlock();
-          this.tone("sine", this.jitter(190), this.jitter(440), 0.10, 0.12);
-          this.tone("triangle", 110, 58, 0.08, 0.08);
+          const step = Math.pow(1.09, Math.min(combo, 8));
+          this.tone("triangle", 220 * step, 100 * step, 0.09, 0.12);
+          this.tone("sine", 340 * step, 620 * step, 0.12, 0.09, 0.02);
         }
 
         spring() {
           this.unlock();
-          this.tone("sine", 190, 740, 0.22, 0.13);
-          this.tone("triangle", 260, 560, 0.16, 0.06, 0.04);
+          this.tone("sine", 190, 740, 0.24, 0.13);
+          this.tone("triangle", 150, 520, 0.19, 0.07, 0.03);
         }
 
-        headBounce() {
+        bubble() {
           this.unlock();
-          this.tone("sine", 340, 680, 0.15, 0.11);
-        }
-
-        bubblePop() {
-          this.unlock();
-          this.tone("sine", 360, 760, 0.09, 0.10);
+          this.tone("sine", 380, 660, 0.12, 0.09);
+          this.tone("sine", 660, 920, 0.09, 0.06, 0.07);
         }
 
         hurt() {
           this.unlock();
-          this.tone("sawtooth", 240, 95, 0.20, 0.07);
-          this.tone("sine", 160, 70, 0.22, 0.08);
+          this.tone("sawtooth", 240, 95, 0.19, 0.07);
+          this.tone("triangle", 180, 70, 0.22, 0.08, 0.03);
         }
 
-        goalBell() {
+        goal() {
           this.unlock();
-          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const notes = [440, 554.37, 659.25, 880];
           notes.forEach((n, i) => {
-            this.tone("triangle", n, n, 0.34, 0.11, i * 0.085);
-            this.tone("sine", n * 2, n * 2, 0.22, 0.04, i * 0.085);
+            this.tone("sine", n, n * 1.01, 0.26, 0.10, i * 0.085);
+            this.tone("triangle", n * 0.5, n * 0.5, 0.22, 0.05, i * 0.085);
           });
+        }
+
+        click() {
+          this.unlock();
+          this.tone("sine", 500, 640, 0.045, 0.06);
         }
       }
 
       const audio = new SoundEngine();
 
       /* =========================================================================
-         5. INPUT SYSTEM (A/D + Space for P1, Arrows for P2, Touch Support)
+         4. MATH & ROUNDED GEOMETRY HELPERS
+         ========================================================================= */
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const approach = (v, target, delta) => (v < target ? Math.min(v + delta, target) : Math.max(v - delta, target));
+
+      function rrect(ctx, x, y, w, h, r) {
+        let tl, tr, br, bl;
+        if (typeof r === "number") {
+          tl = tr = br = bl = Math.min(r, w * 0.5, h * 0.5);
+        } else {
+          tl = r.tl || 0;
+          tr = r.tr || 0;
+          br = r.br || 0;
+          bl = r.bl || 0;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x + tl, y);
+        ctx.lineTo(x + w - tr, y);
+        if (tr) ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+        ctx.lineTo(x + w, y + h - br);
+        if (br) ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+        ctx.lineTo(x + bl, y + h);
+        if (bl) ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+        ctx.lineTo(x, y + tl);
+        if (tl) ctx.quadraticCurveTo(x, y, x + tl, y);
+        ctx.closePath();
+      }
+
+      /* =========================================================================
+         5. WORLD STATE & LEVEL PARSER
+         ========================================================================= */
+      const world = {
+        mode: "1p", // "1p" | "2p" | "online"
+        time: 0,
+        coins: 0,
+        coinCombo: 0,
+        coinComboTimer: 0,
+        goalReached: false,
+        goalTimer: 0,
+        grid: [],
+        platforms: [],
+        springs: [],
+        cellItems: [],
+        enemies: [],
+        particles: [],
+        floatTexts: [],
+        goal: { x: 0, y: 0, glow: 0 },
+        spawns: [
+          { x: 3 * TILE, y: 11 * TILE },
+          { x: 5 * TILE, y: 11 * TILE }
+        ],
+        players: [],
+        remotePlayers: new Map(),
+        cam: { x: 0, y: 0, zoom: 1, shake: 0 },
+        bgClouds: [],
+        dustMotes: [],
+        bgMechs: []
+      };
+
+      // Generate atmospheric parallax elements once
+      function initScenery() {
+        world.bgClouds = [
+          { x: 140,  y: 92,  w: 170, h: 46, speed: 6.5, alpha: 0.34 },
+          { x: 520,  y: 66,  w: 220, h: 52, speed: 4.5, alpha: 0.28 },
+          { x: 960,  y: 115, w: 190, h: 44, speed: 8.0, alpha: 0.30 },
+          { x: 1440, y: 80,  w: 240, h: 54, speed: 5.2, alpha: 0.25 },
+          { x: 1920, y: 122, w: 175, h: 42, speed: 7.2, alpha: 0.32 },
+          { x: 2420, y: 74,  w: 215, h: 48, speed: 5.8, alpha: 0.27 }
+        ];
+
+        world.dustMotes = [];
+        for (let i = 0; i < 36; i++) {
+          world.dustMotes.push({
+            x: Math.random() * 1800,
+            y: Math.random() * 720,
+            r: 1.4 + Math.random() * 2.4,
+            vx: 8 + Math.random() * 14,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        world.bgMechs = [
+          { x: 260,  scale: 1.05, tilt: -0.10, tint: "olive", optic: "#F4B852", phase: 0.4 },
+          { x: 890,  scale: 1.32, tilt:  0.07, tint: "rust",  optic: "#6EE0D8", phase: 1.8 },
+          { x: 1580, scale: 0.96, tilt: -0.14, tint: "olive", optic: "#F4B852", phase: 3.1 },
+          { x: 2220, scale: 1.20, tilt:  0.09, tint: "rust",  optic: "#F28B50", phase: 4.5 }
+        ];
+      }
+
+      function createPlayer(id, slot, paletteIndex, spawn) {
+        const pal = BOT_PALETTES[paletteIndex % BOT_PALETTES.length];
+        return {
+          id,
+          slot,
+          paletteIndex,
+          pal,
+          x: spawn.x,
+          y: spawn.y,
+          prevX: spawn.x,
+          prevY: spawn.y,
+          w: 30,
+          h: 38,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          grounded: false,
+          coyote: 0,
+          jumpBuf: 0,
+          prevJumpHeld: false,
+          wallCoyote: 0,
+          lastWallDir: 0,
+          wallSlideDir: 0,
+          wallLock: 0,
+          sx: 1,
+          sy: 1,
+          svx: 0,
+          svy: 0,
+          tilt: 0,
+          runCycle: 0,
+          stompCombo: 0,
+          invuln: 0,
+          bubble: false,
+          bubbleTimer: 0,
+          goalDone: false
+        };
+      }
+
+      function buildLevel() {
+        world.grid = RAW_LEVEL.map((row) => row.split(""));
+        world.platforms = [];
+        world.springs = [];
+        world.cellItems = [];
+        world.enemies = [];
+        world.particles = [];
+        world.floatTexts = [];
+        world.coins = 0;
+        world.coinCombo = 0;
+        world.coinComboTimer = 0;
+        world.goalReached = false;
+        world.goalTimer = 0;
+
+        const platPalette = [
+          { top: "#7D9B76", body: "#4E5F52", shade: "#39473D" },
+          { top: "#CE7648", body: "#844A32", shade: "#5D3322" },
+          { top: "#6A949E", body: "#466068", shade: "#33474D" }
+        ];
+
+        // Parse contiguous horizontal semisolid catwalks ("P")
+        let platIdx = 0;
+        for (let r = 0; r < LEVEL_ROWS; r++) {
+          let c = 0;
+          while (c < LEVEL_COLS) {
+            if (world.grid[r][c] === "P") {
+              const startC = c;
+              while (c < LEVEL_COLS && world.grid[r][c] === "P") {
+                world.grid[r][c] = ".";
+                c++;
+              }
+              world.platforms.push({
+                x: startC * TILE,
+                y: r * TILE + 4,
+                w: (c - startC) * TILE,
+                h: 22,
+                dip: 0,
+                dipVel: 0,
+                colors: platPalette[platIdx % platPalette.length]
+              });
+              platIdx++;
+            } else {
+              c++;
+            }
+          }
+        }
+
+        // Parse entities & props
+        let cellId = 0;
+        let enemyId = 0;
+        for (let r = 0; r < LEVEL_ROWS; r++) {
+          for (let c = 0; c < LEVEL_COLS; c++) {
+            const ch = world.grid[r][c];
+            const px = c * TILE;
+            const py = r * TILE;
+
+            if (ch === "1") {
+              world.spawns[0] = { x: px + 9, y: py + TILE - 38 };
+              world.grid[r][c] = ".";
+            } else if (ch === "2") {
+              world.spawns[1] = { x: px + 9, y: py + TILE - 38 };
+              world.grid[r][c] = ".";
+            } else if (ch === "C") {
+              world.cellItems.push({
+                id: cellId++,
+                x: px + TILE * 0.5,
+                y: py + TILE * 0.5,
+                collected: false,
+                phase: c * 0.55 + r * 0.35
+              });
+              world.grid[r][c] = ".";
+            } else if (ch === "M") {
+              world.springs.push({
+                x: px + 4,
+                y: py + TILE - 28,
+                w: TILE - 8,
+                h: 28,
+                squash: 0,
+                squashVel: 0
+              });
+              world.grid[r][c] = ".";
+            } else if (ch === "E" || ch === "S" || ch === "T") {
+              const type = ch === "E" ? "walker" : ch === "S" ? "slime" : "shell";
+              world.enemies.push({
+                id: enemyId++,
+                type,
+                x: px + 8,
+                y: py + TILE - 32,
+                prevX: px + 8,
+                prevY: py + TILE - 32,
+                w: 32,
+                h: 32,
+                vx: type === "slime" ? -52 : -68,
+                vy: 0,
+                facing: -1,
+                alive: true,
+                state: "walk", // "walk" | "shellIdle" | "shellSlide"
+                hopTimer: 0.7 + (enemyId % 3) * 0.35,
+                sx: 1,
+                sy: 1,
+                phase: enemyId * 1.1
+              });
+              world.grid[r][c] = ".";
+            } else if (ch === "B") {
+              world.goal = {
+                x: px + TILE * 0.5,
+                y: (r + 1) * TILE,
+                glow: 0
+              };
+              world.grid[r][c] = ".";
+            }
+          }
+        }
+
+        // Spawn local player(s) according to active mode
+        world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
+        if (world.mode === "2p") {
+          world.players.push(createPlayer("local-p2", 1, 1, world.spawns[1]));
+        }
+
+        updateHudCoins();
+        hideGoalBanner();
+
+        // Center camera nicely on spawn
+        world.cam.x = Math.max(0, world.players[0].x - 240);
+        world.cam.y = Math.max(0, world.players[0].y - 320);
+        world.cam.zoom = 1;
+        world.cam.shake = 0;
+      }
+
+      /* =========================================================================
+         6. INPUT SYSTEM (A / D + SPACE FOR P1, ARROWS FOR P2, TOUCH)
          ========================================================================= */
       const keys = Object.create(null);
       const touchState = { left: false, right: false, jump: false };
@@ -854,9 +1051,10 @@
         }
         keys[code] = true;
         audio.unlock();
-        if (code === "KeyR") {
-          resetLevel();
-          showToast("Level reset");
+        if (code === "KeyR" && !e.repeat) {
+          buildLevel();
+          showToast("Sector Reset");
+          audio.click();
         }
       });
 
@@ -869,274 +1067,35 @@
         touchState.left = touchState.right = touchState.jump = false;
       });
 
-      function setupTouchControls() {
-        const panel = document.getElementById("touch-controls");
-        const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        if (isCoarse || "ontouchstart" in window) {
-          panel.classList.add("visible");
-        }
-
-        const bindBtn = (id, prop) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const set = (on, e) => {
-            if (e) e.preventDefault();
-            touchState[prop] = on;
-            el.classList.toggle("pressed", on);
-            if (on) audio.unlock();
-          };
-          el.addEventListener("touchstart", (e) => set(true, e), { passive: false });
-          el.addEventListener("touchend", (e) => set(false, e), { passive: false });
-          el.addEventListener("touchcancel", (e) => set(false, e), { passive: false });
-          el.addEventListener("mousedown", (e) => set(true, e));
-          window.addEventListener("mouseup", () => set(false));
-        };
-
-        bindBtn("touch-left", "left");
-        bindBtn("touch-right", "right");
-        bindBtn("touch-jump", "jump");
-      }
-
       function readInputForPlayer(slot) {
-        if (slot === 0) {
-          const allowArrows = world.mode !== "2p";
-          const left = !!(keys.KeyA || touchState.left || (allowArrows && keys.ArrowLeft));
-          const right = !!(keys.KeyD || touchState.right || (allowArrows && keys.ArrowRight));
-          const jump = !!(keys.Space || touchState.jump);
-          return { left, right, jump };
-        }
-        return {
-          left: !!keys.ArrowLeft,
-          right: !!keys.ArrowRight,
-          jump: !!keys.ArrowUp
-        };
-      }
-
-      /* =========================================================================
-         6. WORLD & ENTITY CREATION
-         ========================================================================= */
-      const world = {
-        mode: "1p", // "1p" | "2p" | "online"
-        time: 0,
-        grid: [],
-        platforms: [],
-        springs: [],
-        coins: [],
-        enemies: [],
-        players: [],
-        remotes: new Map(),
-        particles: [],
-        clouds: [],
-        spawns: [{ x: 3 * TILE, y: 12 * TILE }, { x: 5 * TILE, y: 12 * TILE }],
-        goalBell: { x: 59 * TILE, y: 11 * TILE, angle: 0, angVel: 0, rungBy: null },
-        goalReached: false,
-        scoreCoins: 0,
-        cam: { x: 0, y: 0, zoom: 1, shake: 0 },
-        hitStop: 0
-      };
-
-      function createPlayer(id, slot, avatarIdx, x, y, isLocal = true) {
-        const av = AVATARS[avatarIdx % AVATARS.length];
-        return {
-          id,
-          slot,
-          avatarIdx: avatarIdx % AVATARS.length,
-          avatar: av,
-          isLocal,
-          x,
-          y,
-          prevX: x,
-          prevY: y,
-          w: 30,
-          h: 34,
-          vx: 0,
-          vy: 0,
-          facing: 1,
-          grounded: false,
-          coyote: 0,
-          jumpBuf: 0,
-          prevJumpHeld: false,
-          sx: 1,
-          sy: 1,
-          sxVel: 0,
-          syVel: 0,
-          tilt: 0,
-          runPhase: 0,
-          blinkTimer: 1.5 + Math.random() * 2.5,
-          blinkDur: 0,
-          happyTimer: 0,
-          invuln: 0,
-          inBubble: false,
-          bubbleTimer: 0,
-          shadowY: y + 34,
-          shadowAlpha: 1,
-          stompCombo: 0,
-          // Remote interpolation targets
-          tx: x,
-          ty: y,
-          tvx: 0,
-          tvy: 0
-        };
-      }
-
-      function buildLevel() {
-        world.grid = [];
-        world.platforms = [];
-        world.springs = [];
-        world.coins = [];
-        world.enemies = [];
-        world.particles = [];
-        world.goalReached = false;
-        world.scoreCoins = 0;
-        world.hitStop = 0;
-
-        // Parse 64x16 grid safely
-        for (let r = 0; r < LEVEL_ROWS; r++) {
-          const raw = (RAW_LEVEL[r] || "").padEnd(LEVEL_COLS, ".").slice(0, LEVEL_COLS);
-          const row = [];
-          for (let c = 0; c < LEVEL_COLS; c++) {
-            const ch = raw[c];
-            const wx = c * TILE;
-            const wy = r * TILE;
-
-            if (ch === "G" || ch === "#") {
-              row.push(ch);
-            } else {
-              row.push(".");
-              if (ch === "1") world.spawns[0] = { x: wx + 9, y: wy + TILE - 34 };
-              else if (ch === "2") world.spawns[1] = { x: wx + 9, y: wy + TILE - 34 };
-              else if (ch === "C") {
-                world.coins.push({
-                  id: `c_${c}_${r}`,
-                  x: wx + TILE * 0.5,
-                  y: wy + TILE * 0.5,
-                  taken: false,
-                  phase: c * 0.55 + r * 0.3
-                });
-              } else if (ch === "M") {
-                world.springs.push({
-                  id: `m_${c}_${r}`,
-                  x: wx + 4,
-                  y: wy + TILE - 26,
-                  w: TILE - 8,
-                  h: 26,
-                  sx: 1,
-                  sy: 1,
-                  sxV: 0,
-                  syV: 0
-                });
-              } else if (ch === "E" || ch === "S" || ch === "T") {
-                const kind = ch === "E" ? "puff" : ch === "S" ? "slime" : "shell";
-                world.enemies.push({
-                  id: `e_${c}_${r}`,
-                  kind,
-                  x: wx + 6,
-                  y: wy + TILE - 32,
-                  prevX: wx + 6,
-                  prevY: wy + TILE - 32,
-                  w: 36,
-                  h: 32,
-                  vx: kind === "slime" ? 0 : -72,
-                  vy: 0,
-                  dir: -1,
-                  alive: true,
-                  squished: 0,
-                  state: "walk", // "walk" | "shell" | "slide"
-                  phase: Math.random() * Math.PI * 2,
-                  hopTimer: 0.7 + Math.random() * 0.9,
-                  sx: 1,
-                  sy: 1
-                });
-              } else if (ch === "B") {
-                world.goalBell = {
-                  x: wx + TILE * 0.5,
-                  y: wy,
-                  angle: 0,
-                  angVel: 0,
-                  rungBy: null
-                };
-              }
-            }
-          }
-          world.grid.push(row);
-        }
-
-        // Group adjacent 'P' semisolid tiles into weathered steel/olive/rust rounded catwalks
-        const platColors = [
-          { top: "#EA9468", body: "#CF683B", lip: "#9C4623" },
-          { top: "#9AB88E", body: "#6F9167", lip: "#4E6A48" },
-          { top: "#8EB5BC", body: "#5E8690", lip: "#40616A" }
-        ];
-        let pIdx = 0;
-        for (let r = 0; r < LEVEL_ROWS; r++) {
-          const raw = (RAW_LEVEL[r] || "").padEnd(LEVEL_COLS, ".").slice(0, LEVEL_COLS);
-          let c = 0;
-          while (c < LEVEL_COLS) {
-            if (raw[c] === "P") {
-              const start = c;
-              while (c < LEVEL_COLS && raw[c] === "P") c++;
-              world.platforms.push({
-                x: start * TILE,
-                y: r * TILE,
-                w: (c - start) * TILE,
-                h: 20,
-                dip: 0,
-                dipVel: 0,
-                palette: platColors[pIdx % platColors.length]
-              });
-              pIdx++;
-            } else {
-              c++;
-            }
-          }
-        }
-
-        // Soft drifting ash & dust clouds
-        world.clouds = [];
-        for (let i = 0; i < 11; i++) {
-          world.clouds.push({
-            x: i * 260 + hash2(i, 1) * 140,
-            y: 55 + hash2(i, 2) * 155,
-            scale: 0.72 + hash2(i, 3) * 0.65,
-            speed: 8 + hash2(i, 4) * 12
-          });
-        }
-
-        spawnLocalPlayers();
-        updateHudCoins();
-        document.getElementById("goal-banner").classList.remove("show");
-      }
-
-      function spawnLocalPlayers() {
-        world.players = [];
-        const p1 = createPlayer("local-p1", 0, 0, world.spawns[0].x, world.spawns[0].y, true);
-        world.players.push(p1);
         if (world.mode === "2p") {
-          const p2 = createPlayer("local-p2", 1, 1, world.spawns[1].x, world.spawns[1].y, true);
-          world.players.push(p2);
+          if (slot === 0) {
+            return {
+              left: !!keys["KeyA"] || touchState.left,
+              right: !!keys["KeyD"] || touchState.right,
+              jump: !!keys["Space"] || touchState.jump
+            };
+          }
+          return {
+            left: !!keys["ArrowLeft"],
+            right: !!keys["ArrowRight"],
+            jump: !!keys["ArrowUp"]
+          };
         }
-        // Snap camera immediately on fresh load
-        world.cam.x = Math.max(0, p1.x - viewW * 0.35);
-        world.cam.y = Math.max(0, LEVEL_H - viewH);
-      }
-
-      function resetLevel(fromNet = false) {
-        buildLevel();
-        if (!fromNet && world.mode === "online") {
-          net.broadcastEvent({ type: "reset" });
-        }
-      }
-
-      function updateHudCoins() {
-        const el = document.getElementById("hud-coins");
-        if (el) el.textContent = String(world.scoreCoins);
+        // 1P & Online: A/D + Space (Arrow Left/Right also work comfortably)
+        return {
+          left: !!keys["KeyA"] || !!keys["ArrowLeft"] || touchState.left,
+          right: !!keys["KeyD"] || !!keys["ArrowRight"] || touchState.right,
+          jump: !!keys["Space"] || touchState.jump
+        };
       }
 
       /* =========================================================================
-         7. PARTICLES & JUICE EFFECTS
+         7. PARTICLES & JUICE EFFECTS (ZERO CAMERA SHAKE)
          ========================================================================= */
-      function addShake(amount) {
-        world.cam.shake = Math.min(12, world.cam.shake + amount);
+      function addShake() {
+        // Camera shake disabled for smooth, eye-friendly viewing
+        world.cam.shake = 0;
       }
 
       function triggerSquish(p, sx, sy) {
@@ -1144,160 +1103,182 @@
         p.sy = sy;
       }
 
-      function spawnDust(x, y, count = 5, color = "rgba(222, 206, 184, 0.78)") {
+      function spawnDust(x, y, count = 4, color = "rgba(218, 206, 186, 0.72)") {
         for (let i = 0; i < count; i++) {
-          const ang = -Math.PI * (0.15 + Math.random() * 0.7);
-          const spd = 35 + Math.random() * 90;
+          const ang = -Math.PI * (0.12 + Math.random() * 0.76);
+          const spd = 25 + Math.random() * 72;
           world.particles.push({
-            kind: "puff",
             x: x + (Math.random() - 0.5) * 14,
-            y: y + (Math.random() - 0.5) * 6,
+            y: y - 2,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd * 0.55 - 12,
+            vy: Math.sin(ang) * spd * 0.55 - 10,
             r: 4 + Math.random() * 5,
-            life: 0.32 + Math.random() * 0.22,
-            maxLife: 0.54,
-            color
+            life: 0.34 + Math.random() * 0.22,
+            maxLife: 0.52,
+            color,
+            kind: "puff"
           });
         }
       }
 
-      function spawnSparkles(x, y, count = 8, color = "#FFD678") {
+      function spawnSparkles(x, y, color = "#FFD670", count = 7) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-          const spd = 65 + Math.random() * 115;
+          const spd = 55 + Math.random() * 115;
           world.particles.push({
-            kind: "spark",
             x,
             y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 30,
-            r: 3.5 + Math.random() * 3,
-            life: 0.38 + Math.random() * 0.22,
-            maxLife: 0.6,
-            color
+            vy: Math.sin(ang) * spd - 35,
+            r: 3.5 + Math.random() * 3.5,
+            life: 0.42 + Math.random() * 0.24,
+            maxLife: 0.66,
+            color,
+            kind: "spark"
           });
         }
       }
 
-      function spawnConfetti(x, y, count = 42) {
-        const colors = ["#E46D3A", "#7CECE0", "#F4B852", "#88BD7C", "#F2E9DC"];
-        for (let i = 0; i < count; i++) {
-          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.1;
-          const spd = 160 + Math.random() * 320;
-          world.particles.push({
-            kind: "confetti",
-            x,
-            y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 70,
-            r: 4 + Math.random() * 4,
-            life: 1.1 + Math.random() * 0.8,
-            maxLife: 1.9,
-            color: colors[i % colors.length],
-            rot: Math.random() * Math.PI * 2,
-            rotV: (Math.random() - 0.5) * 12
-          });
-        }
-      }
-
-      function updateParticles(dt) {
-        for (let i = world.particles.length - 1; i >= 0; i--) {
-          const pt = world.particles[i];
-          pt.life -= dt;
-          if (pt.life <= 0) {
-            world.particles.splice(i, 1);
-            continue;
-          }
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          if (pt.kind === "confetti") {
-            pt.vy += 520 * dt;
-            pt.vx *= 0.985;
-            pt.rot += pt.rotV * dt;
-          } else if (pt.kind === "spark") {
-            pt.vy += 260 * dt;
-            pt.vx *= 0.95;
-          } else {
-            pt.vx *= 0.92;
-            pt.vy *= 0.92;
-          }
-        }
+      function spawnFloatText(x, y, text, color = "#FFF0C2") {
+        world.floatTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
       }
 
       /* =========================================================================
-         8. TILE COLLISION HELPERS
+         8. TILE & WALL COLLISION QUERIES
          ========================================================================= */
       function isSolidTile(c, r) {
         if (c < 0 || c >= LEVEL_COLS) return true;
-        if (r < 0) return false;
-        if (r >= LEVEL_ROWS) return false;
+        if (r < 0 || r >= LEVEL_ROWS) return false;
         const ch = world.grid[r][c];
         return ch === "G" || ch === "#";
       }
 
+      function isWallTile(c, r) {
+        if (c < 0 || c >= LEVEL_COLS || r < 0 || r >= LEVEL_ROWS) return false;
+        const ch = world.grid[r][c];
+        return ch === "G" || ch === "#";
+      }
+
+      function touchingWall(p, dir) {
+        const probeX = dir > 0 ? p.x + p.w + 2.5 : p.x - 2.5;
+        const col = Math.floor(probeX / TILE);
+        const topR = Math.floor((p.y + 6) / TILE);
+        const botR = Math.floor((p.y + p.h - 6) / TILE);
+        for (let r = topR; r <= botR; r++) {
+          if (isWallTile(col, r)) return true;
+        }
+        return false;
+      }
+
       function findGroundShadow(cx, footY) {
         const col = Math.floor(cx / TILE);
-        const startRow = Math.max(0, Math.floor(footY / TILE));
-        let bestY = LEVEL_H + 200;
+        let bestY = null;
 
-        for (let r = startRow; r < LEVEL_ROWS; r++) {
+        const startRow = Math.max(0, Math.floor(footY / TILE));
+        const maxRow = Math.min(LEVEL_ROWS - 1, startRow + 6);
+        for (let r = startRow; r <= maxRow; r++) {
           if (isSolidTile(col, r)) {
             bestY = r * TILE;
             break;
           }
         }
-        for (const pl of world.platforms) {
-          if (cx >= pl.x && cx <= pl.x + pl.w && pl.y >= footY - 4 && pl.y < bestY) {
-            bestY = pl.y + pl.dip;
+
+        for (let i = 0; i < world.platforms.length; i++) {
+          const pl = world.platforms[i];
+          if (cx >= pl.x + 4 && cx <= pl.x + pl.w - 4 && pl.y >= footY - 4) {
+            if (bestY === null || pl.y < bestY) bestY = pl.y + pl.dip;
           }
         }
-        const dist = bestY - footY;
-        if (dist < 0 || dist > 220) return { y: footY, alpha: 0 };
-        return { y: bestY, alpha: clamp(1 - dist / 220, 0, 1) };
+        return bestY;
       }
 
       /* =========================================================================
-         9. PLAYER, ENEMY & INTERACTIVE SIMULATION (Fixed 60 Hz)
+         9. PLAYER SIMULATION (MARIO MOMENTUM + WALL SLIDE/JUMP + BUBBLE RESCUE)
          ========================================================================= */
+      function enterRescueBubble(p) {
+        const teammates = getActiveTeammates(p);
+        if (teammates.length > 0) {
+          p.bubble = true;
+          p.bubbleTimer = 0.6;
+          p.vx = 0;
+          p.vy = 0;
+          p.wallSlideDir = 0;
+          p.wallCoyote = 0;
+          p.x = clamp(p.x, 40, WORLD_W - 80);
+          p.y = Math.min(p.y, WORLD_H - 220);
+          audio.bubble();
+          spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#9BE8DF", 8);
+        } else {
+          // Solo fallback: clean respawn at start
+          const sp = world.spawns[p.slot % world.spawns.length];
+          p.x = sp.x;
+          p.y = sp.y;
+          p.prevX = sp.x;
+          p.prevY = sp.y;
+          p.vx = 0;
+          p.vy = 0;
+          p.invuln = 1.1;
+          p.wallSlideDir = 0;
+          p.wallCoyote = 0;
+          triggerSquish(p, 1.24, 0.78);
+          spawnDust(p.x + p.w * 0.5, p.y + p.h, 6);
+          audio.hurt();
+        }
+      }
+
+      function getActiveTeammates(p) {
+        const list = [];
+        for (const other of world.players) {
+          if (other !== p && !other.bubble) list.push(other);
+        }
+        for (const rp of world.remotePlayers.values()) {
+          if (!rp.bubble) list.push(rp);
+        }
+        return list;
+      }
+
       function updatePlayer(p, dt) {
         p.prevX = p.x;
         p.prevY = p.y;
 
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
-        if (p.happyTimer > 0) p.happyTimer = Math.max(0, p.happyTimer - dt);
 
-        // Blinking animation
-        p.blinkTimer -= dt;
-        if (p.blinkTimer <= 0) {
-          p.blinkDur = 0.11;
-          p.blinkTimer = 2.4 + Math.random() * 2.8;
-        }
-        if (p.blinkDur > 0) p.blinkDur = Math.max(0, p.blinkDur - dt);
+        // Volume-preserving spring squash & stretch recovery
+        const k = 260;
+        const damp = 18;
+        p.svx += ((1 - p.sx) * k - p.svx * damp) * dt;
+        p.svy += ((1 - p.sy) * k - p.svy * damp) * dt;
+        p.sx += p.svx * dt;
+        p.sy += p.svy * dt;
 
-        // Spring-damped squash & stretch recovery
-        const k = 240, damp = 17;
-        p.sxVel += ((1 - p.sx) * k - p.sxVel * damp) * dt;
-        p.syVel += ((1 - p.sy) * k - p.syVel * damp) * dt;
-        p.sx = clamp(p.sx + p.sxVel * dt, 0.68, 1.38);
-        p.sy = clamp(p.sy + p.syVel * dt, 0.68, 1.38);
+        // Rescue bubble drift toward living teammate
+        if (p.bubble) {
+          p.bubbleTimer = Math.max(0, p.bubbleTimer - dt);
+          const mates = getActiveTeammates(p);
+          if (mates.length === 0) {
+            p.bubble = false;
+            enterRescueBubble(p);
+            return;
+          }
+          const target = mates[0];
+          const tx = target.x - target.facing * 26;
+          const ty = target.y - 44 + Math.sin(world.time * 4.2) * 10;
+          p.x = lerp(p.x, tx, clamp(dt * 3.6, 0, 1));
+          p.y = lerp(p.y, ty, clamp(dt * 3.6, 0, 1));
 
-        // Rescue Bubble float state (in multiplayer)
-        if (p.inBubble) {
-          p.bubbleTimer += dt;
-          const mate = findAliveTeammate(p);
-          if (mate) {
-            const targetX = mate.x - mate.facing * 42;
-            const targetY = mate.y - 38 + Math.sin(world.time * 4) * 12;
-            p.x = lerp(p.x, targetX, dt * 3.2);
-            p.y = lerp(p.y, targetY, dt * 3.2);
-            // Pop if teammate touches bubble
-            if (Math.hypot((mate.x + mate.w * 0.5) - (p.x + p.w * 0.5), (mate.y + mate.h * 0.5) - (p.y + p.h * 0.5)) < 40) {
-              popFromBubble(p);
+          // Pop when touched by teammate (or after jumping if close)
+          for (const m of mates) {
+            const dx = (p.x + p.w * 0.5) - (m.x + 15);
+            const dy = (p.y + p.h * 0.5) - (m.y + 19);
+            if (p.bubbleTimer <= 0 && Math.hypot(dx, dy) < 38) {
+              p.bubble = false;
+              p.vy = -340;
+              p.invuln = 1.2;
+              triggerSquish(p, 1.28, 0.76);
+              spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#B7F5EC", 10);
+              audio.bubble();
+              break;
             }
-          } else {
-            // Nobody alive -> respawn at start
-            popFromBubble(p, true);
           }
           return;
         }
@@ -1308,24 +1289,31 @@
         const jumpJustReleased = !inp.jump && p.prevJumpHeld;
         p.prevJumpHeld = inp.jump;
 
+        if (p.wallLock > 0) p.wallLock = Math.max(0, p.wallLock - dt);
+        if (p.wallCoyote > 0) p.wallCoyote = Math.max(0, p.wallCoyote - dt);
+
         // Horizontal movement with momentum + skid dust
-        if (moveDir !== 0) {
-          p.facing = moveDir;
-          const reversing = p.grounded && p.vx * moveDir < -45;
-          const accel = reversing ? PHYS.SKID_DECEL : (p.grounded ? PHYS.RUN_ACCEL : PHYS.AIR_ACCEL);
-          p.vx = approach(p.vx, moveDir * PHYS.MAX_SPEED, accel * dt);
-          if (reversing && Math.random() < 0.45) {
-            spawnDust(p.x + p.w * 0.5, p.y + p.h, 1);
+        if (p.wallLock <= 0) {
+          if (moveDir !== 0) {
+            p.facing = moveDir;
+            const reversing = p.grounded && p.vx * moveDir < -45;
+            const accel = reversing ? PHYS.SKID_DECEL : (p.grounded ? PHYS.RUN_ACCEL : PHYS.AIR_ACCEL);
+            p.vx = approach(p.vx, moveDir * PHYS.MAX_SPEED, accel * dt);
+            if (reversing && Math.random() < 0.45) {
+              spawnDust(p.x + p.w * 0.5, p.y + p.h, 1);
+            }
+          } else {
+            const decel = p.grounded ? PHYS.FRICTION : PHYS.AIR_ACCEL * 0.32;
+            p.vx = approach(p.vx, 0, decel * dt);
           }
-        } else {
-          const decel = p.grounded ? PHYS.FRICTION : PHYS.AIR_ACCEL * 0.32;
-          p.vx = approach(p.vx, 0, decel * dt);
         }
 
         // Coyote time & jump buffering
         if (p.grounded) {
           p.coyote = PHYS.COYOTE_TIME;
           p.stompCombo = 0;
+          p.wallCoyote = 0;
+          p.wallSlideDir = 0;
         } else {
           p.coyote = Math.max(0, p.coyote - dt);
         }
@@ -1336,7 +1324,7 @@
           p.jumpBuf = Math.max(0, p.jumpBuf - dt);
         }
 
-        // Execute jump
+        // Execute ground jump or wall jump
         if (p.jumpBuf > 0 && p.coyote > 0) {
           p.vy = PHYS.JUMP_VEL;
           p.grounded = false;
@@ -1345,6 +1333,19 @@
           triggerSquish(p, 0.80, 1.24);
           spawnDust(p.x + p.w * 0.5, p.y + p.h, 5);
           audio.jump();
+        } else if (p.jumpBuf > 0 && p.wallCoyote > 0 && p.lastWallDir !== 0) {
+          const kickDir = -p.lastWallDir;
+          p.vx = kickDir * PHYS.WALL_JUMP_X;
+          p.vy = PHYS.WALL_JUMP_Y;
+          p.facing = kickDir;
+          p.grounded = false;
+          p.jumpBuf = 0;
+          p.wallCoyote = 0;
+          p.wallSlideDir = 0;
+          p.wallLock = PHYS.WALL_LOCK;
+          triggerSquish(p, 0.78, 1.26);
+          spawnDust(p.lastWallDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.55, 6);
+          audio.wallJump();
         }
 
         // Variable jump cut when releasing early
@@ -1352,18 +1353,23 @@
           p.vy *= PHYS.JUMP_CUT;
         }
 
-        // Gravity with apex hang-time
+        // Gravity with apex hang-time & gentle wall-slide cap
         const gravMult = (!p.grounded && Math.abs(p.vy) < PHYS.APEX_VEL_THRESH) ? PHYS.APEX_GRAV_MULT : 1.0;
         p.vy = Math.min(PHYS.MAX_FALL, p.vy + PHYS.GRAV * gravMult * dt);
+        if (!p.grounded && p.wallSlideDir !== 0 && p.vy > PHYS.WALL_SLIDE_MAX) {
+          p.vy = approach(p.vy, PHYS.WALL_SLIDE_MAX, 2400 * dt);
+          if (Math.random() < 0.28) {
+            spawnDust(p.wallSlideDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.5, 1);
+          }
+        }
 
         // --- Horizontal collision ---
         p.x += p.vx * dt;
-        const topRow = Math.floor((p.y + 3) / TILE);
-        const botRow = Math.floor((p.y + p.h - 3) / TILE);
-
         if (p.vx > 0) {
           const rightCol = Math.floor((p.x + p.w) / TILE);
-          for (let r = topRow; r <= botRow; r++) {
+          const topR = Math.floor((p.y + 3) / TILE);
+          const botR = Math.floor((p.y + p.h - 3) / TILE);
+          for (let r = topR; r <= botR; r++) {
             if (isSolidTile(rightCol, r)) {
               p.x = rightCol * TILE - p.w - 0.01;
               p.vx = 0;
@@ -1372,7 +1378,9 @@
           }
         } else if (p.vx < 0) {
           const leftCol = Math.floor(p.x / TILE);
-          for (let r = topRow; r <= botRow; r++) {
+          const topR = Math.floor((p.y + 3) / TILE);
+          const botR = Math.floor((p.y + p.h - 3) / TILE);
+          for (let r = topR; r <= botR; r++) {
             if (isSolidTile(leftCol, r)) {
               p.x = (leftCol + 1) * TILE + 0.01;
               p.vx = 0;
@@ -1381,68 +1389,75 @@
           }
         }
 
-        // --- Vertical collision + ceiling corner nudge ---
+        // --- Vertical collision ---
         const wasGrounded = p.grounded;
-        const oldBottom = p.y + p.h;
-        p.y += p.vy * dt;
+        const prevBottom = p.y + p.h;
         p.grounded = false;
-
-        const leftCol = Math.floor((p.x + 3) / TILE);
-        const rightCol = Math.floor((p.x + p.w - 3) / TILE);
+        p.y += p.vy * dt;
 
         if (p.vy >= 0) {
-          // Solid ground / blocks
+          // Solid floor check
           const footRow = Math.floor((p.y + p.h) / TILE);
-          for (let c = leftCol; c <= rightCol; c++) {
+          const leftC = Math.floor((p.x + 4) / TILE);
+          const rightC = Math.floor((p.x + p.w - 4) / TILE);
+          let landedSolid = false;
+          for (let c = leftC; c <= rightC; c++) {
             if (isSolidTile(c, footRow)) {
               p.y = footRow * TILE - p.h;
-              if (!wasGrounded && p.vy > 140) {
+              if (!wasGrounded && p.vy > 190) {
                 triggerSquish(p, 1.24, 0.78);
-                spawnDust(p.x + p.w * 0.5, p.y + p.h, 5);
+                spawnDust(p.x + p.w * 0.5, p.y + p.h, 4);
                 audio.land();
               }
               p.vy = 0;
               p.grounded = true;
+              landedSolid = true;
               break;
             }
           }
 
-          // Semisolid catwalks (land on top only)
-          if (!p.grounded) {
-            for (const pl of world.platforms) {
-              if (p.x + p.w - 4 > pl.x && p.x + 4 < pl.x + pl.w) {
-                if (oldBottom <= pl.y + 8 && p.y + p.h >= pl.y) {
-                  p.y = pl.y - p.h;
-                  if (!wasGrounded && p.vy > 120) {
-                    pl.dipVel += clamp(p.vy * 0.12, 22, 72);
-                    triggerSquish(p, 1.22, 0.80);
-                    spawnDust(p.x + p.w * 0.5, p.y + p.h, 4);
-                    audio.land();
-                  }
-                  p.vy = 0;
-                  p.grounded = true;
-                  break;
+          // Semisolid catwalk check
+          if (!landedSolid) {
+            for (let i = 0; i < world.platforms.length; i++) {
+              const pl = world.platforms[i];
+              if (
+                p.x + p.w - 4 > pl.x &&
+                p.x + 4 < pl.x + pl.w &&
+                prevBottom <= pl.y + 8 &&
+                p.y + p.h >= pl.y
+              ) {
+                p.y = pl.y - p.h;
+                if (!wasGrounded && p.vy > 170) {
+                  triggerSquish(p, 1.22, 0.80);
+                  pl.dipVel = Math.min(180, p.vy * 0.24);
+                  spawnDust(p.x + p.w * 0.5, pl.y, 4);
+                  audio.land();
                 }
+                p.vy = 0;
+                p.grounded = true;
+                break;
               }
             }
           }
-        } else {
+        } else if (p.vy < 0) {
           // Ceiling check with forgiving corner-bonk nudge
           const headRow = Math.floor(p.y / TILE);
-          const hitL = isSolidTile(leftCol, headRow);
-          const hitR = isSolidTile(rightCol, headRow);
+          const leftC = Math.floor((p.x + 3) / TILE);
+          const rightC = Math.floor((p.x + p.w - 3) / TILE);
+          const hitL = isSolidTile(leftC, headRow);
+          const hitR = isSolidTile(rightC, headRow);
 
           if (hitL && !hitR) {
-            const overlap = (leftCol + 1) * TILE - p.x;
-            if (overlap > 0 && overlap <= PHYS.CORNER_NUDGE) {
+            const overlap = (leftC + 1) * TILE - p.x;
+            if (overlap <= PHYS.CORNER_NUDGE) {
               p.x += overlap + 0.5;
             } else {
               p.y = (headRow + 1) * TILE;
               p.vy = 0;
             }
           } else if (hitR && !hitL) {
-            const overlap = (p.x + p.w) - rightCol * TILE;
-            if (overlap > 0 && overlap <= PHYS.CORNER_NUDGE) {
+            const overlap = (p.x + p.w) - rightC * TILE;
+            if (overlap <= PHYS.CORNER_NUDGE) {
               p.x -= overlap + 0.5;
             } else {
               p.y = (headRow + 1) * TILE;
@@ -1454,388 +1469,1129 @@
           }
         }
 
-        // Visual tilt & run cycle
-        const targetTilt = clamp(p.vx / PHYS.MAX_SPEED, -1, 1) * (p.grounded ? 0.08 : 0.14);
-        p.tilt = lerp(p.tilt, targetTilt, dt * 14);
-        if (p.grounded && Math.abs(p.vx) > 20) {
-          p.runPhase += Math.abs(p.vx) * dt * 0.068;
+        // Detect wall contact for smooth wall-slide & forgiving wall-jump coyote window
+        p.wallSlideDir = 0;
+        if (!p.grounded) {
+          const hitRightWall = touchingWall(p, 1);
+          const hitLeftWall = touchingWall(p, -1);
+          if (hitRightWall || hitLeftWall) {
+            const wDir = hitRightWall ? 1 : -1;
+            p.wallCoyote = PHYS.WALL_COYOTE;
+            p.lastWallDir = wDir;
+            if (p.vy > 0 && moveDir === wDir) {
+              p.wallSlideDir = wDir;
+              p.facing = -wDir;
+            }
+          }
         }
 
-        // Ground shadow projection
-        const sh = findGroundShadow(p.x + p.w * 0.5, p.y + p.h);
-        p.shadowY = sh.y;
-        p.shadowAlpha = sh.alpha;
+        // Visual tilt & run cycle
+        const targetTilt = p.wallSlideDir !== 0
+          ? -p.wallSlideDir * 0.08
+          : clamp(p.vx / PHYS.MAX_SPEED, -1, 1) * (p.grounded ? 0.08 : 0.14);
+        p.tilt = lerp(p.tilt, targetTilt, dt * 14);
+        if (p.grounded && Math.abs(p.vx) > 20) {
+          p.runCycle += Math.abs(p.vx) * dt * 0.065;
+        }
 
-        // Pneumatic jump pistons
-        for (const sp of world.springs) {
-          if (p.vy >= -20 && rectsOverlap(p.x, p.y, p.w, p.h, sp.x, sp.y - 4, sp.w, sp.h + 4)) {
+        // Pneumatic spring pistons
+        for (let i = 0; i < world.springs.length; i++) {
+          const sp = world.springs[i];
+          if (
+            p.vy >= 0 &&
+            p.x + p.w - 3 > sp.x &&
+            p.x + 3 < sp.x + sp.w &&
+            p.y + p.h >= sp.y &&
+            p.y + p.h <= sp.y + sp.h + 10
+          ) {
             p.y = sp.y - p.h;
             p.vy = PHYS.SPRING_VEL;
             p.grounded = false;
-            sp.sx = 1.32;
-            sp.sy = 0.62;
-            triggerSquish(p, 0.74, 1.32);
-            spawnSparkles(sp.x + sp.w * 0.5, sp.y, 9, "#FFAC72");
+            p.coyote = 0;
+            sp.squash = 0.45;
+            sp.squashVel = -6;
+            triggerSquish(p, 0.72, 1.35);
+            spawnSparkles(sp.x + sp.w * 0.5, sp.y, "#FFA663", 8);
             audio.spring();
-            addShake(3);
           }
         }
 
-        // Glowing amber energy cells
-        const pcx = p.x + p.w * 0.5;
-        const pcy = p.y + p.h * 0.5;
-        for (const c of world.coins) {
-          if (c.taken) continue;
-          if (Math.hypot(pcx - c.x, pcy - c.y) < 28) {
-            collectCoin(c.id, false);
+        // Energy cell pickups
+        for (let i = 0; i < world.cellItems.length; i++) {
+          const cell = world.cellItems[i];
+          if (cell.collected) continue;
+          const dx = (p.x + p.w * 0.5) - cell.x;
+          const dy = (p.y + p.h * 0.5) - cell.y;
+          if (dx * dx + dy * dy < 27 * 27) {
+            collectCell(cell.id, cell.x, cell.y, true);
           }
         }
 
-        // Goal Extraction Beacon
+        // Extraction beacon (Goal)
         if (!world.goalReached) {
-          const gb = world.goalBell;
-          if (Math.abs(pcx - gb.x) < 42 && Math.abs(pcy - (gb.y + 10)) < 68) {
-            triggerGoal(p.avatar.name, false);
+          const dx = (p.x + p.w * 0.5) - world.goal.x;
+          const dy = (p.y + p.h * 0.5) - (world.goal.y - 54);
+          if (Math.abs(dx) < 34 && Math.abs(dy) < 62) {
+            triggerGoal(true);
           }
         }
 
-        // Pit fall -> bubble rescue or respawn
-        if (p.y > LEVEL_H + 90) {
-          hurtOrBubble(p, true);
+        // Pit fall
+        if (p.y > WORLD_H + 90) {
+          enterRescueBubble(p);
         }
       }
 
-      function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
-        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-      }
-
-      function collectCoin(coinId, fromNet = false) {
-        const c = world.coins.find(item => item.id === coinId);
-        if (!c || c.taken) return;
-        c.taken = true;
-        world.scoreCoins += 1;
+      /* =========================================================================
+         10. CO-OP HEAD-BOUNCING, ENEMIES & PROPS
+         ========================================================================= */
+      function collectCell(id, x, y, broadcast = false) {
+        const cell = world.cellItems.find((c) => c.id === id);
+        if (!cell || cell.collected) return;
+        cell.collected = true;
+        world.coins += 1;
+        world.coinCombo = world.coinComboTimer > 0 ? world.coinCombo + 1 : 0;
+        world.coinComboTimer = 1.25;
         updateHudCoins();
-        spawnSparkles(c.x, c.y, 8, "#FFD77A");
-        audio.coin();
-        if (!fromNet && world.mode === "online") {
-          net.broadcastEvent({ type: "coin", id: coinId });
-        }
+        spawnSparkles(x, y, "#FFD56E", 7);
+        spawnFloatText(x, y - 10, "+1", "#FFE49E");
+        audio.coin(world.coinCombo);
+        if (broadcast) net.sendEvent({ type: "coin", id });
       }
 
-      function findAliveTeammate(me) {
+      function triggerGoal(broadcast = false) {
+        if (world.goalReached) return;
+        world.goalReached = true;
+        world.goal.glow = 1;
+        spawnSparkles(world.goal.x, world.goal.y - 82, "#78F0E0", 18);
+        spawnSparkles(world.goal.x, world.goal.y - 50, "#F4B852", 14);
+        audio.goal();
+        showGoalBanner();
+        if (broadcast) net.sendEvent({ type: "goal" });
+      }
+
+      function handleCoopHeadBounces() {
+        const others = [...world.players, ...Array.from(world.remotePlayers.values())];
         for (const p of world.players) {
-          if (p !== me && !p.inBubble) return p;
-        }
-        for (const r of world.remotes.values()) {
-          if (!r.inBubble) return r;
-        }
-        return null;
-      }
-
-      function hurtOrBubble(p, lethal = false) {
-        if (!lethal && p.invuln > 0) return;
-        audio.hurt();
-        addShake(5);
-        spawnDust(p.x + p.w * 0.5, p.y + p.h * 0.5, 10, "rgba(255, 174, 128, 0.85)");
-
-        const mate = findAliveTeammate(p);
-        if (mate) {
-          p.inBubble = true;
-          p.bubbleTimer = 0;
-          p.vx = 0;
-          p.vy = 0;
-          p.x = clamp(p.x, 40, LEVEL_W - 80);
-          p.y = Math.min(p.y, LEVEL_H - 120);
-        } else {
-          // Solo respawn at start
-          const sp = world.spawns[p.slot] || world.spawns[0];
-          p.x = sp.x;
-          p.y = sp.y;
-          p.prevX = sp.x;
-          p.prevY = sp.y;
-          p.vx = 0;
-          p.vy = 0;
-          p.invuln = 1.4;
-          triggerSquish(p, 1.25, 0.78);
-        }
-      }
-
-      function popFromBubble(p, resetToSpawn = false) {
-        p.inBubble = false;
-        p.invuln = 1.4;
-        if (resetToSpawn) {
-          const sp = world.spawns[p.slot] || world.spawns[0];
-          p.x = sp.x;
-          p.y = sp.y;
-        }
-        p.vy = -340;
-        triggerSquish(p, 0.82, 1.22);
-        spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, 10, "#9CF5E9");
-        audio.bubblePop();
-      }
-
-      // Friendly head-bouncing between players (local + remote)
-      function updatePlayerInteractions() {
-        const allOthers = [...world.players, ...world.remotes.values()];
-        for (const p of world.players) {
-          if (p.inBubble || p.vy <= 40) continue;
-          for (const other of allOthers) {
-            if (other === p || other.inBubble) continue;
-            const prevBottom = p.prevY + p.h;
+          if (p.bubble || p.vy <= 40) continue;
+          const pBot = p.y + p.h;
+          for (const o of others) {
+            if (o === p || o.bubble) continue;
+            const ow = o.w || 30;
             if (
-              p.x + p.w - 4 > other.x + 2 &&
-              p.x + 4 < other.x + other.w - 2 &&
-              prevBottom <= other.y + 14 &&
-              p.y + p.h >= other.y &&
-              p.y + p.h <= other.y + 22
+              p.x + p.w - 4 > o.x &&
+              p.x + 4 < o.x + ow &&
+              p.prevY + p.h <= o.y + 14 &&
+              pBot >= o.y &&
+              pBot <= o.y + 22
             ) {
-              p.y = other.y - p.h;
+              p.y = o.y - p.h;
               p.vy = PHYS.HEAD_BOUNCE_VEL;
               p.grounded = false;
               triggerSquish(p, 0.78, 1.28);
-              if (other.isLocal) triggerSquish(other, 1.30, 0.72);
-              spawnSparkles(other.x + other.w * 0.5, other.y, 7, "#FFE8A8");
-              audio.headBounce();
+              if (o.sx !== undefined) triggerSquish(o, 1.26, 0.76);
+              spawnSparkles(p.x + p.w * 0.5, o.y, "#E9F8EC", 6);
+              audio.jump();
               break;
             }
           }
         }
       }
 
-      function updatePlatformsAndSprings(dt) {
-        for (const pl of world.platforms) {
-          pl.dipVel += (-pl.dip * 220 - pl.dipVel * 14) * dt;
-          pl.dip = clamp(pl.dip + pl.dipVel * dt, -4, 14);
-        }
-        for (const sp of world.springs) {
-          sp.sxV += ((1 - sp.sx) * 260 - sp.sxV * 14) * dt;
-          sp.syV += ((1 - sp.sy) * 260 - sp.syV * 14) * dt;
-          sp.sx = clamp(sp.sx + sp.sxV * dt, 0.65, 1.4);
-          sp.sy = clamp(sp.sy + sp.syV * dt, 0.65, 1.4);
-        }
-        // Goal beacon pendulum physics
-        const gb = world.goalBell;
-        gb.angVel += (-gb.angle * 28 - gb.angVel * 2.4) * dt;
-        gb.angle += gb.angVel * dt;
-      }
-
       function updateEnemies(dt) {
-        for (const en of world.enemies) {
-          en.prevX = en.x;
-          en.prevY = en.y;
+        for (const e of world.enemies) {
+          if (!e.alive) continue;
+          e.prevX = e.x;
+          e.prevY = e.y;
+          e.sx = lerp(e.sx, 1, dt * 12);
+          e.sy = lerp(e.sy, 1, dt * 12);
+          e.phase += dt * 5;
 
-          if (!en.alive) {
-            if (en.squished > 0) en.squished = Math.max(0, en.squished - dt);
+          // Gravity
+          e.vy = Math.min(PHYS.MAX_FALL, e.vy + PHYS.GRAV * dt);
+
+          // Slime rhythmic hops
+          if (e.type === "slime") {
+            e.hopTimer -= dt;
+            if (e.hopTimer <= 0 && Math.abs(e.vy) < 10) {
+              e.vy = -370;
+              e.hopTimer = 1.15;
+              e.sx = 0.82;
+              e.sy = 1.22;
+            }
+          }
+
+          // Horizontal move + wall turn
+          e.x += e.vx * dt;
+          if (e.vx !== 0) {
+            const leadX = e.vx > 0 ? e.x + e.w : e.x;
+            const col = Math.floor(leadX / TILE);
+            const midR = Math.floor((e.y + e.h * 0.5) / TILE);
+            if (isSolidTile(col, midR)) {
+              e.x = e.vx > 0 ? col * TILE - e.w - 0.1 : (col + 1) * TILE + 0.1;
+              e.vx = -e.vx;
+              e.facing = Math.sign(e.vx) || 1;
+            }
+          }
+
+          // Vertical floor collision
+          e.y += e.vy * dt;
+          const footRow = Math.floor((e.y + e.h) / TILE);
+          const lC = Math.floor((e.x + 4) / TILE);
+          const rC = Math.floor((e.x + e.w - 4) / TILE);
+          let grounded = false;
+          for (let c = lC; c <= rC; c++) {
+            if (isSolidTile(c, footRow)) {
+              e.y = footRow * TILE - e.h;
+              e.vy = 0;
+              grounded = true;
+              break;
+            }
+          }
+
+          // Turn around at ledge edges (unless sliding shell)
+          if (grounded && e.state === "walk" && e.vx !== 0) {
+            const aheadCol = Math.floor((e.vx > 0 ? e.x + e.w + 4 : e.x - 4) / TILE);
+            if (!isSolidTile(aheadCol, footRow)) {
+              e.vx = -e.vx;
+              e.facing = Math.sign(e.vx) || 1;
+            }
+          }
+
+          if (e.y > WORLD_H + 100) {
+            e.alive = false;
             continue;
           }
 
-          en.phase += dt * 7;
-          en.sx = lerp(en.sx, 1, dt * 10);
-          en.sy = lerp(en.sy, 1, dt * 10);
-
-          if (en.kind === "slime") {
-            en.hopTimer -= dt;
-            if (en.hopTimer <= 0 && en.vy === 0) {
-              en.vy = -440;
-              en.dir = Math.random() < 0.5 ? -1 : 1;
-              en.vx = en.dir * 82;
-              en.sx = 0.78;
-              en.sy = 1.26;
-              en.hopTimer = 1.15 + Math.random() * 0.7;
-            }
-          } else if (en.kind === "shell") {
-            if (en.state === "walk") en.vx = en.dir * 66;
-            else if (en.state === "shell") en.vx = approach(en.vx, 0, 500 * dt);
-            else if (en.state === "slide") en.vx = en.dir * 380;
-          } else {
-            en.vx = en.dir * 72;
-          }
-
-          en.vy = Math.min(PHYS.MAX_FALL, en.vy + PHYS.GRAV * dt);
-
-          // Enemy horizontal move & wall bounce
-          en.x += en.vx * dt;
-          const rTop = Math.floor((en.y + 4) / TILE);
-          const rBot = Math.floor((en.y + en.h - 4) / TILE);
-          let hitWall = false;
-          if (en.vx > 0) {
-            const cR = Math.floor((en.x + en.w) / TILE);
-            for (let r = rTop; r <= rBot; r++) {
-              if (isSolidTile(cR, r)) {
-                en.x = cR * TILE - en.w - 0.1;
-                hitWall = true;
-                break;
-              }
-            }
-          } else if (en.vx < 0) {
-            const cL = Math.floor(en.x / TILE);
-            for (let r = rTop; r <= rBot; r++) {
-              if (isSolidTile(cL, r)) {
-                en.x = (cL + 1) * TILE + 0.1;
-                hitWall = true;
-                break;
-              }
-            }
-          }
-          if (hitWall) {
-            en.dir *= -1;
-            en.vx = -en.vx;
-          }
-
-          // Enemy vertical move
-          en.y += en.vy * dt;
-          const cL = Math.floor((en.x + 4) / TILE);
-          const cR = Math.floor((en.x + en.w - 4) / TILE);
-          let onFloor = false;
-          if (en.vy >= 0) {
-            const fRow = Math.floor((en.y + en.h) / TILE);
-            for (let c = cL; c <= cR; c++) {
-              if (isSolidTile(c, fRow)) {
-                en.y = fRow * TILE - en.h;
-                if (en.kind === "slime" && en.vy > 120) {
-                  en.sx = 1.28;
-                  en.sy = 0.74;
-                  en.vx = 0;
-                }
-                en.vy = 0;
-                onFloor = true;
-                break;
-              }
-            }
-          }
-
-          // Turn around at ledges (walkers & walking shells)
-          if (onFloor && (en.kind === "puff" || (en.kind === "shell" && en.state === "walk"))) {
-            const probeX = en.dir > 0 ? en.x + en.w + 4 : en.x - 4;
-            const probeCol = Math.floor(probeX / TILE);
-            const belowRow = Math.floor((en.y + en.h + 6) / TILE);
-            if (!isSolidTile(probeCol, belowRow)) {
-              en.dir *= -1;
-            }
-          }
-
-          // Sliding shell knocks out other enemies
-          if (en.kind === "shell" && en.state === "slide") {
+          // Sliding shell knocks out other bots
+          if (e.state === "shellSlide") {
             for (const other of world.enemies) {
-              if (other === en || !other.alive) continue;
-              if (rectsOverlap(en.x, en.y, en.w, en.h, other.x, other.y, other.w, other.h)) {
+              if (other === e || !other.alive) continue;
+              if (
+                e.x < other.x + other.w &&
+                e.x + e.w > other.x &&
+                e.y < other.y + other.h &&
+                e.y + e.h > other.y
+              ) {
                 other.alive = false;
-                other.squished = 0.45;
-                spawnSparkles(other.x + other.w * 0.5, other.y + other.h * 0.5, 8, "#FFA270");
-                audio.stomp();
+                spawnSparkles(other.x + other.w * 0.5, other.y + other.h * 0.5, "#F4B852", 9);
+                audio.stomp(2);
               }
             }
           }
 
-          // Player vs Enemy interaction
+          // Player collisions (stomp vs shell kick vs hurt)
           for (const p of world.players) {
-            if (p.inBubble) continue;
-            if (!rectsOverlap(p.x + 2, p.y + 2, p.w - 4, p.h - 2, en.x + 2, en.y + 2, en.w - 4, en.h - 2)) continue;
+            if (p.bubble) continue;
+            if (
+              p.x + p.w - 3 > e.x &&
+              p.x + 3 < e.x + e.w &&
+              p.y + p.h > e.y &&
+              p.y < e.y + e.h
+            ) {
+              const stomping = p.vy > 0 && (p.prevY + p.h) <= e.y + 18;
+              if (stomping) {
+                const inp = readInputForPlayer(p.slot);
+                p.vy = inp.jump ? PHYS.STOMP_HIGH : PHYS.STOMP_BOUNCE;
+                p.grounded = false;
+                p.stompCombo += 1;
+                triggerSquish(p, 0.80, 1.24);
+                audio.stomp(p.stompCombo);
 
-            const stomping = p.vy > 20 && (p.prevY + p.h) <= en.y + en.h * 0.62;
-            if (stomping) {
-              const inp = readInputForPlayer(p.slot);
-              p.y = en.y - p.h;
-              p.vy = inp.jump ? PHYS.STOMP_HIGH : PHYS.STOMP_BOUNCE;
-              p.stompCombo++;
-              triggerSquish(p, 0.78, 1.26);
-              world.hitStop = 0.032;
-              addShake(3.2);
-              audio.stomp();
-              spawnSparkles(en.x + en.w * 0.5, en.y + 6, 8, "#FFE39A");
-
-              if (en.kind === "shell") {
-                if (en.state === "walk" || en.state === "slide") {
-                  en.state = "shell";
-                  en.vx = 0;
+                if (e.type === "shell" && e.state === "walk") {
+                  e.state = "shellIdle";
+                  e.vx = 0;
+                  e.sx = 1.3;
+                  e.sy = 0.72;
+                  spawnDust(e.x + e.w * 0.5, e.y + e.h, 5);
+                } else if (e.type === "shell" && e.state === "shellSlide") {
+                  e.state = "shellIdle";
+                  e.vx = 0;
+                  e.sx = 1.25;
+                  e.sy = 0.78;
                 } else {
-                  en.state = "slide";
-                  en.dir = (p.x + p.w * 0.5) < (en.x + en.w * 0.5) ? 1 : -1;
+                  e.alive = false;
+                  spawnSparkles(e.x + e.w * 0.5, e.y + e.h * 0.5, "#F29D5C", 9);
+                  spawnFloatText(e.x + e.w * 0.5, e.y - 6, "BONK!", "#FFE0B8");
+                  net.sendEvent({ type: "enemyKill", id: e.id });
                 }
-              } else {
-                en.alive = false;
-                en.squished = 0.45;
+              } else if (e.type === "shell" && e.state === "shellIdle") {
+                // Kick stationary shell
+                const dir = (p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? 1 : -1;
+                e.state = "shellSlide";
+                e.vx = dir * 360;
+                e.x += dir * 6;
+                audio.stomp(1);
+                spawnDust(e.x + e.w * 0.5, e.y + e.h, 5);
+              } else if (p.invuln <= 0) {
+                p.invuln = 1.3;
+                p.vy = -340;
+                p.vx = ((p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? -1 : 1) * 200;
+                triggerSquish(p, 1.30, 0.72);
+                spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#E46D3A", 8);
+                audio.hurt();
+                if (world.mode !== "1p" || world.remotePlayers.size > 0) {
+                  enterRescueBubble(p);
+                }
               }
-            } else if (en.kind === "shell" && en.state === "shell") {
-              // Kick idle shell sideways
-              en.state = "slide";
-              en.dir = (p.x + p.w * 0.5) < (en.x + en.w * 0.5) ? 1 : -1;
-              en.x += en.dir * 8;
-              audio.stomp();
-            } else {
-              hurtOrBubble(p, false);
             }
           }
         }
       }
 
-      function triggerGoal(winnerName, fromNet = false) {
-        if (world.goalReached) return;
-        world.goalReached = true;
-        world.goalBell.angVel = 11;
-        world.goalBell.rungBy = winnerName;
-        for (const p of world.players) p.happyTimer = 3.0;
-        audio.goalBell();
-        addShake(4);
-        spawnConfetti(world.goalBell.x, world.goalBell.y + 10, 48);
-        document.getElementById("goal-text").textContent = `${winnerName} lit the beacon!`;
-        document.getElementById("goal-banner").classList.add("show");
-        if (!fromNet && world.mode === "online") {
-          net.broadcastEvent({ type: "goal", winner: winnerName });
+      function updatePropsAndParticles(dt) {
+        if (world.coinComboTimer > 0) {
+          world.coinComboTimer = Math.max(0, world.coinComboTimer - dt);
+        }
+
+        // Spring platforms recover smoothly
+        for (const pl of world.platforms) {
+          pl.dipVel += (-pl.dip * 180 - pl.dipVel * 14) * dt;
+          pl.dip += pl.dipVel * dt;
+        }
+
+        // Pneumatic jump pistons recover smoothly
+        for (const sp of world.springs) {
+          sp.squashVel += (-sp.squash * 220 - sp.squashVel * 13) * dt;
+          sp.squash += sp.squashVel * dt;
+        }
+
+        // Particles
+        for (let i = world.particles.length - 1; i >= 0; i--) {
+          const pt = world.particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            world.particles.splice(i, 1);
+            continue;
+          }
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vx *= 0.94;
+          if (pt.kind === "spark") pt.vy += 320 * dt;
+          else pt.vy *= 0.92;
+        }
+
+        // Floating text
+        for (let i = world.floatTexts.length - 1; i >= 0; i--) {
+          const ft = world.floatTexts[i];
+          ft.life -= dt;
+          ft.y -= 36 * dt;
+          if (ft.life <= 0) world.floatTexts.splice(i, 1);
+        }
+
+        // Smooth remote player interpolation
+        for (const rp of world.remotePlayers.values()) {
+          rp.prevX = rp.x;
+          rp.prevY = rp.y;
+          rp.x = lerp(rp.x, rp.tx, clamp(dt * 15, 0, 1));
+          rp.y = lerp(rp.y, rp.ty, clamp(dt * 15, 0, 1));
+          rp.sx = lerp(rp.sx, rp.tsx, clamp(dt * 16, 0, 1));
+          rp.sy = lerp(rp.sy, rp.tsy, clamp(dt * 16, 0, 1));
+          rp.tilt = lerp(rp.tilt, rp.ttilt, clamp(dt * 14, 0, 1));
+          if (Math.abs(rp.tx - rp.x) > 0.8) rp.runCycle += dt * 11;
         }
       }
 
       /* =========================================================================
-         10. CAMERA (Smooth Look-Ahead + 2P Dynamic Zoom)
+         11. SMOOTH CAMERA (LOOK-AHEAD IN 1P/ONLINE, DYNAMIC ZOOM IN 2P)
          ========================================================================= */
       function updateCamera(dt) {
-        const active = world.players.filter(p => !p.inBubble);
-        const list = active.length ? active : world.players;
-        if (!list.length) return;
+        const active = world.players.filter((p) => !p.bubble);
+        const list = active.length > 0 ? active : world.players;
+        if (list.length === 0) return;
 
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-        let lookOffset = 0;
-        for (const p of list) {
-          const cx = p.x + p.w * 0.5;
-          const cy = p.y + p.h * 0.5;
-          if (cx < minX) minX = cx;
-          if (cx > maxX) maxX = cx;
-          if (cy < minY) minY = cy;
-          if (cy > maxY) maxY = cy;
-          lookOffset += p.facing * 58;
+        let targetZoom = 1;
+        let focusX = list[0].x + list[0].w * 0.5 + list[0].facing * 52;
+        let focusY = list[0].y + list[0].h * 0.5 - 24;
+
+        if (world.mode === "2p" && list.length > 1) {
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const p of list) {
+            minX = Math.min(minX, p.x);
+            maxX = Math.max(maxX, p.x + p.w);
+            minY = Math.min(minY, p.y);
+            maxY = Math.max(maxY, p.y + p.h);
+          }
+          focusX = (minX + maxX) * 0.5;
+          focusY = (minY + maxY) * 0.5 - 20;
+          const spanX = (maxX - minX) + 340;
+          const spanY = (maxY - minY) + 260;
+          targetZoom = clamp(Math.min(viewW / spanX, viewH / spanY), 0.68, 1.0);
         }
-        lookOffset /= list.length;
 
-        const targetZoom = world.mode === "2p" && list.length > 1
-          ? clamp(Math.min((viewW * 0.72) / Math.max(260, (maxX - minX) + 220), 1), 0.70, 1)
-          : 1;
-        world.cam.zoom = lerp(world.cam.zoom, targetZoom, dt * 4.5);
+        world.cam.zoom = lerp(world.cam.zoom, targetZoom, clamp(dt * 4.5, 0, 1));
 
         const effW = viewW / world.cam.zoom;
         const effH = viewH / world.cam.zoom;
+        const maxCamX = Math.max(0, WORLD_W - effW);
+        const maxCamY = Math.max(0, WORLD_H - effH);
 
-        const focusX = (minX + maxX) * 0.5 + (list.length === 1 ? lookOffset : 0);
-        const focusY = (minY + maxY) * 0.5 - 24;
+        const desiredX = clamp(focusX - effW * 0.5, 0, maxCamX);
+        const desiredY = clamp(focusY - effH * 0.54, 0, maxCamY);
 
-        const targetX = clamp(focusX - effW * 0.5, 0, Math.max(0, LEVEL_W - effW));
-        const targetY = clamp(focusY - effH * 0.54, Math.min(0, LEVEL_H - effH), Math.max(0, LEVEL_H - effH));
-
-        world.cam.x = lerp(world.cam.x, targetX, dt * 6.5);
-        world.cam.y = lerp(world.cam.y, targetY, dt * 5.2);
-        world.cam.shake = Math.max(0, world.cam.shake - dt * 24);
+        world.cam.x = lerp(world.cam.x, desiredX, clamp(dt * 6.5, 0, 1));
+        world.cam.y = lerp(world.cam.y, desiredY, clamp(dt * 5.5, 0, 1));
+        world.cam.shake = 0;
       }
 
       /* =========================================================================
-         11. ONLINE MULTIPLAYER (Trystero P2P on GitHub Pages + Safe Preview Bot)
+         12. CANVAS RENDERER — SMOOTH ROUNDED APOCALYPTIC MECH WASTELAND
+         ========================================================================= */
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        canvas.style.width = viewW + "px";
+        canvas.style.height = viewH + "px";
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Draw a dormant rounded olive-green / rust-orange colossal mech silhouette
+      function drawDormantMech(cx, baseY, s, tilt, tint, opticColor, phase) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.rotate(tilt);
+        ctx.scale(s, s);
+
+        const hull = tint === "olive" ? "#47594D" : "#6E4B3B";
+        const hullHi = tint === "olive" ? "#5B6F5F" : "#895C46";
+        const trim = tint === "olive" ? "#8E5236" : "#556856";
+        const dark = "#2A3330";
+
+        // Slumped shoulder legs / supports buried in rubble
+        ctx.fillStyle = dark;
+        rrect(ctx, -64, -76, 30, 86, 15);
+        ctx.fill();
+        rrect(ctx, 34, -68, 30, 78, 15);
+        ctx.fill();
+
+        // Rounded heavy torso pod
+        ctx.fillStyle = hull;
+        rrect(ctx, -56, -158, 112, 98, 36);
+        ctx.fill();
+
+        // Top weathered highlight band
+        ctx.fillStyle = hullHi;
+        rrect(ctx, -46, -150, 92, 24, 12);
+        ctx.fill();
+
+        // Accent shoulder armor plate (rust on olive, olive on rust)
+        ctx.fillStyle = trim;
+        rrect(ctx, -74, -142, 30, 56, 14);
+        ctx.fill();
+        rrect(ctx, 44, -138, 30, 52, 14);
+        ctx.fill();
+
+        // Soft hanging moss drapes on shoulder
+        ctx.fillStyle = "#5C7C58";
+        rrect(ctx, -66, -144, 42, 14, 7);
+        ctx.fill();
+        rrect(ctx, -58, -136, 12, 26, 6);
+        ctx.fill();
+        rrect(ctx, 18, -158, 32, 12, 6);
+        ctx.fill();
+
+        // Smooth rounded head dome
+        ctx.fillStyle = hull;
+        rrect(ctx, -28, -196, 56, 46, 22);
+        ctx.fill();
+
+        // Antenna
+        ctx.strokeStyle = dark;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(14, -192);
+        ctx.lineTo(24, -222);
+        ctx.stroke();
+
+        // Dark recessed visor slit + softly pulsing optic
+        ctx.fillStyle = dark;
+        rrect(ctx, -20, -180, 40, 16, 8);
+        ctx.fill();
+
+        const pulse = 0.52 + 0.48 * Math.sin(world.time * 1.9 + phase);
+        ctx.save();
+        ctx.globalAlpha = 0.45 + pulse * 0.55;
+        ctx.fillStyle = opticColor;
+        ctx.beginPath();
+        ctx.arc(4, -172, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.20 * pulse;
+        ctx.beginPath();
+        ctx.arc(4, -172, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Chest vent detail
+        ctx.fillStyle = dark;
+        rrect(ctx, -24, -110, 48, 12, 6);
+        ctx.fill();
+        rrect(ctx, -18, -92, 36, 10, 5);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        // 1. Hazy slate-teal to warm rust-amber sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+        sky.addColorStop(0.0, "#354A4F");
+        sky.addColorStop(0.46, "#5C716E");
+        sky.addColorStop(0.78, "#9E7A62");
+        sky.addColorStop(1.0, "#C98D63");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // 2. Veiled warm amber sun
+        const sunX = viewW * 0.76 - world.cam.x * 0.025;
+        const sunY = viewH * 0.26;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 165);
+        sunGlow.addColorStop(0, "rgba(255, 214, 152, 0.52)");
+        sunGlow.addColorStop(0.45, "rgba(232, 156, 98, 0.20)");
+        sunGlow.addColorStop(1, "rgba(232, 156, 98, 0)");
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 165, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 229, 184, 0.72)";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Soft drifting haze clouds
+        for (const cl of world.bgClouds) {
+          const cx = ((cl.x + world.time * cl.speed - world.cam.x * 0.12) % (viewW + 460) + (viewW + 460)) % (viewW + 460) - 230;
+          ctx.save();
+          ctx.globalAlpha = cl.alpha;
+          ctx.fillStyle = "#DEC2A6";
+          rrect(ctx, cx, cl.y, cl.w, cl.h, cl.h * 0.5);
+          ctx.fill();
+          rrect(ctx, cx + cl.w * 0.18, cl.y - cl.h * 0.34, cl.w * 0.52, cl.h * 0.7, cl.h * 0.35);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 4. Far ruined skyline towers (smooth rounded silhouettes)
+        const skylineBase = viewH * 0.76;
+        const farShift = -(world.cam.x * 0.14) % 420;
+        ctx.fillStyle = "#485957";
+        for (let i = -1; i <= Math.ceil(viewW / 420) + 1; i++) {
+          const bx = farShift + i * 420;
+          rrect(ctx, bx + 20, skylineBase - 135, 58, 180, 18);
+          ctx.fill();
+          rrect(ctx, bx + 98, skylineBase - 95, 72, 140, 20);
+          ctx.fill();
+          rrect(ctx, bx + 215, skylineBase - 160, 64, 210, 22);
+          ctx.fill();
+          rrect(ctx, bx + 305, skylineBase - 110, 82, 160, 24);
+          ctx.fill();
+        }
+
+        // 5. Distant rolling wasteland hills
+        const hill1Y = viewH * 0.78;
+        ctx.fillStyle = "#43534D";
+        ctx.beginPath();
+        ctx.moveTo(0, viewH);
+        for (let x = 0; x <= viewW + 40; x += 40) {
+          const wx = x + world.cam.x * 0.18;
+          const y = hill1Y + Math.sin(wx * 0.0028) * 34 + Math.cos(wx * 0.0062) * 14;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(viewW, viewH);
+        ctx.closePath();
+        ctx.fill();
+
+        // 6. Dormant giant green & rust-orange mechs resting in the mid-distance
+        const mechBaseY = viewH * 0.85;
+        for (const m of world.bgMechs) {
+          const mx = m.x - world.cam.x * 0.28;
+          if (mx > -220 && mx < viewW + 220) {
+            drawDormantMech(mx, mechBaseY, m.scale, m.tilt, m.tint, m.optic, m.phase);
+          }
+        }
+
+        // 7. Foreground mossy rubble ridge
+        const hill2Y = viewH * 0.87;
+        ctx.fillStyle = "#36463E";
+        ctx.beginPath();
+        ctx.moveTo(0, viewH);
+        for (let x = 0; x <= viewW + 32; x += 32) {
+          const wx = x + world.cam.x * 0.34;
+          const y = hill2Y + Math.sin(wx * 0.0044 + 1.4) * 24 + Math.cos(wx * 0.009) * 10;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(viewW, viewH);
+        ctx.closePath();
+        ctx.fill();
+
+        // 8. Soft drifting warm ash / dust motes
+        ctx.fillStyle = "rgba(255, 226, 186, 0.36)";
+        for (const dm of world.dustMotes) {
+          const dx = ((dm.x + world.time * dm.vx - world.cam.x * 0.4) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
+          const dy = dm.y + Math.sin(world.time * 1.4 + dm.phase) * 14;
+          ctx.beginPath();
+          ctx.arc(dx, dy, dm.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Auto-tiled smooth rounded terrain + steel blocks
+      function drawTerrain(startCol, endCol) {
+        for (let r = 0; r < LEVEL_ROWS; r++) {
+          for (let c = startCol; c <= endCol; c++) {
+            const ch = world.grid[r][c];
+            if (ch !== "G" && ch !== "#") continue;
+
+            const x = c * TILE;
+            const y = r * TILE;
+
+            if (ch === "G") {
+              const up = r > 0 && world.grid[r - 1][c] === "G";
+              const dn = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "G";
+              const lt = c > 0 && world.grid[r][c - 1] === "G";
+              const rt = c < LEVEL_COLS - 1 && world.grid[r][c + 1] === "G";
+              const rad = 16;
+              const corners = {
+                tl: !up && !lt ? rad : 0,
+                tr: !up && !rt ? rad : 0,
+                br: !dn && !rt ? rad : 0,
+                bl: !dn && !lt ? rad : 0
+              };
+
+              // Weathered concrete & steel earth body
+              ctx.fillStyle = "#525853";
+              rrect(ctx, x, y, TILE + 0.6, TILE + 0.6, corners);
+              ctx.fill();
+
+              // Subtle rust-ochre weathering patches
+              if ((c * 7 + r * 13) % 5 === 0) {
+                ctx.fillStyle = "rgba(182, 92, 52, 0.28)";
+                rrect(ctx, x + 8, y + 18, 22, 16, 8);
+                ctx.fill();
+              } else if ((c * 3 + r * 11) % 4 === 0) {
+                ctx.fillStyle = "rgba(42, 48, 45, 0.34)";
+                rrect(ctx, x + 16, y + 22, 20, 12, 6);
+                ctx.fill();
+              }
+
+              // Soft bottom rim shadow on exposed underside
+              if (!dn) {
+                ctx.fillStyle = "#363B38";
+                rrect(ctx, x, y + TILE - 8, TILE + 0.6, 8.6, {
+                  tl: 0, tr: 0, br: corners.br, bl: corners.bl
+                });
+                ctx.fill();
+              }
+
+              // Overgrown olive moss cap on exposed top edge
+              if (!up) {
+                ctx.fillStyle = "#6E9862";
+                rrect(ctx, x, y, TILE + 0.6, 17, {
+                  tl: corners.tl, tr: corners.tr, br: 7, bl: 7
+                });
+                ctx.fill();
+
+                ctx.fillStyle = "#8BB87C";
+                rrect(ctx, x + (lt ? 0 : 7), y + 3, TILE - (lt ? 0 : 7) - (rt ? 0 : 7), 5, 3);
+                ctx.fill();
+
+                // Soft drooping moss bead
+                if (c % 2 === 0) {
+                  ctx.fillStyle = "#5A8250";
+                  rrect(ctx, x + 10, y + 13, 14, 9, 4.5);
+                  ctx.fill();
+                }
+              }
+            } else if (ch === "#") {
+              // Auto-rounded weathered rust-steel structural block (great for wall-jumps!)
+              const up = r > 0 && world.grid[r - 1][c] === "#";
+              const dn = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "#";
+              const lt = c > 0 && world.grid[r][c - 1] === "#";
+              const rt = c < LEVEL_COLS - 1 && world.grid[r][c + 1] === "#";
+              const rad = 14;
+              const corners = {
+                tl: !up && !lt ? rad : 0,
+                tr: !up && !rt ? rad : 0,
+                br: !dn && !rt ? rad : 0,
+                bl: !dn && !lt ? rad : 0
+              };
+
+              ctx.fillStyle = "#7D6252";
+              rrect(ctx, x, y, TILE + 0.5, TILE + 0.5, corners);
+              ctx.fill();
+
+              // Recessed panel bevel
+              ctx.fillStyle = "#624C3F";
+              rrect(ctx, x + 5, y + 5, TILE - 10, TILE - 10, 8);
+              ctx.fill();
+
+              // Warm rust highlight on top
+              if (!up) {
+                ctx.fillStyle = "#B8724B";
+                rrect(ctx, x + 6, y + 4, TILE - 12, 6, 3);
+                ctx.fill();
+              }
+
+              // Soft rivets
+              ctx.fillStyle = "rgba(242, 224, 198, 0.25)";
+              ctx.beginPath();
+              ctx.arc(x + 11, y + 11, 2.2, 0, Math.PI * 2);
+              ctx.arc(x + TILE - 11, y + 11, 2.2, 0, Math.PI * 2);
+              ctx.arc(x + 11, y + TILE - 11, 2.2, 0, Math.PI * 2);
+              ctx.arc(x + TILE - 11, y + TILE - 11, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawPlatforms() {
+        for (const pl of world.platforms) {
+          const y = pl.y + pl.dip;
+          ctx.fillStyle = pl.colors.shade;
+          rrect(ctx, pl.x, y + 4, pl.w, pl.h, 11);
+          ctx.fill();
+
+          ctx.fillStyle = pl.colors.body;
+          rrect(ctx, pl.x, y, pl.w, pl.h - 2, 11);
+          ctx.fill();
+
+          ctx.fillStyle = pl.colors.top;
+          rrect(ctx, pl.x + 3, y + 2, pl.w - 6, 7, 4);
+          ctx.fill();
+        }
+      }
+
+      function drawSprings() {
+        for (const sp of world.springs) {
+          const comp = clamp(sp.squash, -0.25, 0.5);
+          const capY = sp.y + comp * 14;
+
+          // Base plate
+          ctx.fillStyle = "#48524E";
+          rrect(ctx, sp.x + 4, sp.y + sp.h - 10, sp.w - 8, 10, 5);
+          ctx.fill();
+
+          // Hydraulic piston shaft
+          ctx.fillStyle = "#8C9892";
+          rrect(ctx, sp.x + sp.w * 0.5 - 6, capY + 8, 12, sp.y + sp.h - capY - 12, 5);
+          ctx.fill();
+
+          // Rounded rust-orange bounce cap
+          ctx.fillStyle = "#B84D24";
+          rrect(ctx, sp.x, capY + 3, sp.w, 13, 7);
+          ctx.fill();
+
+          ctx.fillStyle = "#EC7843";
+          rrect(ctx, sp.x, capY, sp.w, 12, 7);
+          ctx.fill();
+
+          ctx.fillStyle = "#FFB484";
+          rrect(ctx, sp.x + 7, capY + 2.5, sp.w - 14, 3.5, 2);
+          ctx.fill();
+        }
+      }
+
+      function drawCells() {
+        for (const cell of world.cellItems) {
+          if (cell.collected) continue;
+          const bob = Math.sin(world.time * 3.6 + cell.phase) * 4.5;
+          const cx = cell.x;
+          const cy = cell.y + bob;
+
+          // Soft ambient glow
+          ctx.save();
+          ctx.globalAlpha = 0.28 + 0.12 * Math.sin(world.time * 5 + cell.phase);
+          ctx.fillStyle = "#FFBC52";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Rounded amber energy orb
+          const grad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 12);
+          grad.addColorStop(0, "#FFF6C8");
+          grad.addColorStop(0.55, "#FFB948");
+          grad.addColorStop(1, "#D66B22");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#FFE5A8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Glossy pill highlight
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          rrect(ctx, cx - 5, cy - 6, 4, 6, 2);
+          ctx.fill();
+        }
+      }
+
+      function drawGoalBeacon() {
+        const gx = world.goal.x;
+        const gy = world.goal.y;
+        const lit = world.goalReached;
+        const pulse = 0.55 + 0.45 * Math.sin(world.time * (lit ? 7 : 3));
+
+        // Base plinth
+        ctx.fillStyle = "#48524E";
+        rrect(ctx, gx - 24, gy - 14, 48, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = "#6C7973";
+        rrect(ctx, gx - 18, gy - 20, 36, 9, 4.5);
+        ctx.fill();
+
+        // Smooth beacon mast
+        ctx.fillStyle = "#7D8B84";
+        rrect(ctx, gx - 6, gy - 102, 12, 86, 6);
+        ctx.fill();
+
+        // Top lantern housing
+        ctx.fillStyle = "#3B4542";
+        rrect(ctx, gx - 16, gy - 124, 32, 28, 12);
+        ctx.fill();
+
+        // Beacon core light
+        const glowColor = lit ? "#78F5E2" : "#F4B852";
+        ctx.save();
+        ctx.globalAlpha = (lit ? 0.42 : 0.24) * pulse;
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.arc(gx, gy - 110, lit ? 46 : 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.arc(gx, gy - 110, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(gx - 2.5, gy - 112.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawEnemies(alpha) {
+        for (const e of world.enemies) {
+          if (!e.alive) continue;
+          const x = lerp(e.prevX, e.x, alpha);
+          const y = lerp(e.prevY, e.y, alpha);
+          const cx = x + e.w * 0.5;
+          const botY = y + e.h;
+
+          // Contact shadow
+          const shY = findGroundShadow(cx, botY);
+          if (shY !== null) {
+            const dist = Math.max(0, shY - botY);
+            const scale = clamp(1 - dist / 190, 0.25, 1);
+            ctx.fillStyle = `rgba(22, 28, 26, ${0.32 * scale})`;
+            ctx.beginPath();
+            ctx.ellipse(cx, shY + 1, 14 * scale, 4 * scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.translate(cx, botY);
+          ctx.scale(e.sx, e.sy);
+
+          if (e.type === "walker") {
+            // Cute rounded scrap walker bot
+            const step = Math.sin(e.phase * 2) * 2.5;
+            ctx.fillStyle = "#343B38";
+            rrect(ctx, -11, -7 + step, 8, 7, 3.5);
+            ctx.fill();
+            rrect(ctx, 3, -7 - step, 8, 7, 3.5);
+            ctx.fill();
+
+            ctx.fillStyle = "#8C543D";
+            rrect(ctx, -15, -30, 30, 25, 12);
+            ctx.fill();
+
+            ctx.fillStyle = "#A96B50";
+            rrect(ctx, -11, -28, 22, 7, 3.5);
+            ctx.fill();
+
+            // Dark visor + amber eye
+            ctx.fillStyle = "#242B29";
+            rrect(ctx, -10 + e.facing * 2, -22, 20, 9, 4.5);
+            ctx.fill();
+
+            ctx.fillStyle = "#FFBC59";
+            ctx.beginPath();
+            ctx.arc(e.facing * 4, -17.5, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (e.type === "slime") {
+            // Glossy rounded coolant slime
+            ctx.fillStyle = "#4F9B8F";
+            rrect(ctx, -15, -26, 30, 26, { tl: 15, tr: 15, br: 10, bl: 10 });
+            ctx.fill();
+
+            ctx.fillStyle = "#7AD0C2";
+            rrect(ctx, -10, -23, 14, 6, 3);
+            ctx.fill();
+
+            // Minimal dot eyes
+            ctx.fillStyle = "#1E3834";
+            ctx.beginPath();
+            ctx.arc(-4 + e.facing * 2, -13, 2.5, 0, Math.PI * 2);
+            ctx.arc(4 + e.facing * 2, -13, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Armored rounded shell bot
+            const tucked = e.state !== "walk";
+            if (!tucked) {
+              const step = Math.sin(e.phase * 2.2) * 2;
+              ctx.fillStyle = "#414E43";
+              rrect(ctx, -10, -6 + step, 7, 6, 3);
+              ctx.fill();
+              rrect(ctx, 3, -6 - step, 7, 6, 3);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = "#5D7D59";
+            rrect(ctx, -16, tucked ? -24 : -29, 32, tucked ? 24 : 25, 13);
+            ctx.fill();
+
+            ctx.fillStyle = "#84A97E";
+            rrect(ctx, -10, tucked ? -21 : -26, 20, 7, 3.5);
+            ctx.fill();
+
+            // Rust hazard stripe
+            ctx.fillStyle = "#C96A3B";
+            rrect(ctx, -14, tucked ? -11 : -14, 28, 5, 2.5);
+            ctx.fill();
+
+            if (!tucked) {
+              ctx.fillStyle = "#222B24";
+              ctx.beginPath();
+              ctx.arc(e.facing * 7, -18, 2.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // Draw sleek rounded recon-bot character (no blush/hats/cherries)
+      function drawPlayer(p, alpha, isRemote = false) {
+        const x = lerp(p.prevX, p.x, alpha);
+        const y = lerp(p.prevY, p.y, alpha);
+        const w = p.w || 30;
+        const h = p.h || 38;
+        const cx = x + w * 0.5;
+        const botY = y + h;
+        const pal = p.pal || BOT_PALETTES[(p.paletteIndex || 0) % BOT_PALETTES.length];
+
+        // Ground-projected soft contact shadow
+        if (!p.bubble) {
+          const shY = findGroundShadow(cx, botY);
+          if (shY !== null) {
+            const dist = Math.max(0, shY - botY);
+            const scale = clamp(1 - dist / 220, 0.22, 1);
+            ctx.fillStyle = `rgba(20, 26, 24, ${0.34 * scale})`;
+            ctx.beginPath();
+            ctx.ellipse(cx, shY + 1, 15 * scale, 4.4 * scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Invulnerability blink
+        if (!isRemote && p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.5;
+        } else {
+          ctx.save();
+        }
+
+        ctx.translate(cx, botY);
+        ctx.rotate(p.tilt || 0);
+        ctx.scale(p.sx || 1, p.sy || 1);
+
+        // Stubby rounded feet
+        const stride = p.grounded && Math.abs(p.vx || 0) > 20 ? Math.sin(p.runCycle || 0) * 4.5 : 0;
+        ctx.fillStyle = pal.foot;
+        rrect(ctx, -10.5 + stride, -7, 8.5, 7, 3.5);
+        ctx.fill();
+        rrect(ctx, 2 - stride, -7, 8.5, 7, 3.5);
+        ctx.fill();
+
+        // Smooth rounded capsule body
+        ctx.fillStyle = pal.shade;
+        rrect(ctx, -15, -36, 30, 32, 14);
+        ctx.fill();
+
+        ctx.fillStyle = pal.body;
+        rrect(ctx, -15, -37.5, 30, 30.5, 14);
+        ctx.fill();
+
+        // Clean top highlight band
+        ctx.fillStyle = pal.hi;
+        rrect(ctx, -10, -34.5, 20, 6.5, 3.2);
+        ctx.fill();
+
+        // Sleek dark visor glass
+        const lookX = (p.facing || 1) * 3.5;
+        const lookY = clamp((p.vy || 0) * 0.004, -2, 2);
+        ctx.fillStyle = pal.visor;
+        rrect(ctx, -11 + lookX * 0.65, -26.5 + lookY * 0.5, 22, 11.5, 5.75);
+        ctx.fill();
+
+        // Expressive glowing rounded eyes inside visor
+        ctx.fillStyle = pal.eye;
+        rrect(ctx, -6.5 + lookX, -23.5 + lookY, 4.2, 5.8, 2.1);
+        ctx.fill();
+        rrect(ctx, 2.3 + lookX, -23.5 + lookY, 4.2, 5.8, 2.1);
+        ctx.fill();
+
+        // Tiny clean geometric antenna nub on top
+        ctx.fillStyle = pal.shade;
+        rrect(ctx, -3, -41.5, 6, 5, 2.5);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Iridescent rescue bubble overlay
+        if (p.bubble) {
+          ctx.save();
+          const bcy = y + h * 0.5;
+          const grad = ctx.createRadialGradient(cx - 8, bcy - 10, 4, cx, bcy, 29);
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.52)");
+          grad.addColorStop(0.65, "rgba(130, 232, 220, 0.24)");
+          grad.addColorStop(1, "rgba(120, 220, 210, 0.58)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, bcy, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(220, 255, 250, 0.85)";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawParticlesAndTexts() {
+        for (const pt of world.particles) {
+          const t = clamp(pt.life / pt.maxLife, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = t;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, Math.max(1, pt.r * t), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.font = "900 14px Nunito, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        for (const ft of world.floatTexts) {
+          const t = clamp(ft.life / ft.maxLife, 0, 1);
+          ctx.globalAlpha = t;
+          ctx.fillStyle = "rgba(22, 28, 26, 0.7)";
+          ctx.fillText(ft.text, ft.x, ft.y + 1.5);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.restore();
+      }
+
+      // Off-screen teammate edge badges for Online mode
+      function drawOffscreenBadges() {
+        if (world.remotePlayers.size === 0) return;
+        const effW = viewW / world.cam.zoom;
+        const effH = viewH / world.cam.zoom;
+
+        for (const rp of world.remotePlayers.values()) {
+          const sx = (rp.x + 15 - world.cam.x) * world.cam.zoom;
+          const sy = (rp.y + 19 - world.cam.y) * world.cam.zoom;
+          if (sx >= 16 && sx <= viewW - 16 && sy >= 16 && sy <= viewH - 16) continue;
+
+          const bx = clamp(sx, 28, viewW - 28);
+          const by = clamp(sy, 72, viewH - 28);
+          const pal = BOT_PALETTES[(rp.paletteIndex || 1) % BOT_PALETTES.length];
+
+          ctx.save();
+          ctx.fillStyle = "rgba(36, 44, 41, 0.88)";
+          ctx.strokeStyle = pal.body;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bx, by, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = pal.body;
+          ctx.beginPath();
+          ctx.arc(bx, by, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function render(alpha) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawBackground();
+
+        ctx.save();
+        ctx.scale(world.cam.zoom, world.cam.zoom);
+        ctx.translate(-Math.round(world.cam.x), -Math.round(world.cam.y));
+
+        const effW = viewW / world.cam.zoom;
+        const startCol = Math.max(0, Math.floor(world.cam.x / TILE) - 1);
+        const endCol = Math.min(LEVEL_COLS - 1, Math.ceil((world.cam.x + effW) / TILE) + 1);
+
+        drawTerrain(startCol, endCol);
+        drawPlatforms();
+        drawSprings();
+        drawGoalBeacon();
+        drawCells();
+        drawEnemies(alpha);
+
+        for (const rp of world.remotePlayers.values()) {
+          drawPlayer(rp, alpha, true);
+        }
+        for (const p of world.players) {
+          drawPlayer(p, alpha, false);
+        }
+
+        drawParticlesAndTexts();
+        ctx.restore();
+
+        drawOffscreenBadges();
+      }
+
+      /* =========================================================================
+         13. ZERO-SERVER ONLINE P2P ADAPTER (TRYSTERO ON GITHUB PAGES + PREVIEW BOT)
          ========================================================================= */
       function isWebSocketBlockedBySandbox() {
         try {
-          if (location.protocol === "file:" || location.protocol === "about:" || location.protocol === "blob:") return true;
-          const host = location.hostname || "";
-          if (!host || host.includes("googleusercontent") || host.includes("scf.usercontent") || host.includes("webcontainer")) {
+          if (window.location.protocol === "file:") return true;
+          const host = window.location.hostname || "";
+          if (
+            host.includes("googleusercontent") ||
+            host.includes("webcontainer") ||
+            host.includes("stackblitz") ||
+            host === "" ||
+            window.location.href.startsWith("about:") ||
+            window.location.href.startsWith("blob:")
+          ) {
             return true;
           }
-          return false;
+          return typeof window.WebSocket !== "function";
         } catch (_) {
           return true;
         }
@@ -1843,15 +2599,14 @@
 
       class OnlineNet {
         constructor() {
-          this.connected = false;
-          this.previewMode = false;
-          this.roomCode = "";
           this.room = null;
-          this.sendStateAction = null;
-          this.sendEventAction = null;
+          this.roomCode = "";
+          this.mode = "offline"; // "offline" | "preview" | "live"
+          this.sendStateFn = null;
+          this.sendEventFn = null;
+          this.lastSend = 0;
+          this.previewBotTimer = 0;
           this.bc = null;
-          this.sendAccum = 0;
-          this.botPeer = null;
         }
 
         async join(rawCode) {
@@ -1859,130 +2614,207 @@
           this.leave(true);
           this.roomCode = code;
           world.mode = "online";
+          world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
           updateModeButtons();
 
-          // Detect Canvas Preview sandbox before touching WebSockets
+          // Update URL query safely for shareable invite links
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("room", code);
+            window.history.replaceState({}, "", url.toString());
+          } catch (_) {}
+
           if (isWebSocketBlockedBySandbox()) {
             this.startPreviewRoom(code);
             return;
           }
 
-          setNetUI("connecting", `Connecting to ${code}...`, "");
+          setNetStatus("Connecting...", "preview");
           try {
             const mod = await import("https://esm.run/trystero");
-            const room = mod.joinRoom({ appId: "rust-and-moss-platformer-v1", identity: "none" }, code);
+            const room = mod.joinRoom({ appId: "rust-moss-platformer-v1", identity: "none" }, code);
             this.room = room;
-            this.connected = true;
-            this.previewMode = false;
-
-            const [sendState, getState] = room.makeAction("state");
-            const [sendEvent, getEvent] = room.makeAction("event");
-            this.sendStateAction = sendState;
-            this.sendEventAction = sendEvent;
+            this.mode = "live";
 
             if (typeof room.onError === "function") {
               room.onError(() => {
-                showToast("Network relay hiccup — retrying");
+                setNetStatus("Relay Notice (" + code + ")", "preview");
               });
             }
 
+            const [sendState, getState] = room.makeAction("state");
+            const [sendEvent, getEvent] = room.makeAction("event");
+            this.sendStateFn = sendState;
+            this.sendEventFn = sendEvent;
+
             room.onPeerJoin((peerId) => {
-              const idx = (world.remotes.size + 1) % AVATARS.length;
-              world.remotes.set(peerId, createPlayer(peerId, 1, idx, world.spawns[1].x, world.spawns[1].y, false));
-              this.refreshPeerCount();
+              this.ensureRemote(peerId);
+              updatePeerCount();
               showToast("A friend hopped in!");
+              audio.bubble();
             });
 
             room.onPeerLeave((peerId) => {
-              world.remotes.delete(peerId);
-              this.refreshPeerCount();
-              showToast("A friend left");
+              world.remotePlayers.delete(peerId);
+              updatePeerCount();
             });
 
             getState((data, peerId) => {
-              let r = world.remotes.get(peerId);
-              if (!r) {
-                const idx = (data.av ?? (world.remotes.size + 1)) % AVATARS.length;
-                r = createPlayer(peerId, 1, idx, data.x, data.y, false);
-                world.remotes.set(peerId, r);
-                this.refreshPeerCount();
-              }
-              r.tx = data.x;
-              r.ty = data.y;
-              r.tvx = data.vx || 0;
-              r.tvy = data.vy || 0;
-              r.facing = data.f || 1;
-              r.grounded = !!data.g;
-              r.inBubble = !!data.b;
+              const rp = this.ensureRemote(peerId);
+              rp.tx = data.x;
+              rp.ty = data.y;
+              rp.facing = data.f || 1;
+              rp.tsx = data.sx || 1;
+              rp.tsy = data.sy || 1;
+              rp.ttilt = data.t || 0;
+              rp.bubble = !!data.b;
+              rp.grounded = !!data.g;
+              rp.vx = data.vx || 0;
+              rp.vy = data.vy || 0;
             });
 
             getEvent((ev) => {
               if (!ev) return;
-              if (ev.type === "coin") collectCoin(ev.id, true);
-              else if (ev.type === "goal") triggerGoal(ev.winner || "Friend", true);
-              else if (ev.type === "reset") resetLevel(true);
+              if (ev.type === "coin") {
+                const c = world.cellItems.find((item) => item.id === ev.id);
+                if (c && !c.collected) collectCell(c.id, c.x, c.y, false);
+              } else if (ev.type === "enemyKill") {
+                const en = world.enemies.find((e) => e.id === ev.id);
+                if (en && en.alive) {
+                  en.alive = false;
+                  spawnSparkles(en.x + en.w * 0.5, en.y + en.h * 0.5, "#F29D5C", 8);
+                }
+              } else if (ev.type === "goal") {
+                triggerGoal(false);
+              }
             });
 
-            try {
-              const url = new URL(location.href);
-              url.searchParams.set("room", code);
-              history.replaceState(null, "", url.toString());
-            } catch (_) {}
-
-            this.refreshPeerCount();
-            showToast(`Joined room ${code}`);
+            setNetStatus("Room " + code, "online");
+            updatePeerCount();
+            showToast("Joined Room " + code);
           } catch (_) {
-            // Clean fallback if offline or blocked
             this.startPreviewRoom(code);
           }
         }
 
         startPreviewRoom(code) {
-          this.connected = true;
-          this.previewMode = true;
-          world.remotes.clear();
+          this.mode = "preview";
+          setNetStatus("Preview Room " + code, "preview");
 
-          // Spawn a lively companion bot so head-bouncing & interpolation work inside Preview
-          const bot = createPlayer("preview-bot", 1, 1, world.spawns[1].x + 36, world.spawns[1].y, false);
-          world.remotes.set("preview-bot", bot);
-          this.botPeer = bot;
+          // Spawn a smooth companion bot so multiplayer head-bouncing works inside Preview
+          const sp = world.spawns[1];
+          const bot = this.ensureRemote("preview-bot", 2);
+          bot.x = bot.prevX = bot.tx = sp.x;
+          bot.y = bot.prevY = bot.ty = sp.y;
 
-          // Optional same-origin BroadcastChannel if allowed
+          // Optional same-origin BroadcastChannel sync for multi-tab testing
           try {
-            this.bc = new BroadcastChannel(`rust-moss-${code}`);
-            this.bc.onmessage = (e) => {
-              const msg = e.data;
-              if (!msg || !msg.id) return;
-              if (msg.kind === "state") {
-                if (this.botPeer) {
-                  world.remotes.delete("preview-bot");
-                  this.botPeer = null;
-                }
-                let r = world.remotes.get(msg.id);
-                if (!r) {
-                  r = createPlayer(msg.id, 1, (world.remotes.size + 1) % AVATARS.length, msg.x, msg.y, false);
-                  world.remotes.set(msg.id, r);
-                  this.refreshPeerCount();
-                }
-                r.tx = msg.x;
-                r.ty = msg.y;
-                r.tvx = msg.vx;
-                r.tvy = msg.vy;
-                r.facing = msg.f;
-                r.grounded = msg.g;
-                r.inBubble = msg.b;
-              } else if (msg.kind === "event") {
-                if (msg.ev.type === "coin") collectCoin(msg.ev.id, true);
-                else if (msg.ev.type === "goal") triggerGoal(msg.ev.winner || "Friend", true);
-                else if (msg.ev.type === "reset") resetLevel(true);
-              }
+            if (typeof BroadcastChannel !== "undefined") {
+              this.bc = new BroadcastChannel("rust-moss-" + code);
+              this.bc.onmessage = (e) => {
+                const msg = e.data;
+                if (!msg || !msg.id) return;
+                const rp = this.ensureRemote(msg.id);
+                rp.tx = msg.x;
+                rp.ty = msg.y;
+                rp.facing = msg.f || 1;
+                rp.tsx = msg.sx || 1;
+                rp.tsy = msg.sy || 1;
+                rp.ttilt = msg.t || 0;
+                rp.bubble = !!msg.b;
+              };
+            }
+          } catch (_) {}
+
+          updatePeerCount();
+          showToast("Preview Room " + code + " (Bot Active)");
+        }
+
+        ensureRemote(peerId, forcedPal = null) {
+          let rp = world.remotePlayers.get(peerId);
+          if (!rp) {
+            const idx = forcedPal !== null ? forcedPal : ((world.remotePlayers.size + 1) % BOT_PALETTES.length);
+            const sp = world.spawns[1];
+            rp = {
+              id: peerId,
+              paletteIndex: idx,
+              pal: BOT_PALETTES[idx],
+              x: sp.x,
+              y: sp.y,
+              prevX: sp.x,
+              prevY: sp.y,
+              tx: sp.x,
+              ty: sp.y,
+              w: 30,
+              h: 38,
+              vx: 0,
+              vy: 0,
+              facing: 1,
+              grounded: true,
+              sx: 1,
+              sy: 1,
+              tsx: 1,
+              tsy: 1,
+              tilt: 0,
+              ttilt: 0,
+              runCycle: 0,
+              bubble: false
             };
-          } catch (_) {
-            this.bc = null;
+            world.remotePlayers.set(peerId, rp);
+          }
+          return rp;
+        }
+
+        tick(dt) {
+          if (this.mode === "offline") return;
+
+          // Playful preview companion bot follows behind P1 smoothly
+          if (this.mode === "preview") {
+            const bot = world.remotePlayers.get("preview-bot");
+            const p1 = world.players[0];
+            if (bot && p1) {
+              this.previewBotTimer += dt;
+              const desiredX = clamp(p1.x - p1.facing * 56, 32, WORLD_W - 64);
+              const hop = Math.abs(Math.sin(this.previewBotTimer * 3.1)) > 0.88 ? -38 : 0;
+              bot.tx = lerp(bot.tx, desiredX, clamp(dt * 3.8, 0, 1));
+              bot.ty = lerp(bot.ty, p1.y + hop, clamp(dt * 5.2, 0, 1));
+              bot.facing = p1.x >= bot.tx ? 1 : -1;
+              bot.tsx = hop < 0 ? 0.86 : 1;
+              bot.tsy = hop < 0 ? 1.18 : 1;
+              bot.ttilt = clamp((bot.tx - bot.x) * 0.012, -0.14, 0.14);
+            }
           }
 
-          this.refreshPeerCount();
-          showToast(`Preview Room ${code} (companion bot active)`);
+          // Broadcast local P1 state at 20 Hz
+          this.lastSend += dt;
+          if (this.lastSend >= 0.05 && world.players[0]) {
+            this.lastSend = 0;
+            const p = world.players[0];
+            const payload = {
+              x: Math.round(p.x * 10) / 10,
+              y: Math.round(p.y * 10) / 10,
+              vx: Math.round(p.vx),
+              vy: Math.round(p.vy),
+              f: p.facing,
+              sx: Math.round(p.sx * 100) / 100,
+              sy: Math.round(p.sy * 100) / 100,
+              t: Math.round(p.tilt * 100) / 100,
+              b: p.bubble ? 1 : 0,
+              g: p.grounded ? 1 : 0
+            };
+            if (this.sendStateFn) {
+              try { this.sendStateFn(payload); } catch (_) {}
+            }
+            if (this.bc) {
+              try { this.bc.postMessage({ id: "tab-peer", ...payload }); } catch (_) {}
+            }
+          }
+        }
+
+        sendEvent(ev) {
+          if (this.sendEventFn) {
+            try { this.sendEventFn(ev); } catch (_) {}
+          }
         }
 
         leave(silent = false) {
@@ -1994,1161 +2826,263 @@
             try { this.bc.close(); } catch (_) {}
             this.bc = null;
           }
-          this.connected = false;
-          this.previewMode = false;
-          this.sendStateAction = null;
-          this.sendEventAction = null;
-          this.botPeer = null;
-          world.remotes.clear();
-          setNetUI("offline", "Offline", "");
+          this.sendStateFn = null;
+          this.sendEventFn = null;
+          this.mode = "offline";
+          this.roomCode = "";
+          world.remotePlayers.clear();
+          setNetStatus("Offline", "offline");
+          updatePeerCount();
           if (!silent) {
             world.mode = "1p";
-            spawnLocalPlayers();
+            buildLevel();
             updateModeButtons();
-            showToast("Left online room");
-          }
-        }
-
-        refreshPeerCount() {
-          const count = 1 + world.remotes.size;
-          if (this.previewMode) {
-            setNetUI("preview", `Preview Room ${this.roomCode}`, `${count} active`);
-          } else if (this.connected) {
-            setNetUI("online", `Room ${this.roomCode}`, `${count} playing`);
-          }
-        }
-
-        broadcastEvent(ev) {
-          if (!this.connected) return;
-          try {
-            if (this.sendEventAction) this.sendEventAction(ev);
-            if (this.bc) this.bc.postMessage({ kind: "event", id: "tab", ev });
-          } catch (_) {}
-        }
-
-        tick(dt) {
-          // Companion bot behavior in Canvas Preview
-          if (this.botPeer && world.players[0]) {
-            const p1 = world.players[0];
-            const b = this.botPeer;
-            const desiredX = p1.x + (p1.facing > 0 ? -54 : 54);
-            const dx = desiredX - b.tx;
-            b.tvx = clamp(dx * 3.2, -230, 230);
-            b.tx = clamp(b.tx + b.tvx * dt, TILE, LEVEL_W - TILE * 2);
-            b.facing = Math.abs(b.tvx) > 10 ? Math.sign(b.tvx) : p1.facing;
-            // Gentle playful hop toward player's height
-            const targetY = p1.y - Math.abs(Math.sin(world.time * 3.2)) * 22;
-            b.ty = lerp(b.ty, targetY, dt * 4.5);
-            b.grounded = Math.abs(b.ty - p1.y) < 6;
-          }
-
-          // Smooth remote interpolation
-          for (const r of world.remotes.values()) {
-            r.x = lerp(r.x, r.tx, Math.min(1, dt * 15));
-            r.y = lerp(r.y, r.ty, Math.min(1, dt * 15));
-            r.vx = r.tvx;
-            r.vy = r.tvy;
-            r.tilt = lerp(r.tilt, clamp(r.vx / PHYS.MAX_SPEED, -1, 1) * 0.1, dt * 12);
-            if (r.grounded && Math.abs(r.vx) > 20) r.runPhase += Math.abs(r.vx) * dt * 0.068;
-            const sh = findGroundShadow(r.x + r.w * 0.5, r.y + r.h);
-            r.shadowY = sh.y;
-            r.shadowAlpha = sh.alpha;
-          }
-
-          if (!this.connected || !world.players[0]) return;
-          this.sendAccum += dt;
-          if (this.sendAccum >= 0.05) {
-            this.sendAccum = 0;
-            const p = world.players[0];
-            const pkt = {
-              x: Math.round(p.x * 10) / 10,
-              y: Math.round(p.y * 10) / 10,
-              vx: Math.round(p.vx),
-              vy: Math.round(p.vy),
-              f: p.facing,
-              g: p.grounded ? 1 : 0,
-              b: p.inBubble ? 1 : 0,
-              av: p.avatarIdx
-            };
-            try {
-              if (this.sendStateAction) this.sendStateAction(pkt);
-              if (this.bc) this.bc.postMessage({ kind: "state", id: "tab", ...pkt });
-            } catch (_) {}
+            showToast("Left Online Room");
           }
         }
       }
 
       const net = new OnlineNet();
 
-      function setNetUI(state, text, peers) {
-        const hudDot = document.getElementById("hud-net-dot");
-        const modalDot = document.getElementById("net-dot");
-        const statusText = document.getElementById("net-status-text");
-        const peersCount = document.getElementById("net-peers-count");
-        const hudLabel = document.getElementById("hud-online-label");
-        const actions = document.getElementById("room-connected-actions");
-
-        [hudDot, modalDot].forEach(d => {
-          if (!d) return;
-          d.classList.remove("online", "preview");
-          if (state === "online") d.classList.add("online");
-          else if (state === "preview") d.classList.add("preview");
-        });
-
-        if (statusText) statusText.textContent = text;
-        if (peersCount) peersCount.textContent = peers;
-        if (hudLabel) hudLabel.textContent = (state === "online" || state === "preview") ? net.roomCode : "Online";
-        if (actions) actions.style.display = (state === "online" || state === "preview") ? "flex" : "none";
-      }
-
       /* =========================================================================
-         12. CANVAS 2D RENDERER — SMOOTH ROUNDED POST-APOCALYPTIC MECH WORLD
+         14. HUD, MODAL & TOUCH CONTROLS WIRING
          ========================================================================= */
-      const canvas = document.getElementById("game");
-      const ctx = canvas.getContext("2d");
-      let viewW = window.innerWidth || 960;
-      let viewH = window.innerHeight || 540;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const hudCoins = document.getElementById("hud-coins");
+      const btn1p = document.getElementById("btn-1p");
+      const btn2p = document.getElementById("btn-2p");
+      const btnOnline = document.getElementById("btn-online");
+      const btnReset = document.getElementById("btn-reset");
+      const btnMute = document.getElementById("btn-mute");
+      const iconSoundOn = document.getElementById("icon-sound-on");
+      const iconSoundOff = document.getElementById("icon-sound-off");
+      const p2Legend = document.getElementById("p2-legend");
+      const goalBanner = document.getElementById("goal-banner");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+      const toastEl = document.getElementById("toast");
 
-      function resizeCanvas() {
-        viewW = window.innerWidth || 960;
-        viewH = window.innerHeight || 540;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(viewW * dpr);
-        canvas.height = Math.round(viewH * dpr);
+      const onlineModal = document.getElementById("online-modal");
+      const btnCloseModal = document.getElementById("btn-close-modal");
+      const roomCodeInput = document.getElementById("room-code-input");
+      const btnJoinRoom = document.getElementById("btn-join-room");
+      const btnCopyLink = document.getElementById("btn-copy-link");
+      const btnLeaveRoom = document.getElementById("btn-leave-room");
+      const roomConnectedActions = document.getElementById("room-connected-actions");
+      const netDot = document.getElementById("net-dot");
+      const hudNetDot = document.getElementById("hud-net-dot");
+      const netStatusText = document.getElementById("net-status-text");
+      const netPeersCount = document.getElementById("net-peers-count");
+      const hudOnlineLabel = document.getElementById("hud-online-label");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
       }
 
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-
-      function drawBackground() {
-        // Hazy future-apocalyptic slate-teal to warm rust-amber horizon gradient
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
-        skyGrad.addColorStop(0, "#374D52");
-        skyGrad.addColorStop(0.42, "#5D746E");
-        skyGrad.addColorStop(0.76, "#B28E6E");
-        skyGrad.addColorStop(1, "#DFAC7D");
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, viewW, viewH);
-
-        // Veiled dusty horizon sun
-        const sunX = viewW * 0.78 - world.cam.x * 0.025;
-        const sunY = viewH * 0.34;
-        const halo = ctx.createRadialGradient(sunX, sunY, 22, sunX, sunY, 170);
-        halo.addColorStop(0, "rgba(255, 226, 176, 0.85)");
-        halo.addColorStop(0.45, "rgba(232, 166, 114, 0.32)");
-        halo.addColorStop(1, "rgba(232, 166, 114, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 170, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#FBE2B8";
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 40, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Drifting smooth ash & dust clouds (Parallax 0.14)
-        for (const cl of world.clouds) {
-          const sx = (cl.x - world.cam.x * 0.14);
-          const sy = cl.y - world.cam.y * 0.04;
-          if (sx < -180 || sx > viewW + 180) continue;
-          drawCloud(sx, sy, cl.scale);
-        }
-
-        // Far Parallax (0.09): Dormant colossus mechs & weathered industrial towers in haze
-        drawFarWasteland(0.09);
-
-        // Mid-Back Hills + Derelict Green-Rust Mech Hulks (Parallax 0.18)
-        drawHillLayer(0.14, viewH * 0.79, 86, 440, "#6E796D", "#879282");
-        drawDerelictMechs(0.20);
-
-        // Mid-Front Overgrown Scrap Dunes (Parallax 0.26 & 0.38)
-        drawHillLayer(0.26, viewH * 0.86, 72, 310, "#566357", "#6E7E6C");
-        drawHillLayer(0.38, viewH * 0.93, 56, 225, "#424F46", "#586A5B");
-
-        // Gentle drifting atmospheric dust motes
-        ctx.fillStyle = "rgba(255, 222, 174, 0.34)";
-        for (let i = 0; i < 18; i++) {
-          const mx = ((i * 197 + world.time * (12 + (i % 4) * 5) - world.cam.x * 0.45) % (viewW + 60) + (viewW + 60)) % (viewW + 60) - 30;
-          const my = ((i * 89 + Math.sin(world.time * 0.9 + i) * 18) % viewH + viewH) % viewH;
-          ctx.beginPath();
-          ctx.arc(mx, my, 1.5 + (i % 3) * 0.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      function updateHudCoins() {
+        hudCoins.textContent = String(world.coins);
       }
 
-      function drawCloud(x, y, s) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(s, s);
-        ctx.fillStyle = "rgba(136, 126, 114, 0.34)";
-        roundedRectPath(ctx, -62, 0, 124, 28, 14);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(229, 198, 166, 0.42)";
-        ctx.beginPath();
-        ctx.arc(-30, 2, 20, 0, Math.PI * 2);
-        ctx.arc(2, -8, 28, 0, Math.PI * 2);
-        ctx.arc(32, 3, 19, 0, Math.PI * 2);
-        ctx.fill();
-        roundedRectPath(ctx, -54, -1, 108, 22, 11);
-        ctx.fill();
-        ctx.restore();
+      function showGoalBanner() {
+        goalBanner.classList.add("show");
       }
 
-      function drawFarWasteland(parallax) {
-        const offset = world.cam.x * parallax;
-        const baseY = viewH * 0.82;
-        ctx.save();
-
-        const structures = [
-          { x: 140, w: 46, h: 150, tilt: -0.04 },
-          { x: 260, w: 32, h: 110, tilt: 0.06 },
-          { x: 560, w: 58, h: 165, tilt: 0.03 },
-          { x: 920, w: 40, h: 130, tilt: -0.08 },
-          { x: 1180, w: 66, h: 175, tilt: 0.02 }
-        ];
-        for (const st of structures) {
-          const sx = st.x - offset;
-          if (sx < -120 || sx > viewW + 120) continue;
-          ctx.save();
-          ctx.translate(sx, baseY);
-          ctx.rotate(st.tilt);
-          ctx.fillStyle = "rgba(116, 124, 112, 0.56)";
-          roundedRectPath(ctx, -st.w * 0.5, -st.h, st.w, st.h + 40, 12);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Giant dormant horizon mechs (rounded olive-slate & rust pauldron silhouettes)
-        const giantSpots = [410, 1040];
-        for (const gx of giantSpots) {
-          const sx = gx - offset;
-          if (sx < -220 || sx > viewW + 220) continue;
-          ctx.save();
-          ctx.translate(sx, baseY + 12);
-          ctx.rotate(-0.11);
-
-          roundedRectPath(ctx, -64, -172, 128, 175, 42);
-          ctx.fillStyle = "rgba(96, 112, 98, 0.72)";
-          ctx.fill();
-
-          roundedRectPath(ctx, 26, -158, 62, 68, 28);
-          ctx.fillStyle = "rgba(176, 114, 78, 0.62)";
-          ctx.fill();
-
-          roundedRectPath(ctx, -36, -214, 72, 54, 26);
-          ctx.fillStyle = "rgba(104, 120, 106, 0.78)";
-          ctx.fill();
-          roundedRectPath(ctx, 18, -242, 8, 34, 4);
-          ctx.fill();
-
-          roundedRectPath(ctx, -20, -196, 40, 14, 7);
-          ctx.fillStyle = "rgba(44, 52, 50, 0.68)";
-          ctx.fill();
-          const pulse = 0.45 + 0.35 * Math.sin(world.time * 1.8 + gx);
-          ctx.fillStyle = `rgba(255, 186, 92, ${pulse})`;
-          ctx.beginPath();
-          ctx.arc(4, -189, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-        }
-        ctx.restore();
+      function hideGoalBanner() {
+        goalBanner.classList.remove("show");
       }
 
-      function drawDerelictMechs(parallax) {
-        const offset = world.cam.x * parallax;
-        const baseY = viewH * 0.87;
-        const wrecks = [
-          { x: 210, scale: 0.92, tilt: 0.16, flip: 1 },
-          { x: 760, scale: 1.05, tilt: -0.18, flip: -1 },
-          { x: 1320, scale: 0.88, tilt: 0.12, flip: 1 }
-        ];
-
-        for (const w of wrecks) {
-          const sx = w.x - offset;
-          if (sx < -200 || sx > viewW + 200) continue;
-
-          ctx.save();
-          ctx.translate(sx, baseY);
-          ctx.scale(w.scale * w.flip, w.scale);
-          ctx.rotate(w.tilt);
-
-          ctx.strokeStyle = "#5B6D5A";
-          ctx.lineWidth = 22;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-          ctx.moveTo(34, -68);
-          ctx.lineTo(74, -44);
-          ctx.lineTo(86, 12);
-          ctx.stroke();
-
-          roundedRectPath(ctx, -56, -110, 108, 118, 32);
-          ctx.fillStyle = "#617D5E";
-          ctx.fill();
-
-          roundedRectPath(ctx, -50, -106, 62, 54, [28, 14, 18, 14]);
-          ctx.fillStyle = "#C36C3F";
-          ctx.fill();
-
-          roundedRectPath(ctx, -40, -98, 34, 10, 5);
-          ctx.fillStyle = "rgba(244, 182, 134, 0.42)";
-          ctx.fill();
-
-          roundedRectPath(ctx, 10, -82, 30, 16, 8);
-          ctx.fillStyle = "#2E3835";
-          ctx.fill();
-          ctx.fillStyle = "rgba(138, 224, 212, 0.55)";
-          ctx.beginPath();
-          ctx.arc(28, -74, 4, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#7EA169";
-          ctx.beginPath();
-          ctx.arc(-28, -104, 14, 0, Math.PI * 2);
-          ctx.arc(-10, -108, 11, 0, Math.PI * 2);
-          ctx.arc(6, -102, 12, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-        }
+      function updateModeButtons() {
+        btn1p.classList.toggle("active", world.mode === "1p");
+        btn2p.classList.toggle("active", world.mode === "2p");
+        btnOnline.classList.toggle("active", world.mode === "online");
+        p2Legend.style.display = world.mode === "2p" ? "inline-flex" : "none";
       }
 
-      function drawHillLayer(parallax, baseY, amp, period, fill, rim) {
-        const offset = world.cam.x * parallax;
-        ctx.beginPath();
-        ctx.moveTo(-20, viewH + 20);
-        for (let x = -20; x <= viewW + 40; x += 24) {
-          const wx = x + offset;
-          const y = baseY - Math.sin(wx / period) * amp * 0.55 - Math.cos(wx / (period * 0.57)) * amp * 0.35;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(viewW + 40, viewH + 20);
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
-
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
+      function setNetStatus(text, state) {
+        netStatusText.textContent = text;
+        netDot.className = "status-dot" + (state === "online" ? " online" : state === "preview" ? " preview" : "");
+        hudNetDot.className = netDot.className;
+        roomConnectedActions.style.display = state === "offline" ? "none" : "flex";
+        hudOnlineLabel.textContent = state === "offline" ? "Online" : (net.roomCode || "Online");
       }
 
-      // Auto-tiled smooth rounded weathered concrete/steel ground with olive moss & rust caps
-      function drawGroundTiles(minC, maxC, minR, maxR) {
-        const R = 17;
-        for (let r = minR; r <= maxR; r++) {
-          for (let c = minC; c <= maxC; c++) {
-            if (world.grid[r][c] !== "G") continue;
-
-            const up = r > 0 && world.grid[r - 1][c] === "G";
-            const down = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "G";
-            const left = c > 0 && world.grid[r][c - 1] === "G";
-            const right = c < LEVEL_COLS - 1 && world.grid[r][c + 1] === "G";
-
-            const x = c * TILE;
-            const y = r * TILE;
-            const ox = left ? x - 0.6 : x;
-            const oy = up ? y - 0.6 : y;
-            const ow = TILE + (left ? 0.6 : 0) + (right ? 0.6 : 0);
-            const oh = TILE + (up ? 0.6 : 0) + (down ? 0.6 : 0);
-
-            const radii = [
-              (!up && !left) ? R : 0,
-              (!up && !right) ? R : 0,
-              (!down && !right) ? R : 0,
-              (!down && !left) ? R : 0
-            ];
-
-            roundedRectPath(ctx, ox, oy, ow, oh, radii);
-            ctx.fillStyle = "#5B554D";
-            ctx.fill();
-
-            if (!down) {
-              ctx.save();
-              ctx.clip();
-              ctx.fillStyle = "#3E3934";
-              ctx.fillRect(ox, y + TILE - 9, ow, 11);
-              ctx.restore();
-            }
-
-            const h1 = hash2(c, r);
-            if (h1 > 0.68) {
-              ctx.fillStyle = "rgba(196, 102, 54, 0.34)";
-              const px = x + 10 + hash2(c + 3, r) * 24;
-              const py = y + 22 + hash2(c, r + 7) * 14;
-              roundedRectPath(ctx, px - 7, py - 3.5, 14, 7, 3.5);
-              ctx.fill();
-            } else if (h1 > 0.36) {
-              ctx.fillStyle = "rgba(130, 125, 116, 0.24)";
-              const px = x + 12 + hash2(c + 5, r) * 22;
-              const py = y + 24 + hash2(c, r + 9) * 14;
-              ctx.beginPath();
-              ctx.arc(px, py, 3.2, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            if (!up) {
-              const capRadii = [!left ? R : 0, !right ? R : 0, 8, 8];
-              const isRustPatch = hash2(c + 11, r) > 0.72;
-
-              roundedRectPath(ctx, ox, y + 3, ow, 17, capRadii);
-              ctx.fillStyle = "rgba(38, 35, 31, 0.42)";
-              ctx.fill();
-
-              roundedRectPath(ctx, ox, y, ow, 16, capRadii);
-              ctx.fillStyle = isRustPatch ? "#C56B3D" : "#6F9460";
-              ctx.fill();
-
-              ctx.fillStyle = isRustPatch ? "#C56B3D" : "#6F9460";
-              ctx.beginPath();
-              ctx.arc(x + 12, y + 14, 6.5, 0, Math.PI);
-              ctx.arc(x + 25, y + 15, 7.5, 0, Math.PI);
-              ctx.arc(x + 38, y + 14, 6, 0, Math.PI);
-              ctx.fill();
-
-              roundedRectPath(ctx, ox + (!left ? 6 : 0), y + 2.5, ow - (!left ? 6 : 0) - (!right ? 6 : 0), 4.5, 2.5);
-              ctx.fillStyle = isRustPatch ? "#E6986A" : "#9AC287";
-              ctx.fill();
-            }
-          }
-        }
-      }
-
-      // Smooth rounded weathered semisolid catwalks ('P')
-      function drawPlatforms() {
-        for (const pl of world.platforms) {
-          const y = pl.y + pl.dip;
-          const pal = pl.palette;
-
-          // Subtle drop shadow
-          roundedRectPath(ctx, pl.x + 2, y + 5, pl.w, pl.h, 10);
-          ctx.fillStyle = "rgba(18, 24, 22, 0.24)";
-          ctx.fill();
-
-          // Lower lip
-          roundedRectPath(ctx, pl.x, y + 3, pl.w, pl.h, 10);
-          ctx.fillStyle = pal.lip;
-          ctx.fill();
-
-          // Main rounded body
-          roundedRectPath(ctx, pl.x, y, pl.w, pl.h - 2, 10);
-          ctx.fillStyle = pal.body;
-          ctx.fill();
-
-          // Glossy top strip
-          roundedRectPath(ctx, pl.x + 6, y + 3, pl.w - 12, 5, 2.5);
-          ctx.fillStyle = pal.top;
-          ctx.fill();
-
-          // Smooth rounded bolt accents
-          ctx.fillStyle = "rgba(30, 36, 33, 0.32)";
-          ctx.beginPath();
-          ctx.arc(pl.x + 11, y + pl.h * 0.52, 2.6, 0, Math.PI * 2);
-          ctx.arc(pl.x + pl.w - 11, y + pl.h * 0.52, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Smooth auto-rounded salvaged alloy / weathered concrete blocks ('#')
-      function drawBlocks(minC, maxC, minR, maxR) {
-        const R = 14;
-        for (let r = minR; r <= maxR; r++) {
-          for (let c = minC; c <= maxC; c++) {
-            if (world.grid[r][c] !== "#") continue;
-
-            const up = r > 0 && world.grid[r - 1][c] === "#";
-            const down = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "#";
-            const left = c > 0 && world.grid[r][c - 1] === "#";
-            const right = c < LEVEL_COLS - 1 && world.grid[r][c + 1] === "#";
-
-            const x = c * TILE;
-            const y = r * TILE;
-            const ox = left ? x - 0.6 : x;
-            const oy = up ? y - 0.6 : y;
-            const ow = TILE + (left ? 0.6 : 0) + (right ? 0.6 : 0);
-            const oh = TILE + (up ? 0.6 : 0) + (down ? 0.6 : 0);
-
-            const radii = [
-              (!up && !left) ? R : 0,
-              (!up && !right) ? R : 0,
-              (!down && !right) ? R : 0,
-              (!down && !left) ? R : 0
-            ];
-
-            roundedRectPath(ctx, ox + 2, oy + 5, ow, oh, radii);
-            ctx.fillStyle = "rgba(22, 26, 24, 0.24)";
-            ctx.fill();
-
-            roundedRectPath(ctx, ox, oy, ow, oh, radii);
-            ctx.fillStyle = "#7D857B";
-            ctx.fill();
-
-            if (!down) {
-              ctx.save();
-              ctx.clip();
-              ctx.fillStyle = "#5B635A";
-              ctx.fillRect(ox, y + TILE - 8, ow, 10);
-              ctx.restore();
-            }
-
-            if (!up) {
-              const hiL = !left ? 6 : 0;
-              const hiR = !right ? 6 : 0;
-              roundedRectPath(ctx, ox + hiL, y + 3, ow - hiL - hiR, 5.5, 3);
-              ctx.fillStyle = "#A5B0A2";
-              ctx.fill();
-            }
-
-            if (hash2(c, r) > 0.5) {
-              roundedRectPath(ctx, x + 14, y + 20, 20, 6, 3);
-              ctx.fillStyle = "rgba(212, 114, 62, 0.55)";
-              ctx.fill();
-            }
-          }
-        }
-      }
-
-      // Smooth rounded pneumatic rust-orange jump pistons ('M')
-      function drawSprings() {
-        for (const sp of world.springs) {
-          const cx = sp.x + sp.w * 0.5;
-          const by = sp.y + sp.h;
-          ctx.save();
-          ctx.translate(cx, by);
-          ctx.scale(sp.sx, sp.sy);
-
-          ctx.fillStyle = "rgba(18, 22, 20, 0.26)";
-          ctx.beginPath();
-          ctx.ellipse(0, 1, 26, 4.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          roundedRectPath(ctx, -20, -11, 40, 11, [6, 6, 4, 4]);
-          ctx.fillStyle = "#5D6965";
-          ctx.fill();
-          roundedRectPath(ctx, -12, -14, 24, 6, 3);
-          ctx.fillStyle = "#95A39E";
-          ctx.fill();
-
-          roundedRectPath(ctx, -27, -23, 54, 15, 8);
-          ctx.fillStyle = "#AE4C24";
-          ctx.fill();
-          roundedRectPath(ctx, -27, -26, 54, 15, 8);
-          ctx.fillStyle = "#E46D3A";
-          ctx.fill();
-
-          roundedRectPath(ctx, -18, -23, 36, 4.5, 3);
-          ctx.fillStyle = "#FFA475";
-          ctx.fill();
-
-          ctx.strokeStyle = "#FFF4E4";
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-          ctx.moveTo(-6, -15);
-          ctx.lineTo(0, -19.5);
-          ctx.lineTo(6, -15);
-          ctx.stroke();
-
-          ctx.restore();
-        }
-      }
-
-      // Glowing amber energy cells
-      function drawCoins() {
-        for (const c of world.coins) {
-          if (c.taken) continue;
-          const bob = Math.sin(world.time * 3.4 + c.phase) * 3.5;
-          const spin = Math.cos(world.time * 4.2 + c.phase);
-          const rx = Math.max(4, Math.abs(spin) * 11.5);
-          const ry = 14;
-
-          ctx.save();
-          ctx.translate(c.x, c.y + bob);
-
-          ctx.fillStyle = "rgba(255, 184, 77, 0.24)";
-          ctx.beginPath();
-          ctx.arc(0, 0, 19, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#C96A22";
-          ctx.beginPath();
-          ctx.ellipse(spin >= 0 ? 2 : -2, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#FFB748";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (rx > 5.5) {
-            ctx.fillStyle = "#FFF1BD";
-            ctx.beginPath();
-            ctx.ellipse(-rx * 0.14, -2, rx * 0.45, ry * 0.56, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      // Smooth rounded scrap drones, coolant blobs & armored roll-bots
-      function drawEnemies(alpha) {
-        for (const en of world.enemies) {
-          if (!en.alive && en.squished <= 0) continue;
-          const x = lerp(en.prevX, en.x, alpha);
-          const y = lerp(en.prevY, en.y, alpha);
-          const cx = x + en.w * 0.5;
-          const by = y + en.h;
-
-          ctx.fillStyle = "rgba(18, 22, 20, 0.24)";
-          ctx.beginPath();
-          ctx.ellipse(cx, by + 1, en.w * 0.44, 4.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.save();
-          ctx.translate(cx, by);
-          if (!en.alive) {
-            ctx.scale(1.45, 0.34);
-          } else if (en.kind === "slime") {
-            ctx.scale(en.sx, en.sy);
-          }
-
-          if (en.kind === "puff") {
-            const waddle = en.alive ? Math.sin(en.phase) * 3.5 : 0;
-            ctx.fillStyle = "#39423E";
-            ctx.beginPath();
-            ctx.ellipse(-9, -3 + Math.max(0, waddle), 6.5, 4.5, 0, 0, Math.PI * 2);
-            ctx.ellipse(9, -3 + Math.max(0, -waddle), 6.5, 4.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            roundedRectPath(ctx, -18, -32, 36, 28, 13);
-            ctx.fillStyle = "#6C7D68";
-            ctx.fill();
-            roundedRectPath(ctx, -14, -29, 24, 8, 4);
-            ctx.fillStyle = "#96A891";
-            ctx.fill();
-
-            const look = en.dir * 3;
-            roundedRectPath(ctx, -12 + look, -22, 24, 10, 5);
-            ctx.fillStyle = "#262E2B";
-            ctx.fill();
-            ctx.fillStyle = "#FF9A4D";
-            ctx.beginPath();
-            ctx.arc(look * 1.4, -17, 3.3, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (en.kind === "slime") {
-            ctx.fillStyle = "rgba(94, 206, 178, 0.90)";
-            ctx.beginPath();
-            ctx.moveTo(-18, 0);
-            ctx.quadraticCurveTo(-19, -32, 0, -32);
-            ctx.quadraticCurveTo(19, -32, 18, 0);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "rgba(218, 255, 244, 0.65)";
-            ctx.beginPath();
-            ctx.ellipse(-7, -21, 5.5, 3, -0.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            const look = en.dir * 3;
-            ctx.fillStyle = "#1E423D";
-            ctx.beginPath();
-            ctx.arc(-5 + look, -13, 2.5, 0, Math.PI * 2);
-            ctx.arc(5 + look, -13, 2.5, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (en.kind === "shell") {
-            if (en.state === "walk") {
-              const step = Math.sin(en.phase) * 3;
-              ctx.fillStyle = "#4A524E";
-              ctx.beginPath();
-              ctx.ellipse(-8, -3 + Math.max(0, step), 6, 4, 0, 0, Math.PI * 2);
-              ctx.ellipse(8, -3 + Math.max(0, -step), 6, 4, 0, 0, Math.PI * 2);
-              ctx.fill();
-              const hx = en.dir * 15;
-              ctx.fillStyle = "#7D8B7A";
-              ctx.beginPath();
-              ctx.arc(hx, -17, 8.5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = "#FFB748";
-              ctx.beginPath();
-              ctx.arc(hx + en.dir * 3.5, -17, 2.4, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            const spinShift = en.state === "slide" ? Math.sin(world.time * 28) * 6 : 0;
-            roundedRectPath(ctx, -17, -28, 34, 24, [16, 16, 8, 8]);
-            ctx.fillStyle = "#D46A38";
-            ctx.fill();
-
-            roundedRectPath(ctx, -18, -9, 36, 7, 4);
-            ctx.fillStyle = "#5B665D";
-            ctx.fill();
-
-            ctx.fillStyle = "#F2A572";
-            ctx.beginPath();
-            ctx.ellipse(spinShift, -19, 8, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      // Smooth rounded weathered signal beacon arch (Goal)
-      function drawGoalArch() {
-        const gb = world.goalBell;
-        const baseY = gb.y + TILE;
-
-        ctx.fillStyle = "#5A6B5E";
-        roundedRectPath(ctx, gb.x - 42, gb.y - 52, 12, TILE + 54, 6);
-        ctx.fill();
-        roundedRectPath(ctx, gb.x + 30, gb.y - 52, 12, TILE + 54, 6);
-        ctx.fill();
-
-        roundedRectPath(ctx, gb.x - 48, gb.y - 56, 96, 16, 8);
-        ctx.fillStyle = "#D46A38";
-        ctx.fill();
-        roundedRectPath(ctx, gb.x - 42, gb.y - 53, 84, 5, 3);
-        ctx.fillStyle = "#F2A072";
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(gb.x, gb.y - 42);
-        ctx.rotate(gb.angle);
-
-        ctx.strokeStyle = "#48544E";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, 14);
-        ctx.stroke();
-
-        const glow = world.goalReached ? 0.42 : 0.20 + 0.08 * Math.sin(world.time * 4);
-        ctx.fillStyle = `rgba(126, 236, 224, ${glow})`;
-        ctx.beginPath();
-        ctx.arc(0, 34, 30, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#7CECE0";
-        ctx.beginPath();
-        ctx.arc(0, 44, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#6F8D6A";
-        ctx.beginPath();
-        ctx.moveTo(-20, 40);
-        ctx.quadraticCurveTo(-18, 12, 0, 12);
-        ctx.quadraticCurveTo(18, 12, 20, 40);
-        ctx.closePath();
-        ctx.fill();
-
-        roundedRectPath(ctx, -23, 36, 46, 9, 5);
-        ctx.fillStyle = "#E46D3A";
-        ctx.fill();
-
-        ctx.fillStyle = "#B3D4AC";
-        ctx.beginPath();
-        ctx.ellipse(-7, 24, 4.5, 8.5, 0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        roundedRectPath(ctx, gb.x - 46, baseY - 4, 92, 6, 3);
-        ctx.fillStyle = "rgba(124, 236, 224, 0.35)";
-        ctx.fill();
-      }
-
-      // Draw a sleek smooth rounded recon-bot capsule character (local or remote)
-      function drawPlayer(p, alpha) {
-        const x = p.isLocal ? lerp(p.prevX, p.x, alpha) : p.x;
-        const y = p.isLocal ? lerp(p.prevY, p.y, alpha) : p.y;
-        const cx = x + p.w * 0.5;
-        const by = y + p.h;
-        const av = p.avatar;
-
-        if (!p.inBubble && p.shadowAlpha > 0.04) {
-          const sScale = 0.5 + 0.5 * p.shadowAlpha;
-          ctx.fillStyle = `rgba(18, 24, 22, ${0.26 * p.shadowAlpha})`;
-          ctx.beginPath();
-          ctx.ellipse(cx, p.shadowY + 1, 15 * sScale, 4.2 * sScale, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) return;
-
-        ctx.save();
-        ctx.translate(cx, by);
-
-        const idleBreath = Math.abs(p.vx) < 10 && p.grounded ? Math.sin(world.time * 4.0 + p.avatarIdx) * 0.025 : 0;
-        ctx.rotate(p.tilt);
-        ctx.scale(p.sx + idleBreath, p.sy - idleBreath);
-
-        // Smooth rounded animated feet
-        const running = p.grounded && Math.abs(p.vx) > 22;
-        const leftFootX = running ? Math.cos(p.runPhase) * 8 - 5 : -6.5;
-        const leftFootY = running ? Math.min(0, Math.sin(p.runPhase) * 6) - 3 : (p.grounded ? -3 : -5.5);
-        const rightFootX = running ? Math.cos(p.runPhase + Math.PI) * 8 + 5 : 6.5;
-        const rightFootY = running ? Math.min(0, Math.sin(p.runPhase + Math.PI) * 6) - 3 : (p.grounded ? -3 : -4);
-
-        ctx.fillStyle = "#363E3B";
-        ctx.beginPath();
-        ctx.ellipse(leftFootX, leftFootY, 5.8, 3.8, 0, 0, Math.PI * 2);
-        ctx.ellipse(rightFootX, rightFootY, 5.8, 3.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Smooth Rounded Capsule Chassis
-        roundedRectPath(ctx, -15.5, -35, 31, 32, 13);
-        ctx.fillStyle = av.body;
-        ctx.fill();
-
-        ctx.save();
-        ctx.clip();
-
-        ctx.fillStyle = av.shade;
-        ctx.fillRect(-18, -9, 36, 11);
-
-        ctx.fillStyle = av.accent;
-        ctx.globalAlpha = 0.34;
-        if (av.style === "band") {
-          ctx.fillRect(-16, -13, 32, 4.5);
-        } else if (av.style === "stripe") {
-          ctx.fillRect(-3.5, -36, 7, 34);
-        } else if (av.style === "pill") {
-          roundedRectPath(ctx, -10, -13, 20, 5, 2.5);
-          ctx.fill();
-        } else if (av.style === "duo") {
-          ctx.beginPath();
-          ctx.arc(-6, -11, 2.4, 0, Math.PI * 2);
-          ctx.arc(0, -11, 2.4, 0, Math.PI * 2);
-          ctx.arc(6, -11, 2.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        ctx.restore();
-
-        // Glossy top highlight pill
-        ctx.fillStyle = av.hi;
-        ctx.globalAlpha = 0.72;
-        roundedRectPath(ctx, -10, -32, 14, 4.8, 2.4);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        // Sleek Rounded Dark Visor Strip + Glowing Minimal Eyes
-        const lookX = p.facing * 4.2 + clamp((p.vx || 0) * 0.008, -2.2, 2.2);
-        const lookY = clamp((p.vy || 0) * 0.006, -2.8, 2.2);
-
-        roundedRectPath(ctx, -11 + lookX * 0.7, -26.5 + lookY * 0.7, 22, 11.5, 5.8);
-        ctx.fillStyle = av.visor;
-        ctx.fill();
-
-        ctx.strokeStyle = av.eye;
-        ctx.fillStyle = av.eye;
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = "round";
-
-        if (p.happyTimer > 0) {
-          [-4.2, 4.2].forEach(ex => {
-            ctx.beginPath();
-            ctx.arc(ex + lookX, -20.2 + lookY, 2.8, Math.PI * 1.1, Math.PI * 1.9);
-            ctx.stroke();
-          });
-        } else if (p.blinkDur > 0) {
-          [-4.2, 4.2].forEach(ex => {
-            ctx.beginPath();
-            ctx.moveTo(ex - 2.3 + lookX, -20.8 + lookY);
-            ctx.lineTo(ex + 2.3 + lookX, -20.8 + lookY);
-            ctx.stroke();
-          });
+      function updatePeerCount() {
+        if (net.mode === "offline") {
+          netPeersCount.textContent = "";
         } else {
-          [-4.2, 4.2].forEach(ex => {
-            roundedRectPath(ctx, ex + lookX - 1.9, -23.6 + lookY, 3.8, 5.8, 1.9);
-            ctx.fill();
-          });
-        }
-
-        ctx.restore();
-
-        // Translucent Energy Rescue Bubble Shell
-        if (p.inBubble) {
-          const bScale = 1 + Math.sin(world.time * 6) * 0.04;
-          ctx.save();
-          ctx.translate(cx, y + p.h * 0.48);
-          ctx.scale(bScale, 2 - bScale);
-          ctx.fillStyle = "rgba(126, 236, 224, 0.26)";
-          ctx.strokeStyle = "rgba(182, 250, 242, 0.88)";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, 29, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-          ctx.beginPath();
-          ctx.ellipse(-10, -11, 7, 3.8, -0.65, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          const total = 1 + world.remotePlayers.size;
+          netPeersCount.textContent = total + " playing";
         }
       }
 
-      function drawParticles() {
-        for (const pt of world.particles) {
-          const a = clamp(pt.life / pt.maxLife, 0, 1);
-          ctx.save();
-          ctx.globalAlpha = a;
-          ctx.fillStyle = pt.color;
-          if (pt.kind === "confetti") {
-            ctx.translate(pt.x, pt.y);
-            ctx.rotate(pt.rot);
-            roundedRectPath(ctx, -pt.r, -pt.r * 0.55, pt.r * 2, pt.r * 1.1, 2);
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.r * (0.4 + 0.6 * a), 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
+      btn1p.addEventListener("click", () => {
+        audio.click();
+        net.leave(true);
+        world.mode = "1p";
+        updateModeButtons();
+        buildLevel();
+      });
+
+      btn2p.addEventListener("click", () => {
+        audio.click();
+        net.leave(true);
+        world.mode = "2p";
+        updateModeButtons();
+        buildLevel();
+        showToast("2P Local Active");
+      });
+
+      btnOnline.addEventListener("click", () => {
+        audio.click();
+        if (!roomCodeInput.value) {
+          roomCodeInput.value = net.roomCode || "RUSTY";
         }
-      }
+        onlineModal.classList.add("open");
+      });
 
-      // Off-screen circular avatar badges for online teammates
-      function drawOffscreenBadges() {
-        const effW = viewW / world.cam.zoom;
-        const effH = viewH / world.cam.zoom;
-        for (const r of world.remotes.values()) {
-          const sx = (r.x + r.w * 0.5 - world.cam.x) * world.cam.zoom;
-          const sy = (r.y + r.h * 0.5 - world.cam.y) * world.cam.zoom;
-          if (sx >= 16 && sx <= viewW - 16 && sy >= 16 && sy <= viewH - 16) continue;
+      btnCloseModal.addEventListener("click", () => {
+        audio.click();
+        onlineModal.classList.remove("open");
+      });
 
-          const bx = clamp(sx, 28, viewW - 28);
-          const by = clamp(sy, 72, viewH - 36);
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.fillStyle = "rgba(36, 44, 41, 0.88)";
-          ctx.strokeStyle = r.avatar.body;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, 15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+      onlineModal.addEventListener("click", (e) => {
+        if (e.target === onlineModal) onlineModal.classList.remove("open");
+      });
 
-          ctx.fillStyle = r.avatar.eye;
-          ctx.beginPath();
-          ctx.arc(-4, 0, 2.2, 0, Math.PI * 2);
-          ctx.arc(4, 0, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+      btnJoinRoom.addEventListener("click", () => {
+        audio.click();
+        net.join(roomCodeInput.value);
+        onlineModal.classList.remove("open");
+      });
+
+      roomCodeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          audio.click();
+          net.join(roomCodeInput.value);
+          onlineModal.classList.remove("open");
         }
-        void effW;
-        void effH;
+      });
+
+      btnLeaveRoom.addEventListener("click", () => {
+        audio.click();
+        net.leave(false);
+        onlineModal.classList.remove("open");
+      });
+
+      btnCopyLink.addEventListener("click", () => {
+        audio.click();
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", net.roomCode || "RUSTY");
+        const str = url.toString();
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = str;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Invite Link Copied!");
+        } catch (_) {
+          showToast("Share code: " + (net.roomCode || "RUSTY"));
+        }
+      });
+
+      btnReset.addEventListener("click", () => {
+        audio.click();
+        buildLevel();
+      });
+
+      btnPlayAgain.addEventListener("click", () => {
+        audio.click();
+        buildLevel();
+      });
+
+      btnMute.addEventListener("click", () => {
+        audio.muted = !audio.muted;
+        iconSoundOn.style.display = audio.muted ? "none" : "block";
+        iconSoundOff.style.display = audio.muted ? "block" : "none";
+        if (!audio.muted) audio.click();
+      });
+
+      // Touch buttons for mobile/tablet
+      const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+      const touchControls = document.getElementById("touch-controls");
+      if (isTouch) touchControls.classList.add("visible");
+
+      function bindTouchBtn(id, field) {
+        const el = document.getElementById(id);
+        const setVal = (v, ev) => {
+          if (ev) ev.preventDefault();
+          audio.unlock();
+          touchState[field] = v;
+          el.classList.toggle("pressed", v);
+        };
+        el.addEventListener("touchstart", (e) => setVal(true, e), { passive: false });
+        el.addEventListener("touchend", (e) => setVal(false, e), { passive: false });
+        el.addEventListener("touchcancel", (e) => setVal(false, e), { passive: false });
+        el.addEventListener("mousedown", (e) => setVal(true, e));
+        window.addEventListener("mouseup", () => {
+          if (touchState[field]) setVal(false);
+        });
       }
-
-      function render(alpha) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawBackground();
-
-        ctx.save();
-        const shakeX = world.cam.shake > 0 ? (Math.random() - 0.5) * world.cam.shake * 2 : 0;
-        const shakeY = world.cam.shake > 0 ? (Math.random() - 0.5) * world.cam.shake * 2 : 0;
-        ctx.scale(world.cam.zoom, world.cam.zoom);
-        ctx.translate(-Math.round(world.cam.x) + shakeX, -Math.round(world.cam.y) + shakeY);
-
-        const effW = viewW / world.cam.zoom;
-        const effH = viewH / world.cam.zoom;
-        const minC = Math.max(0, Math.floor(world.cam.x / TILE) - 1);
-        const maxC = Math.min(LEVEL_COLS - 1, Math.ceil((world.cam.x + effW) / TILE) + 1);
-        const minR = Math.max(0, Math.floor(world.cam.y / TILE) - 1);
-        const maxR = Math.min(LEVEL_ROWS - 1, Math.ceil((world.cam.y + effH) / TILE) + 1);
-
-        drawGroundTiles(minC, maxC, minR, maxR);
-        drawBlocks(minC, maxC, minR, maxR);
-        drawPlatforms();
-        drawSprings();
-        drawGoalArch();
-        drawCoins();
-        drawEnemies(alpha);
-
-        for (const r of world.remotes.values()) drawPlayer(r, 1);
-        for (const p of world.players) drawPlayer(p, alpha);
-        drawParticles();
-
-        ctx.restore();
-        drawOffscreenBadges();
-      }
+      bindTouchBtn("touch-left", "left");
+      bindTouchBtn("touch-right", "right");
+      bindTouchBtn("touch-jump", "jump");
 
       /* =========================================================================
-         13. FIXED-TIMESTEP MAIN LOOP (60 Hz Sim + Interpolated Render)
+         15. FIXED 60 HZ GAME LOOP WITH INTERPOLATED RENDERING
          ========================================================================= */
-      function stepSim(dt) {
+      function stepSimulation(dt) {
         world.time += dt;
-
-        // Drift clouds smoothly
-        for (const cl of world.clouds) {
-          cl.x += cl.speed * dt;
-          if (cl.x > LEVEL_W + 260) cl.x = -220;
+        for (const p of world.players) {
+          updatePlayer(p, dt);
         }
-
-        if (world.hitStop > 0) {
-          world.hitStop = Math.max(0, world.hitStop - dt);
-          updateParticles(dt * 0.4);
-          return;
-        }
-
-        updatePlatformsAndSprings(dt);
-        for (const p of world.players) updatePlayer(p, dt);
-        updatePlayerInteractions();
+        handleCoopHeadBounces();
         updateEnemies(dt);
-        net.tick(dt);
-        updateParticles(dt);
+        updatePropsAndParticles(dt);
         updateCamera(dt);
+        net.tick(dt);
       }
 
       let lastTime = 0;
-      let accum = 0;
+      let accumulator = 0;
 
-      function frameLoop(now) {
-        try {
-          if (!lastTime) lastTime = now;
-          const rawDt = Math.min((now - lastTime) / 1000, 0.05);
-          lastTime = now;
-          accum += rawDt;
+      function frameLoop(ts) {
+        if (!lastTime) lastTime = ts;
+        const frameDt = Math.min(0.05, Math.max(0, (ts - lastTime) / 1000));
+        lastTime = ts;
+        accumulator += frameDt;
 
-          while (accum >= FIXED_DT) {
-            stepSim(FIXED_DT);
-            accum -= FIXED_DT;
-          }
-          render(accum / FIXED_DT);
-        } catch (err) {
-          console.error("Frame error:", err);
+        while (accumulator >= FIXED_DT) {
+          stepSimulation(FIXED_DT);
+          accumulator -= FIXED_DT;
         }
+
+        render(accumulator / FIXED_DT);
         requestAnimationFrame(frameLoop);
       }
 
-      /* =========================================================================
-         14. HUD & MODAL WIRING
-         ========================================================================= */
-      function updateModeButtons() {
-        document.getElementById("btn-1p").classList.toggle("active", world.mode === "1p");
-        document.getElementById("btn-2p").classList.toggle("active", world.mode === "2p");
-        document.getElementById("btn-online").classList.toggle("active", world.mode === "online");
-        document.getElementById("p2-legend").style.display = world.mode === "2p" ? "inline-flex" : "none";
-      }
-
-      function openOnlineModal() {
-        const input = document.getElementById("room-code-input");
-        if (!input.value.trim()) {
-          const words = ["RUSTY", "MECHA", "SCRAP", "MOSSY", "RELIC", "DRIFT"];
-          input.value = net.roomCode || words[Math.floor(Math.random() * words.length)];
-        }
-        document.getElementById("online-modal").classList.add("open");
-      }
-
-      function closeOnlineModal() {
-        document.getElementById("online-modal").classList.remove("open");
-      }
-
-      function wireUI() {
-        document.getElementById("btn-1p").addEventListener("click", () => {
-          audio.unlock();
-          if (net.connected) net.leave(true);
-          world.mode = "1p";
-          spawnLocalPlayers();
-          updateModeButtons();
-        });
-
-        document.getElementById("btn-2p").addEventListener("click", () => {
-          audio.unlock();
-          if (net.connected) net.leave(true);
-          world.mode = "2p";
-          spawnLocalPlayers();
-          updateModeButtons();
-        });
-
-        document.getElementById("btn-online").addEventListener("click", () => {
-          audio.unlock();
-          openOnlineModal();
-        });
-
-        document.getElementById("btn-close-modal").addEventListener("click", closeOnlineModal);
-        document.getElementById("online-modal").addEventListener("click", (e) => {
-          if (e.target.id === "online-modal") closeOnlineModal();
-        });
-
-        document.getElementById("btn-join-room").addEventListener("click", () => {
-          audio.unlock();
-          const code = document.getElementById("room-code-input").value;
-          net.join(code);
-          closeOnlineModal();
-        });
-
-        document.getElementById("room-code-input").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            net.join(e.target.value);
-            closeOnlineModal();
-          }
-        });
-
-        document.getElementById("btn-copy-link").addEventListener("click", () => {
-          let link = location.href;
-          try {
-            const u = new URL(location.href);
-            u.searchParams.set("room", net.roomCode);
-            link = u.toString();
-          } catch (_) {}
-          if (copyTextSafe(link)) showToast("Invite link copied!");
-          else showToast(`Room code: ${net.roomCode}`);
-        });
-
-        document.getElementById("btn-leave-room").addEventListener("click", () => {
-          net.leave(false);
-          closeOnlineModal();
-        });
-
-        document.getElementById("btn-reset").addEventListener("click", () => {
-          audio.unlock();
-          resetLevel();
-        });
-
-        document.getElementById("btn-play-again").addEventListener("click", () => {
-          audio.unlock();
-          resetLevel();
-        });
-
-        document.getElementById("btn-mute").addEventListener("click", () => {
-          audio.muted = !audio.muted;
-          document.getElementById("icon-sound-on").style.display = audio.muted ? "none" : "block";
-          document.getElementById("icon-sound-off").style.display = audio.muted ? "block" : "none";
-          if (!audio.muted) audio.unlock();
-        });
-      }
-
-      /* =========================================================================
-         15. INITIALIZATION ON WINDOW LOAD
-         ========================================================================= */
-      function initGame() {
-        resizeCanvas();
-        setupTouchControls();
-        wireUI();
+      window.onload = () => {
+        initScenery();
         buildLevel();
-        updateModeButtons();
 
-        // Auto-join room if ?room=CODE is present in URL
+        // Auto-join room if opened via ?room=CODE invite link
         try {
-          const params = new URLSearchParams(location.search);
-          const roomParam = params.get("room");
-          if (roomParam) {
-            document.getElementById("room-code-input").value = roomParam.toUpperCase().slice(0, 6);
-            net.join(roomParam);
+          const params = new URLSearchParams(window.location.search);
+          const autoRoom = params.get("room");
+          if (autoRoom) {
+            roomCodeInput.value = autoRoom.toUpperCase().slice(0, 6);
+            net.join(autoRoom);
           }
         } catch (_) {}
 
         requestAnimationFrame(frameLoop);
-      }
-
-      if (document.readyState === "complete") {
-        initGame();
-      } else {
-        window.addEventListener("load", initGame);
-      }
+      };
     })();
   </script>
 </body>
