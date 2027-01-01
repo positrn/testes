@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Rust &amp; Moss</title>
+  <title>SCRAPPY X</title>
   <style>
     /* =========================================================================
-       RUST & MOSS — SMOOTH ROUNDED APOCALYPTIC MECH AESTHETIC & MINIMAL UI
+       SCRAPPY X — METALLIC RUST & OVERGROWN FOUNDRY AESTHETIC + PRO MAIN SCREEN
        ========================================================================= */
     :root {
-      --pill-bg: rgba(34, 42, 38, 0.84);
-      --pill-border: rgba(216, 198, 170, 0.34);
-      --pill-shadow: 0 8px 24px rgba(16, 20, 18, 0.36), 0 2px 6px rgba(16, 20, 18, 0.24);
-      --ink: #F2E9DC;
-      --ink-soft: #B2BEB4;
-      --rust: #D86432;
-      --rust-deep: #A9451D;
-      --olive: #68875D;
-      --teal: #5EA6B2;
-      --amber: #F0B44C;
+      --pill-bg: rgba(24, 33, 38, 0.84);
+      --pill-border: rgba(242, 198, 148, 0.34);
+      --pill-shadow: 0 10px 26px rgba(10, 15, 18, 0.42), 0 2px 6px rgba(10, 15, 18, 0.28);
+      --ink: #FAF2E6;
+      --ink-soft: #B9C8CD;
+      --rust: #E26B32;
+      --rust-bright: #FF9C54;
+      --rust-deep: #9E3B16;
+      --emerald: #5AA862;
+      --teal: #4CC3C8;
+      --amber: #FFC44D;
     }
 
     * {
@@ -34,8 +35,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #35474A;
-      font-family: "Nunito", "Quicksand", "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #1D3C4E;
+      font-family: "Inter", "Nunito", "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--ink);
       touch-action: none;
     }
@@ -46,12 +47,335 @@
       height: 100vh;
     }
 
-    /* Floating minimal HUD */
+    /* =========================================================================
+       PROFESSIONAL MAIN SCREEN OVERLAY (SCRAPPY X)
+       ========================================================================= */
+    .main-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 38%, rgba(25, 42, 52, 0.34) 0%, rgba(14, 22, 28, 0.72) 72%, rgba(9, 14, 18, 0.88) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 1;
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .main-screen.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .title-card {
+      position: relative;
+      width: min(500px, 100%);
+      padding: 30px 28px 24px;
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(30, 42, 49, 0.90) 0%, rgba(20, 28, 34, 0.94) 100%);
+      border: 2px solid rgba(255, 194, 128, 0.32);
+      box-shadow:
+        0 28px 70px rgba(6, 10, 14, 0.65),
+        inset 0 1px 0 rgba(255, 232, 198, 0.24),
+        inset 0 -2px 12px rgba(226, 107, 50, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    /* Subtle riveted metallic accent bar along top of title card */
+    .title-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #4CC3C8 0%, #E26B32 38%, #FFC44D 55%, #E26B32 76%, #5AA862 100%);
+      opacity: 0.92;
+    }
+
+    .title-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(76, 195, 200, 0.14);
+      border: 1.5px solid rgba(76, 195, 200, 0.42);
+      color: #9EEFF2;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFC44D;
+      box-shadow: 0 0 8px #FFC44D;
+    }
+
+    /* Brushed Rusted-Metal Logo Lockup */
+    .logo-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo-main {
+      margin: 0;
+      font-size: clamp(42px, 8.6vw, 64px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      filter: drop-shadow(0 6px 0 rgba(48, 18, 8, 0.85)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.48));
+    }
+
+    .logo-scrappy {
+      background: linear-gradient(
+        180deg,
+        #FFF3DC 0%,
+        #FFD08C 22%,
+        #EE7F3C 48%,
+        #B64218 68%,
+        #E06D32 86%,
+        #FFE0B2 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.04em;
+      height: 1.04em;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #6CE1E6 0%, #2C8794 52%, #194A54 100%);
+      border: 2.5px solid rgba(212, 252, 255, 0.72);
+      color: #FFFFFF;
+      font-size: 0.84em;
+      box-shadow:
+        0 0 24px rgba(76, 195, 200, 0.46),
+        inset 0 2px 6px rgba(255, 255, 255, 0.55);
+      transform: skewX(-6deg);
+    }
+
+    .logo-tagline {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: 0.03em;
+    }
+
+    /* Stage Select / Level 1 Preview Badge */
+    .stage-badge {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 28, 0.72);
+      border: 1.5px solid rgba(242, 198, 148, 0.22);
+    }
+
+    .stage-info {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stage-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    .stage-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stage-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: rgba(255, 196, 77, 0.14);
+      border: 1px solid rgba(255, 196, 77, 0.34);
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFE4A6;
+      white-space: nowrap;
+    }
+
+    /* Action Buttons Stack */
+    .menu-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-cta {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #FF9A4D 0%, #DF6428 54%, #B54316 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        0 6px 0 #74280B,
+        0 14px 28px rgba(226, 107, 50, 0.34),
+        inset 0 2px 1px rgba(255, 240, 214, 0.55);
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .menu-cta::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 44%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      animation: sheenSweep 3.8s ease-in-out infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 62% { left: -60%; }
+      100%    { left: 130%; }
+    }
+
+    .menu-cta:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .menu-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #74280B, 0 6px 14px rgba(226, 107, 50, 0.28);
+    }
+
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .menu-sub-btn {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 2px solid rgba(242, 198, 148, 0.24);
+      background: rgba(42, 56, 64, 0.86);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 0 rgba(16, 23, 28, 0.8);
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .menu-sub-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(54, 72, 82, 0.94);
+      border-color: rgba(255, 200, 136, 0.5);
+    }
+
+    .menu-sub-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(16, 23, 28, 0.8);
+    }
+
+    .menu-sub-btn.online-accent {
+      border-color: rgba(76, 195, 200, 0.44);
+      background: rgba(30, 62, 69, 0.86);
+      color: #D2FAFC;
+    }
+
+    .menu-footer {
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .menu-controls-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       FLOATING IN-GAME HUD
+       ========================================================================= */
     .hud-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+
+    .hud-layer.hud-hidden {
+      opacity: 0;
+    }
+
+    .hud-layer.hud-hidden * {
+      pointer-events: none !important;
     }
 
     .hud-top {
@@ -93,6 +417,35 @@
       letter-spacing: 0.01em;
     }
 
+    .level-pill {
+      gap: 9px;
+      padding: 0 14px;
+    }
+
+    .level-tag {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      width: 66px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E26B32 0%, #FFC44D 55%, #4CC3C8 100%);
+      transition: width 0.16s linear;
+    }
+
     .btn-pill {
       cursor: pointer;
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, border-color 0.15s ease;
@@ -100,7 +453,7 @@
 
     .btn-pill:hover {
       transform: translateY(-2px) scale(1.02);
-      background: rgba(50, 60, 54, 0.94);
+      background: rgba(42, 56, 64, 0.95);
     }
 
     .btn-pill:active {
@@ -108,8 +461,8 @@
     }
 
     .btn-pill.active {
-      background: linear-gradient(180deg, #DF6E3A 0%, #B84C21 100%);
-      border-color: rgba(255, 224, 198, 0.65);
+      background: linear-gradient(180deg, #EE7A3E 0%, #BA4A1C 100%);
+      border-color: rgba(255, 224, 194, 0.72);
       color: #FFFFFF;
     }
 
@@ -122,9 +475,9 @@
       width: 14px;
       height: 18px;
       border-radius: 5px;
-      background: linear-gradient(180deg, #4B554F 0%, #4B554F 20%, #FFC85A 22%, #E88228 78%, #4B554F 80%, #4B554F 100%);
-      border: 1.5px solid #FFE2A8;
-      box-shadow: 0 0 10px rgba(248, 176, 68, 0.52);
+      background: linear-gradient(180deg, #4B5860 0%, #4B5860 20%, #FFD666 22%, #EA7F24 78%, #4B5860 80%, #4B5860 100%);
+      border: 1.5px solid #FFE8B5;
+      box-shadow: 0 0 10px rgba(255, 190, 68, 0.56);
       flex-shrink: 0;
     }
 
@@ -132,38 +485,38 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #8B9690;
+      background: #8B9AA0;
       display: inline-block;
       transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .status-dot.online {
-      background: #7DE08D;
-      box-shadow: 0 0 10px rgba(125, 224, 141, 0.8);
+      background: #7DE895;
+      box-shadow: 0 0 10px rgba(125, 232, 149, 0.85);
     }
 
     .status-dot.connecting {
-      background: #F0B44C;
-      box-shadow: 0 0 10px rgba(240, 180, 76, 0.8);
+      background: #FFC44D;
+      box-shadow: 0 0 10px rgba(255, 196, 77, 0.85);
     }
 
     .status-dot.error {
       background: #F26D5B;
-      box-shadow: 0 0 10px rgba(242, 109, 91, 0.8);
+      box-shadow: 0 0 10px rgba(242, 109, 91, 0.85);
     }
 
     /* Online Room Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(18, 24, 22, 0.56);
+      background: rgba(12, 18, 22, 0.62);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 40;
+      z-index: 45;
     }
 
     .modal-backdrop.open {
@@ -171,11 +524,11 @@
     }
 
     .modal-card {
-      width: min(375px, 100%);
-      background: #29322E;
-      border: 2.5px solid rgba(216, 198, 170, 0.34);
+      width: min(380px, 100%);
+      background: #212D34;
+      border: 2.5px solid rgba(242, 198, 148, 0.34);
       border-radius: 28px;
-      box-shadow: 0 22px 54px rgba(10, 14, 13, 0.52);
+      box-shadow: 0 24px 56px rgba(6, 10, 14, 0.58);
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -213,8 +566,8 @@
       min-width: 0;
       height: 46px;
       border-radius: 16px;
-      border: 2px solid rgba(216, 198, 170, 0.26);
-      background: #1E2522;
+      border: 2px solid rgba(242, 198, 148, 0.28);
+      background: #172026;
       padding: 0 14px;
       font-family: inherit;
       font-size: 16px;
@@ -228,7 +581,7 @@
 
     .room-input:focus {
       border-color: var(--rust);
-      background: #181E1C;
+      background: #121A1F;
     }
 
     .primary-btn {
@@ -236,27 +589,27 @@
       padding: 0 18px;
       border: none;
       border-radius: 16px;
-      background: linear-gradient(180deg, #7AA66F 0%, #58824F 100%);
+      background: linear-gradient(180deg, #64B86C 0%, #428B4B 100%);
       color: #FFFFFF;
       font-family: inherit;
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 0 #3E6038, 0 8px 18px rgba(26, 40, 24, 0.42);
+      box-shadow: 0 5px 0 #2B6232, 0 8px 18px rgba(18, 38, 22, 0.42);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .primary-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 #3E6038;
+      box-shadow: 0 2px 0 #2B6232;
     }
 
     .secondary-btn {
       height: 42px;
       padding: 0 14px;
-      border: 2px solid rgba(216, 198, 170, 0.24);
+      border: 2px solid rgba(242, 198, 148, 0.24);
       border-radius: 16px;
-      background: #333E39;
+      background: #2C3B44;
       color: var(--ink);
       font-family: inherit;
       font-size: 13px;
@@ -266,7 +619,7 @@
     }
 
     .secondary-btn:hover {
-      background: #3D4A44;
+      background: #364954;
     }
 
     .relay-chip {
@@ -277,22 +630,22 @@
     }
 
     .relay-chip.selected {
-      background: rgba(216, 100, 50, 0.26);
+      background: rgba(226, 107, 50, 0.28);
       border-color: var(--rust);
-      color: #FFD9C4;
+      color: #FFDDC9;
     }
 
     .danger-btn {
-      background: rgba(216, 100, 50, 0.18);
-      border-color: rgba(216, 100, 50, 0.48);
-      color: #FFA078;
+      background: rgba(226, 107, 50, 0.18);
+      border-color: rgba(226, 107, 50, 0.48);
+      color: #FFA580;
     }
 
     .room-status {
       font-size: 13px;
       font-weight: 800;
       color: var(--ink);
-      background: #202724;
+      background: #182228;
       border-radius: 14px;
       padding: 10px 12px;
       display: flex;
@@ -337,8 +690,8 @@
       gap: 5px;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(34, 42, 38, 0.78);
-      border: 1.5px solid rgba(216, 198, 170, 0.28);
+      background: rgba(24, 33, 38, 0.80);
+      border: 1.5px solid rgba(242, 198, 148, 0.28);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       font-size: 12px;
@@ -361,13 +714,13 @@
       height: 21px;
       padding: 0 5px;
       border-radius: 7px;
-      background: #45514B;
-      border: 1.5px solid #5B6962;
-      box-shadow: 0 2px 0 #242C29;
+      background: #384952;
+      border: 1.5px solid #526773;
+      box-shadow: 0 2px 0 #1B252B;
       font-family: inherit;
       font-size: 11px;
       font-weight: 900;
-      color: #F6EFE4;
+      color: #FAF2E6;
     }
 
     /* Toast notice (replaces alert()) */
@@ -376,10 +729,10 @@
       top: max(68px, calc(env(safe-area-inset-top) + 56px));
       left: 50%;
       transform: translateX(-50%) translateY(-10px) scale(0.94);
-      padding: 9px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
-      background: rgba(34, 42, 38, 0.94);
-      border: 2px solid rgba(216, 198, 170, 0.36);
+      background: rgba(24, 33, 38, 0.94);
+      border: 2px solid rgba(242, 198, 148, 0.42);
       color: var(--ink);
       font-size: 13px;
       font-weight: 800;
@@ -396,20 +749,22 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* Goal Celebration Banner */
+    /* Level 1 Clear Celebration Card */
     .goal-banner {
       position: fixed;
       bottom: max(24px, env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(30px) scale(0.92);
+      transform: translateX(-50%) translateY(34px) scale(0.92);
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 12px 10px 20px;
-      border-radius: 999px;
-      background: rgba(34, 42, 38, 0.94);
-      border: 2.5px solid rgba(114, 232, 214, 0.58);
-      box-shadow: 0 16px 38px rgba(14, 18, 16, 0.42);
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 12px 14px 12px 22px;
+      border-radius: 26px;
+      background: rgba(24, 33, 38, 0.95);
+      border: 2.5px solid rgba(108, 232, 224, 0.64);
+      box-shadow: 0 18px 42px rgba(8, 14, 18, 0.52);
       opacity: 0;
       pointer-events: none;
       z-index: 30;
@@ -422,10 +777,27 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
 
+    .goal-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .goal-text {
       font-size: 16px;
       font-weight: 900;
-      color: var(--ink);
+      color: #8CF5EC;
+    }
+
+    .goal-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .goal-btns {
+      display: flex;
+      gap: 8px;
     }
 
     /* Mobile / iPad Touch Controls */
@@ -455,9 +827,9 @@
       width: 68px;
       height: 68px;
       border-radius: 26px;
-      border: 2.5px solid rgba(216, 198, 170, 0.35);
-      background: rgba(34, 42, 38, 0.74);
-      box-shadow: 0 8px 20px rgba(14, 18, 16, 0.34);
+      border: 2.5px solid rgba(242, 198, 148, 0.36);
+      background: rgba(24, 33, 38, 0.76);
+      box-shadow: 0 8px 20px rgba(10, 15, 18, 0.38);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -471,17 +843,17 @@
       width: 76px;
       height: 76px;
       border-radius: 999px;
-      background: rgba(216, 100, 50, 0.88);
+      background: linear-gradient(180deg, #F07B3C 0%, #BD4D1E 100%);
       color: #FFFFFF;
     }
 
     .touch-btn.pressed {
       transform: scale(0.9);
-      background: rgba(56, 68, 62, 0.95);
+      background: rgba(52, 68, 78, 0.95);
     }
 
     .touch-btn.jump-btn.pressed {
-      background: rgba(182, 76, 32, 0.98);
+      filter: brightness(0.88);
     }
 
     @media (max-width: 640px) {
@@ -496,22 +868,98 @@
       .icon-btn {
         width: 36px;
       }
+      .progress-track {
+        width: 44px;
+      }
+      .title-card {
+        padding: 24px 18px 18px;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- Full-viewport smooth rounded mech-apocalypse canvas -->
+  <!-- Full-viewport live animated canvas -->
   <canvas id="game"></canvas>
 
-  <!-- Minimal Floating HUD -->
-  <div class="hud-layer">
+  <!-- Professional SCRAPPY X Main Screen -->
+  <div id="main-screen" class="main-screen" role="dialog" aria-label="Scrappy X Main Menu">
+    <div class="title-card">
+      <div class="title-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Overgrown Mech Platformer</span>
+      </div>
+
+      <div class="logo-wrap">
+        <h1 class="logo-main">
+          <span class="logo-scrappy">SCRAPPY</span>
+          <span class="logo-x">X</span>
+        </h1>
+        <p class="logo-tagline">Wall-jump rusted giants. Collect reactor cells. Reach extraction.</p>
+      </div>
+
+      <div class="stage-badge">
+        <div class="stage-info">
+          <span class="stage-label">Level 1 · Sector 01</span>
+          <span class="stage-name">Sunlit Foundry Viaduct</span>
+        </div>
+        <div class="stage-meta">
+          <span class="cell-icon" style="width:11px; height:15px;"></span>
+          <span id="menu-total-cells">42 Cells</span>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="menu-play-1p" class="menu-cta" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span>Play Level 1</span>
+        </button>
+
+        <div class="menu-row">
+          <button id="menu-play-2p" class="menu-sub-btn" type="button">
+            <span class="swatch" style="background:#56B57A;"></span>
+            <span>2P Local Co-op</span>
+          </button>
+          <button id="menu-play-online" class="menu-sub-btn online-accent" type="button">
+            <span class="swatch" style="background:#4CC3C8;"></span>
+            <span>Online Room</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <div class="menu-controls-hint">
+          <kbd>A</kbd><kbd>D</kbd> Move
+          <span style="opacity:0.4;">·</span>
+          <kbd>Space</kbd> Jump / Wall-Jump
+        </div>
+        <button id="menu-mute-btn" class="secondary-btn" type="button" style="height:30px; padding:0 11px; border-radius:999px; font-size:12px;">
+          Sound: ON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating In-Game HUD -->
+  <div id="hud-layer" class="hud-layer hud-hidden">
     <div class="hud-top">
       <div class="hud-group">
+        <button id="btn-menu" class="pill btn-pill icon-btn" type="button" title="Main Menu" aria-label="Main Menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+          </svg>
+        </button>
+        <div class="pill level-pill" aria-label="Level 1 Progress">
+          <span class="level-tag">LV.1</span>
+          <div class="progress-track"><div id="hud-progress" class="progress-fill"></div></div>
+        </div>
         <div class="pill" aria-label="Reactor Cells">
           <span class="cell-icon"></span>
-          <span id="hud-coins">0</span>
+          <span id="hud-coins">0 / 0</span>
         </div>
-        <button id="btn-reset" class="pill btn-pill icon-btn" type="button" title="Reset Sector (R)" aria-label="Reset Sector">
+        <button id="btn-reset" class="pill btn-pill icon-btn" type="button" title="Reset Level 1 (R)" aria-label="Reset Level 1">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
@@ -544,23 +992,26 @@
     <!-- Compact Keycap Legend -->
     <div id="key-legend" class="key-legend">
       <div class="key-chip">
-        <span class="swatch" style="background:#D86432;"></span>
+        <span class="swatch" style="background:#E26B32;"></span>
         <kbd>A</kbd><kbd>D</kbd> <kbd>Space</kbd>
       </div>
       <div id="p2-legend" class="key-chip" style="display:none;">
-        <span class="swatch" style="background:#6F9664;"></span>
+        <span class="swatch" style="background:#4FA87D;"></span>
         <kbd>←</kbd><kbd>→</kbd> <kbd>↑</kbd>
       </div>
     </div>
 
-    <!-- Goal Celebration Banner -->
+    <!-- Level 1 Clear Celebration Banner -->
     <div id="goal-banner" class="goal-banner">
-      <span id="goal-text" class="goal-text">Extraction Beacon Active!</span>
-      <button id="btn-play-again" class="primary-btn" type="button" style="height:38px; padding:0 16px; border-radius:999px; font-size:14px;">Play Again</button>
+      <div class="goal-info">
+        <span id="goal-text" class="goal-text">Level 1 Clear!</span>
+        <span id="goal-sub" class="goal-sub">Sector 01 Extraction Complete</span>
+      </div>
+      <div class="goal-btns">
+        <button id="btn-play-again" class="primary-btn" type="button" style="height:38px; padding:0 16px; border-radius:999px; font-size:13px;">Replay</button>
+        <button id="btn-goal-menu" class="secondary-btn" type="button" style="height:38px; padding:0 14px; border-radius:999px; font-size:13px;">Menu</button>
+      </div>
     </div>
-
-    <!-- Soft Toast Notification -->
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Mobile / iPad Touch Controls -->
     <div id="touch-controls" class="touch-controls">
@@ -580,12 +1031,15 @@
     </div>
   </div>
 
-  <!-- Online Room Modal (Trystero v0.27+ Serverless P2P WebRTC) -->
+  <!-- Soft Toast Notification (above all layers) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Online Room Modal (PeerJS Port-443 Default + Torrent & Nostr Backups) -->
   <div id="online-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="online-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="online-title" class="modal-title">Online Room (P2P)</h2>
-        <button id="btn-close-modal" class="pill btn-pill icon-btn" type="button" style="height:34px; width:34px; box-shadow:none; background:#3A4641;" aria-label="Close">
+        <h2 id="online-title" class="modal-title">Scrappy X · Online P2P</h2>
+        <button id="btn-close-modal" class="pill btn-pill icon-btn" type="button" style="height:34px; width:34px; box-shadow:none; background:#31424C;" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -606,15 +1060,16 @@
       </div>
 
       <div class="room-row">
-        <input id="room-code-input" class="room-input" type="text" maxlength="6" placeholder="RUSTY" aria-label="Room Code" />
+        <input id="room-code-input" class="room-input" type="text" maxlength="6" placeholder="SCRAPX" aria-label="Room Code" />
         <button id="btn-join-room" class="primary-btn" type="button">Join</button>
       </div>
 
       <div class="room-row" style="justify-content:space-between; padding:0 2px;">
-        <span style="font-size:12px; font-weight:800; color:var(--ink-soft);">Signaling Relay</span>
+        <span style="font-size:12px; font-weight:800; color:var(--ink-soft);">Relay</span>
         <div style="display:flex; gap:6px;">
-          <button id="btn-relay-nostr" class="secondary-btn relay-chip selected" type="button">Nostr</button>
-          <button id="btn-relay-mqtt" class="secondary-btn relay-chip" type="button">MQTT</button>
+          <button id="btn-relay-peerjs" class="secondary-btn relay-chip selected" type="button">PeerJS</button>
+          <button id="btn-relay-torrent" class="secondary-btn relay-chip" type="button">Torrent</button>
+          <button id="btn-relay-nostr" class="secondary-btn relay-chip" type="button">Nostr</button>
         </div>
       </div>
 
@@ -630,77 +1085,135 @@
       "use strict";
 
       /* =========================================================================
-         1. CONSTANTS, PHYSICS TUNING & GREEN / RUST-ORANGE MECH BOT PALETTES
+         1. CONSTANTS, PHYSICS TUNING & METALLIC RUST BOT PALETTES
          ========================================================================= */
       const TILE = 48;
       const FIXED_DT = 1 / 60;
 
-      // Smooth momentum physics + forgiving wall-slide & wall-jump
+      // Responsive momentum physics + forgiving wall-slide & wall-jump
       const PHYS = {
         GRAV: 1520,
         APEX_GRAV_MULT: 0.70,
         APEX_VEL_THRESH: 125,
         MAX_FALL: 820,
-        RUN_ACCEL: 2150,
-        AIR_ACCEL: 1480,
-        FRICTION: 1850,
-        SKID_DECEL: 3600,
-        MAX_SPEED: 300,
-        JUMP_VEL: -630,
+        RUN_ACCEL: 2200,
+        AIR_ACCEL: 1520,
+        FRICTION: 1880,
+        SKID_DECEL: 3650,
+        MAX_SPEED: 308,
+        JUMP_VEL: -635,
         JUMP_CUT: 0.48,
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13,
         CORNER_NUDGE: 9,
-        WALL_SLIDE_MAX: 138,
-        WALL_JUMP_X: 335,
-        WALL_JUMP_Y: -595,
+        WALL_SLIDE_MAX: 136,
+        WALL_JUMP_X: 340,
+        WALL_JUMP_Y: -600,
         WALL_COYOTE: 0.12,
         WALL_LOCK: 0.11,
-        STOMP_BOUNCE: -495,
-        STOMP_HIGH: -635,
-        SPRING_VEL: -940,
-        HEAD_BOUNCE_VEL: -620
+        STOMP_BOUNCE: -500,
+        STOMP_HIGH: -640,
+        SPRING_VEL: -945,
+        HEAD_BOUNCE_VEL: -625
       };
 
-      // Mini-mech recon bot palettes harmonized with olive-green & rust-orange ruins
+      // Multi-stop metallic rusted-iron & oxidized patina palettes for true metal sheen
       const BOT_PALETTES = [
-        { name: "Rust",  body: "#D96634", hi: "#EE9163", shade: "#9E401A", trim: "#586E53", visor: "#1E2523", eye: "#FFE89E", foot: "#543222" },
-        { name: "Olive", body: "#6C8E61", hi: "#92B486", shade: "#476240", trim: "#C95D2E", visor: "#1B241F", eye: "#D7FFCC", foot: "#334730" },
-        { name: "Teal",  body: "#5A9BA8", hi: "#85C1CD", shade: "#3B6E7A", trim: "#D8733F", visor: "#192428", eye: "#CCF8FF", foot: "#294D56" },
-        { name: "Ochre", body: "#DE9E42", hi: "#F3C270", shade: "#A36E20", trim: "#556E52", visor: "#252019", eye: "#FFF4C8", foot: "#6E4916" }
+        {
+          name: "Scrappy",
+          metalLight: "#FFB878",
+          metalMid: "#DF6A2E",
+          metalRust: "#A63E16",
+          metalDark: "#5A1F0C",
+          rimBounce: "#7AC2D4",
+          patina: "#6A2B12",
+          trim: "#3C5763",
+          trimHi: "#6B8FA0",
+          visor: "#121C24",
+          eye: "#FFF0A8",
+          foot: "#3D4B54",
+          footHi: "#8FA4B0"
+        },
+        {
+          name: "Verdigris",
+          metalLight: "#A6F0C6",
+          metalMid: "#4FA87D",
+          metalRust: "#2C7354",
+          metalDark: "#194333",
+          rimBounce: "#F0B67F",
+          patina: "#8F4724",
+          trim: "#C95E2E",
+          trimHi: "#F29460",
+          visor: "#101E1D",
+          eye: "#D9FFF0",
+          foot: "#2E3E3B",
+          footHi: "#7C9B94"
+        },
+        {
+          name: "Cobalt",
+          metalLight: "#A4E6F5",
+          metalMid: "#4497B8",
+          metalRust: "#276482",
+          metalDark: "#16394E",
+          rimBounce: "#F6BD7A",
+          patina: "#9B4822",
+          trim: "#DF7338",
+          trimHi: "#FFB07A",
+          visor: "#101A24",
+          eye: "#D6FAFF",
+          foot: "#2B3C48",
+          footHi: "#7F9EB2"
+        },
+        {
+          name: "Brass",
+          metalLight: "#FFF0A6",
+          metalMid: "#E6A63E",
+          metalRust: "#A66A1A",
+          metalDark: "#5B360C",
+          rimBounce: "#7BC5D8",
+          patina: "#8C3C1B",
+          trim: "#3A6B66",
+          trimHi: "#6BA8A1",
+          visor: "#1D1912",
+          eye: "#FFF8D4",
+          foot: "#473B2B",
+          footHi: "#A69378"
+        }
       ];
 
       /* =========================================================================
-         2. COMPACT MECH-YARD COURSE WITH WALL-JUMP BULKHEADS
+         2. EXPANDED LEVEL 1 — "SECTOR 01: SUNLIT FOUNDRY VIADUCT" (152 COLUMNS)
          Legend:
-           G = Armored Concrete & Moss Deck     # = Olive/Rust Mech Hull Bulkhead
-           P = Industrial Steel Catwalk         M = Hydraulic Jump Piston
-           C = Reactor Energy Cell              E = Scrap-Walker Drone
-           S = Leaking Plasma Core              T = Armored Roll-Bot
-           1 = P1 Spawn                         2 = P2 Spawn
-           B = Extraction Comms Beacon (Goal)
+           G = Armored Concrete & Emerald Moss Deck   # = Cobalt-Steel / Hazard Bulkhead
+           P = Color-Coded Steel Catwalk              M = Hydraulic Jump Piston
+           C = Reactor Energy Cell                    E = Scrap-Walker Drone
+           S = Leaking Plasma Core Pod                T = Armored Roll-Bot
+           K = Mid-Level Checkpoint Relay Tower       B = Extraction Comms Beacon (Goal)
+           1 = P1 Spawn                               2 = P2 Spawn
          ========================================================================= */
-      const RAW_LEVEL = [
-        "................................................................",
-        "................................................................",
-        "................................................................",
-        "................................................................",
-        "................................................................",
-        "....................................CCC.........................",
-        "...........C..........CCC..........PPPPP........................",
-        "..........CCC........PPPP..................C....................",
-        ".............#...........................#...#..................",
-        ".............#...........................#...#.CCC..............",
-        ".............#...........................#...#PPPP..............",
-        ".........#................T..............#................B.....",
-        "...1.2...#...E......M...GGGG..###...M..E...S.....T...GGGGGGGGGGG",
-        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG",
-        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG",
-        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGGGGGGGGG"
+      const RAW_LEVEL_LINES = [
+        "........................................................................................................................................................",
+        "........................................................................................................................................................",
+        "........................................................................................................................................................",
+        "........................................................................................................................................................",
+        ".............................................................................................................CCC........................................",
+        "....................................CCC..................................................CCC................PPPPP.......................................",
+        "...........C..........CCC..........PPPPP........................CCC.....................PPPPP..........#.............CCC................................",
+        "..........CCC........PPPP..................C...................PPPPP...................................#....CCC.....PPPPP................CCC............",
+        ".............#...........................#...#............................CCC..........................#...PPPPP........................PPPPP...........",
+        ".............#...........................#...#.CCC.......................PPPPP............#............#..........#.....................................",
+        ".............#...........................#...#PPPP.......CCC....................CCC.......#............#..........#.........CCC.........................",
+        ".........#................T..............#..............PPPPP..................PPPPP......#...T........#..........#........PPPPP...............B........",
+        "...1.2...#...E......M...GGGG..###...M..E...S.....T...GG.......E...K...S.....M........E...GGGGGGGG..M..#...E...S...#...T..M.......E...T...GGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGG...GGGGGG...GGGGGGGGGGGGG..GGGGGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGG...GGGGGG...GGGGGGGGGGGGG..GGGGGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGG...GGGGGGGGGGGG...GGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGG...GGGGGG...GGGGGGGGGGGGG..GGGGGGGGGGGGGGGG...GGGGGGGG...GGGGGGGGGGGGGGGGGGGGGGG"
       ];
 
+      // Normalize all rows safely to identical width
+      const LEVEL_COLS = Math.max(...RAW_LEVEL_LINES.map((r) => r.length));
+      const RAW_LEVEL = RAW_LEVEL_LINES.map((r) => r.padEnd(LEVEL_COLS, "."));
       const LEVEL_ROWS = RAW_LEVEL.length;
-      const LEVEL_COLS = RAW_LEVEL[0].length;
       const WORLD_W = LEVEL_COLS * TILE;
       const WORLD_H = LEVEL_ROWS * TILE;
 
@@ -753,26 +1266,26 @@
 
         jump() {
           this.unlock();
-          this.tone("sine", this.jitter(230), this.jitter(510), 0.13, 0.11);
-          this.tone("triangle", this.jitter(170), this.jitter(360), 0.09, 0.05);
+          this.tone("sine", this.jitter(235), this.jitter(520), 0.13, 0.11);
+          this.tone("triangle", this.jitter(175), this.jitter(365), 0.09, 0.05);
         }
 
         wallJump() {
           this.unlock();
-          this.tone("sine", this.jitter(285), this.jitter(595), 0.12, 0.10);
-          this.tone("triangle", this.jitter(195), this.jitter(430), 0.08, 0.05);
+          this.tone("sine", this.jitter(290), this.jitter(610), 0.12, 0.10);
+          this.tone("triangle", this.jitter(200), this.jitter(440), 0.08, 0.05);
         }
 
         land() {
           this.unlock();
-          this.tone("triangle", this.jitter(140), this.jitter(68), 0.07, 0.06);
+          this.tone("triangle", this.jitter(145), this.jitter(68), 0.07, 0.06);
         }
 
         coin(combo = 0) {
           this.unlock();
-          const step = Math.pow(1.06, Math.min(combo, 10));
-          this.tone("sine", 620 * step, 740 * step, 0.09, 0.09, 0);
-          this.tone("sine", 930 * step, 1080 * step, 0.14, 0.09, 0.055);
+          const step = Math.pow(1.055, Math.min(combo, 10));
+          this.tone("sine", 630 * step, 750 * step, 0.09, 0.09, 0);
+          this.tone("sine", 940 * step, 1100 * step, 0.14, 0.09, 0.055);
         }
 
         stomp(combo = 0) {
@@ -784,8 +1297,16 @@
 
         spring() {
           this.unlock();
-          this.tone("sine", 190, 740, 0.24, 0.13);
-          this.tone("triangle", 150, 520, 0.19, 0.07, 0.03);
+          this.tone("sine", 195, 760, 0.24, 0.13);
+          this.tone("triangle", 155, 540, 0.19, 0.07, 0.03);
+        }
+
+        checkpoint() {
+          this.unlock();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((n, i) => {
+            this.tone("sine", n, n * 1.01, 0.2, 0.09, i * 0.07);
+          });
         }
 
         bubble() {
@@ -802,16 +1323,16 @@
 
         goal() {
           this.unlock();
-          const notes = [440, 554.37, 659.25, 880];
+          const notes = [440, 554.37, 659.25, 880, 1108.73];
           notes.forEach((n, i) => {
-            this.tone("sine", n, n * 1.01, 0.26, 0.10, i * 0.085);
-            this.tone("triangle", n * 0.5, n * 0.5, 0.22, 0.05, i * 0.085);
+            this.tone("sine", n, n * 1.01, 0.26, 0.10, i * 0.08);
+            this.tone("triangle", n * 0.5, n * 0.5, 0.22, 0.05, i * 0.08);
           });
         }
 
         click() {
           this.unlock();
-          this.tone("sine", 500, 640, 0.045, 0.06);
+          this.tone("sine", 520, 660, 0.045, 0.06);
         }
       }
 
@@ -857,21 +1378,25 @@
       }
 
       /* =========================================================================
-         5. WORLD STATE & LEVEL PARSER
+         5. WORLD STATE, SCENERY & LEVEL 1 PARSER
          ========================================================================= */
       const world = {
-        mode: "1p", // "1p" | "2p" | "online"
+        screen: "menu", // "menu" | "playing"
+        mode: "1p",     // "1p" | "2p" | "online"
         time: 0,
+        runTime: 0,
         coins: 0,
+        totalCells: 0,
         coinCombo: 0,
         coinComboTimer: 0,
         goalReached: false,
-        goalTimer: 0,
         grid: [],
         platforms: [],
         springs: [],
         cellItems: [],
         enemies: [],
+        checkpoints: [],
+        activeSpawn: null,
         particles: [],
         floatTexts: [],
         goal: { x: 0, y: 0, glow: 0 },
@@ -888,48 +1413,59 @@
         fgProps: []
       };
 
-      // Generate atmospheric parallax elements + foreground mech-yard ruins
+      // Vibrant sunlit multi-layered parallax scenery spanning all 152 columns
       function initScenery() {
         world.bgClouds = [
-          { x: 140,  y: 88,  w: 175, h: 46, speed: 6.2, alpha: 0.30 },
-          { x: 520,  y: 62,  w: 225, h: 52, speed: 4.4, alpha: 0.24 },
-          { x: 960,  y: 112, w: 195, h: 44, speed: 7.5, alpha: 0.28 },
-          { x: 1440, y: 78,  w: 245, h: 54, speed: 5.0, alpha: 0.24 },
-          { x: 1920, y: 118, w: 180, h: 42, speed: 6.8, alpha: 0.30 },
-          { x: 2420, y: 72,  w: 220, h: 48, speed: 5.6, alpha: 0.26 }
+          { x: 110,  y: 78,  w: 190, h: 46, speed: 6.2, alpha: 0.42 },
+          { x: 480,  y: 54,  w: 235, h: 52, speed: 4.5, alpha: 0.36 },
+          { x: 920,  y: 106, w: 205, h: 44, speed: 7.4, alpha: 0.40 },
+          { x: 1380, y: 68,  w: 250, h: 54, speed: 5.0, alpha: 0.35 },
+          { x: 1880, y: 114, w: 185, h: 42, speed: 6.8, alpha: 0.42 },
+          { x: 2380, y: 66,  w: 230, h: 48, speed: 5.4, alpha: 0.38 }
         ];
 
         world.dustMotes = [];
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 50; i++) {
           world.dustMotes.push({
-            x: Math.random() * 1900,
+            x: Math.random() * 2000,
             y: Math.random() * 720,
-            r: 1.5 + Math.random() * 2.5,
-            vx: 8 + Math.random() * 15,
-            phase: Math.random() * Math.PI * 2
+            r: 1.4 + Math.random() * 2.6,
+            vx: 9 + Math.random() * 16,
+            phase: Math.random() * Math.PI * 2,
+            tint: i % 3 === 0 ? "rgba(130, 238, 240, 0.42)" : "rgba(255, 232, 178, 0.46)"
           });
         }
 
         world.bgMechs = [
-          { x: 240,  scale: 1.08, tilt: -0.10, tint: "olive", optic: "#F0B44C", phase: 0.4 },
-          { x: 880,  scale: 1.36, tilt:  0.07, tint: "rust",  optic: "#6EE0D8", phase: 1.8 },
-          { x: 1560, scale: 0.98, tilt: -0.13, tint: "olive", optic: "#F0B44C", phase: 3.1 },
-          { x: 2200, scale: 1.22, tilt:  0.09, tint: "rust",  optic: "#F28B50", phase: 4.5 }
+          { x: 220,  scale: 1.08, tilt: -0.09, tint: "teal",   optic: "#FFC857", phase: 0.4 },
+          { x: 840,  scale: 1.38, tilt:  0.07, tint: "copper", optic: "#64F0E8", phase: 1.8 },
+          { x: 1520, scale: 1.02, tilt: -0.12, tint: "slate",  optic: "#FFC857", phase: 3.1 },
+          { x: 2180, scale: 1.26, tilt:  0.08, tint: "copper", optic: "#FF8C5A", phase: 4.5 },
+          { x: 2880, scale: 1.15, tilt: -0.07, tint: "teal",   optic: "#64F0E8", phase: 2.2 },
+          { x: 3560, scale: 1.32, tilt:  0.10, tint: "slate",  optic: "#FFC857", phase: 5.1 }
         ];
 
-        // Smooth rounded foreground ruins embedded directly on the playable ground (row 13 = y 624)
+        // Rich foreground ruins anchored cleanly along the expanded 152-column Level 1
         const groundY = 13 * TILE;
         world.fgProps = [
-          { kind: "mechHand",  x: 2.3 * TILE,  y: groundY, scale: 1.0 },
-          { kind: "conduit",   x: 6.8 * TILE,  y: groundY, w: 94, h: 52 },
-          { kind: "pylon",     x: 11.3 * TILE, y: groundY, phase: 0.5 },
-          { kind: "mechHull",  x: 20.6 * TILE, y: groundY, label: "04", optic: "#F0B44C", phase: 1.4 },
-          { kind: "steamVent", x: 29.8 * TILE, y: groundY, phase: 0.2 },
-          { kind: "conduit",   x: 35.8 * TILE, y: groundY, w: 110, h: 60 },
-          { kind: "mechPod",   x: 42.2 * TILE, y: groundY, label: "07", optic: "#66E3D4", phase: 2.7 },
-          { kind: "steamVent", x: 45.2 * TILE, y: groundY, phase: 2.1 },
-          { kind: "pylon",     x: 52.8 * TILE, y: 12 * TILE, phase: 1.9 },
-          { kind: "mechHand",  x: 61.5 * TILE, y: 12 * TILE, scale: 0.85 }
+          { kind: "mechHand",  x: 2.2 * TILE,   y: groundY, scale: 1.0 },
+          { kind: "conduit",   x: 7.0 * TILE,   y: groundY, w: 96, h: 54 },
+          { kind: "pylon",     x: 11.4 * TILE,  y: groundY, phase: 0.5 },
+          { kind: "mechHull",  x: 20.5 * TILE,  y: groundY, label: "04", optic: "#FFC857", phase: 1.4 },
+          { kind: "steamVent", x: 30.0 * TILE,  y: groundY, phase: 0.2 },
+          { kind: "conduit",   x: 36.2 * TILE,  y: groundY, w: 112, h: 60 },
+          { kind: "mechPod",   x: 42.5 * TILE,  y: groundY, label: "07", optic: "#64F0E8", phase: 2.7 },
+          { kind: "pylon",     x: 52.8 * TILE,  y: groundY, phase: 1.9 },
+          { kind: "steamVent", x: 61.5 * TILE,  y: groundY, phase: 1.1 },
+          { kind: "mechHand",  x: 68.5 * TILE,  y: groundY, scale: 0.92 },
+          { kind: "conduit",   x: 77.5 * TILE,  y: groundY, w: 108, h: 58 },
+          { kind: "mechHull",  x: 88.5 * TILE,  y: groundY, label: "09", optic: "#64F0E8", phase: 3.4 },
+          { kind: "pylon",     x: 103.0 * TILE, y: groundY, phase: 0.9 },
+          { kind: "steamVent", x: 111.5 * TILE, y: groundY, phase: 2.8 },
+          { kind: "mechPod",   x: 121.0 * TILE, y: groundY, label: "X1", optic: "#FFC857", phase: 4.1 },
+          { kind: "conduit",   x: 131.5 * TILE, y: groundY, w: 104, h: 56 },
+          { kind: "pylon",     x: 140.5 * TILE, y: 12 * TILE, phase: 2.3 },
+          { kind: "mechHand",  x: 149.2 * TILE, y: 12 * TILE, scale: 0.88 }
         ];
       }
 
@@ -968,7 +1504,7 @@
           invuln: 0,
           bubble: false,
           bubbleTimer: 0,
-          goalDone: false
+          blinkTimer: 2.5 + Math.random() * 2.5
         };
       }
 
@@ -978,19 +1514,21 @@
         world.springs = [];
         world.cellItems = [];
         world.enemies = [];
+        world.checkpoints = [];
+        world.activeSpawn = null;
         world.particles = [];
         world.floatTexts = [];
         world.coins = 0;
+        world.runTime = 0;
         world.coinCombo = 0;
         world.coinComboTimer = 0;
         world.goalReached = false;
-        world.goalTimer = 0;
 
-        // Weathered olive-drab & oxidized rust-orange steel catwalk palettes
+        // Distinct, lively color-coded steel catwalks (Teal Verdigris, Burnished Rust-Copper, Ochre Brass)
         const platPalette = [
-          { top: "#738E64", body: "#485847", shade: "#313D32", accent: "#C95D2E" },
-          { top: "#CF703E", body: "#84442A", shade: "#5A2D1C", accent: "#6C8A5E" },
-          { top: "#6A8F94", body: "#445B60", shade: "#2E3F43", accent: "#D8733F" }
+          { top: "#72D0D4", body: "#356B74", shade: "#1F444B", accent: "#E67236", light: "#FFE28A" },
+          { top: "#F49A5E", body: "#A64B24", shade: "#682C14", accent: "#5AC4B4", light: "#FFF0B8" },
+          { top: "#F2C65E", body: "#9E7226", shade: "#634614", accent: "#3E8B94", light: "#9CF4EC" }
         ];
 
         // Parse contiguous horizontal semisolid catwalks ("P")
@@ -1024,6 +1562,7 @@
         // Parse entities & props
         let cellId = 0;
         let enemyId = 0;
+        let cpId = 0;
         for (let r = 0; r < LEVEL_ROWS; r++) {
           for (let c = 0; c < LEVEL_COLS; c++) {
             const ch = world.grid[r][c];
@@ -1055,6 +1594,15 @@
                 squashVel: 0
               });
               world.grid[r][c] = ".";
+            } else if (ch === "K") {
+              world.checkpoints.push({
+                id: cpId++,
+                x: px + TILE * 0.5,
+                y: (r + 1) * TILE,
+                activated: false,
+                pulse: 0
+              });
+              world.grid[r][c] = ".";
             } else if (ch === "E" || ch === "S" || ch === "T") {
               const type = ch === "E" ? "walker" : ch === "S" ? "slime" : "shell";
               world.enemies.push({
@@ -1066,7 +1614,7 @@
                 prevY: py + TILE - 32,
                 w: 32,
                 h: 32,
-                vx: type === "slime" ? -52 : -68,
+                vx: type === "slime" ? -54 : -72,
                 vy: 0,
                 facing: -1,
                 alive: true,
@@ -1088,6 +1636,10 @@
           }
         }
 
+        world.totalCells = world.cellItems.length;
+        const menuTotalEl = document.getElementById("menu-total-cells");
+        if (menuTotalEl) menuTotalEl.textContent = world.totalCells + " Cells";
+
         // Spawn local player(s) according to active mode
         world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
         if (world.mode === "2p") {
@@ -1095,16 +1647,19 @@
         }
 
         updateHudCoins();
+        updateHudProgress();
         hideGoalBanner();
 
-        world.cam.x = Math.max(0, world.players[0].x - 240);
-        world.cam.y = Math.max(0, world.players[0].y - 320);
+        if (world.screen === "playing") {
+          world.cam.x = Math.max(0, world.players[0].x - 240);
+          world.cam.y = Math.max(0, world.players[0].y - 320);
+        }
         world.cam.zoom = 1;
         world.cam.shake = 0;
       }
 
       /* =========================================================================
-         6. INPUT SYSTEM (A / D + SPACE FOR P1, ARROWS FOR P2, TOUCH FOR IPAD)
+         6. INPUT SYSTEM (A / D + SPACE FOR P1, ARROWS FOR P2, TOUCH)
          ========================================================================= */
       const keys = Object.create(null);
       const touchState = { left: false, right: false, jump: false };
@@ -1117,9 +1672,13 @@
         }
         keys[code] = true;
         audio.unlock();
-        if (code === "KeyR" && !e.repeat) {
+        if (world.screen === "menu" && (code === "Enter" || code === "Space") && !onlineModal.classList.contains("open")) {
+          startGameMode("1p");
+          return;
+        }
+        if (world.screen === "playing" && code === "KeyR" && !e.repeat) {
           buildLevel();
-          showToast("Sector Reset");
+          showToast("Level 1 Reset");
           audio.click();
         }
       });
@@ -1134,6 +1693,9 @@
       });
 
       function readInputForPlayer(slot) {
+        if (world.screen !== "playing") {
+          return { left: false, right: false, jump: false };
+        }
         if (world.mode === "2p") {
           if (slot === 0) {
             return {
@@ -1163,7 +1725,7 @@
         p.sy = sy;
       }
 
-      function spawnDust(x, y, count = 4, color = "rgba(218, 202, 178, 0.72)") {
+      function spawnDust(x, y, count = 4, color = "rgba(240, 224, 196, 0.78)") {
         for (let i = 0; i < count; i++) {
           const ang = -Math.PI * (0.12 + Math.random() * 0.76);
           const spd = 25 + Math.random() * 72;
@@ -1184,7 +1746,7 @@
       function spawnSparkles(x, y, color = "#FFD670", count = 7) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-          const spd = 55 + Math.random() * 115;
+          const spd = 55 + Math.random() * 120;
           world.particles.push({
             x,
             y,
@@ -1199,8 +1761,8 @@
         }
       }
 
-      function spawnFloatText(x, y, text, color = "#FFF0C2") {
-        world.floatTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+      function spawnFloatText(x, y, text, color = "#FFF2C2") {
+        world.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
       }
 
       /* =========================================================================
@@ -1253,7 +1815,7 @@
       }
 
       /* =========================================================================
-         9. PLAYER SIMULATION (MOMENTUM + WALL SLIDE/JUMP + BUBBLE RESCUE)
+         9. PLAYER SIMULATION (MOMENTUM + WALL SLIDE/JUMP + CHECKPOINT + BUBBLE)
          ========================================================================= */
       function getActiveTeammates(p) {
         const list = [];
@@ -1278,16 +1840,16 @@
           p.x = clamp(p.x, 40, WORLD_W - 80);
           p.y = Math.min(p.y, WORLD_H - 220);
           audio.bubble();
-          spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#9BE8DF", 8);
+          spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#88F2EC", 8);
         } else {
-          const sp = world.spawns[p.slot % world.spawns.length];
+          const sp = world.activeSpawn || world.spawns[p.slot % world.spawns.length];
           p.x = sp.x;
           p.y = sp.y;
           p.prevX = sp.x;
           p.prevY = sp.y;
           p.vx = 0;
           p.vy = 0;
-          p.invuln = 1.1;
+          p.invuln = 1.2;
           p.wallSlideDir = 0;
           p.wallCoyote = 0;
           triggerSquish(p, 1.24, 0.78);
@@ -1302,6 +1864,11 @@
 
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
         if (p.jetGlow > 0) p.jetGlow = Math.max(0, p.jetGlow - dt * 4.5);
+
+        p.blinkTimer -= dt;
+        if (p.blinkTimer <= -0.13) {
+          p.blinkTimer = 2.6 + Math.random() * 3.2;
+        }
 
         // Volume-preserving spring squash & stretch recovery
         const k = 260;
@@ -1405,7 +1972,7 @@
           p.wallLock = PHYS.WALL_LOCK;
           p.jetGlow = 1;
           triggerSquish(p, 0.78, 1.26);
-          spawnDust(p.lastWallDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.55, 6, "rgba(255, 206, 148, 0.85)");
+          spawnDust(p.lastWallDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.55, 6, "rgba(255, 206, 138, 0.88)");
           audio.wallJump();
         }
 
@@ -1420,7 +1987,7 @@
         if (!p.grounded && p.wallSlideDir !== 0 && p.vy > PHYS.WALL_SLIDE_MAX) {
           p.vy = approach(p.vy, PHYS.WALL_SLIDE_MAX, 2400 * dt);
           if (Math.random() < 0.28) {
-            spawnDust(p.wallSlideDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.5, 1, "rgba(232, 178, 128, 0.75)");
+            spawnDust(p.wallSlideDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.5, 1, "rgba(255, 198, 130, 0.78)");
           }
         }
 
@@ -1546,7 +2113,7 @@
         // Visual tilt & run cycle
         const targetTilt = p.wallSlideDir !== 0
           ? -p.wallSlideDir * 0.08
-          : clamp(p.vx / PHYS.MAX_SPEED, -1, 1) * (p.grounded ? 0.08 : 0.14);
+          : clamp(p.vx / PHYS.MAX_SPEED, -1, 1) * (p.grounded ? 0.09 : 0.15);
         p.tilt = lerp(p.tilt, targetTilt, dt * 14);
         if (p.grounded && Math.abs(p.vx) > 20) {
           p.runCycle += Math.abs(p.vx) * dt * 0.065;
@@ -1571,8 +2138,19 @@
             sp.squashVel = -6;
             triggerSquish(p, 0.72, 1.35);
             spawnSparkles(sp.x + sp.w * 0.5, sp.y, "#FFA663", 8);
-            spawnDust(sp.x + sp.w * 0.5, sp.y + 8, 4, "rgba(230, 224, 210, 0.65)");
+            spawnDust(sp.x + sp.w * 0.5, sp.y + 8, 4, "rgba(235, 228, 214, 0.68)");
             audio.spring();
+          }
+        }
+
+        // Mid-level Checkpoint Relays
+        for (let i = 0; i < world.checkpoints.length; i++) {
+          const cp = world.checkpoints[i];
+          if (cp.activated) continue;
+          const dx = (p.x + p.w * 0.5) - cp.x;
+          const dy = (p.y + p.h * 0.5) - (cp.y - 42);
+          if (Math.abs(dx) < 34 && Math.abs(dy) < 58) {
+            activateCheckpoint(cp.id, true);
           }
         }
 
@@ -1587,11 +2165,11 @@
           }
         }
 
-        // Extraction beacon (Goal)
+        // Extraction beacon (Level 1 Goal)
         if (!world.goalReached) {
           const dx = (p.x + p.w * 0.5) - world.goal.x;
           const dy = (p.y + p.h * 0.5) - (world.goal.y - 54);
-          if (Math.abs(dx) < 34 && Math.abs(dy) < 62) {
+          if (Math.abs(dx) < 36 && Math.abs(dy) < 64) {
             triggerGoal(true);
           }
         }
@@ -1603,8 +2181,22 @@
       }
 
       /* =========================================================================
-         10. CO-OP HEAD-BOUNCING, ENEMIES & PROPS
+         10. CHECKPOINTS, CO-OP HEAD-BOUNCING, ENEMIES & PROPS
          ========================================================================= */
+      function activateCheckpoint(id, broadcast = false) {
+        const cp = world.checkpoints.find((c) => c.id === id);
+        if (!cp || cp.activated) return;
+        cp.activated = true;
+        cp.pulse = 1;
+        world.activeSpawn = { x: cp.x - 15, y: cp.y - 44 };
+        spawnSparkles(cp.x, cp.y - 68, "#72F5E8", 14);
+        spawnSparkles(cp.x, cp.y - 52, "#FFD25E", 10);
+        spawnFloatText(cp.x, cp.y - 84, "CHECKPOINT!", "#8CF5EC");
+        audio.checkpoint();
+        showToast("Checkpoint Activated!");
+        if (broadcast) net.sendEvent({ type: "checkpoint", id });
+      }
+
       function collectCell(id, x, y, broadcast = false) {
         const cell = world.cellItems.find((c) => c.id === id);
         if (!cell || cell.collected) return;
@@ -1623,8 +2215,8 @@
         if (world.goalReached) return;
         world.goalReached = true;
         world.goal.glow = 1;
-        spawnSparkles(world.goal.x, world.goal.y - 82, "#78F0E0", 18);
-        spawnSparkles(world.goal.x, world.goal.y - 50, "#F4B852", 14);
+        spawnSparkles(world.goal.x, world.goal.y - 82, "#78F0E0", 20);
+        spawnSparkles(world.goal.x, world.goal.y - 50, "#FFC44D", 16);
         audio.goal();
         showGoalBanner();
         if (broadcast) net.sendEvent({ type: "goal" });
@@ -1673,7 +2265,7 @@
           if (e.type === "slime") {
             e.hopTimer -= dt;
             if (e.hopTimer <= 0 && Math.abs(e.vy) < 10) {
-              e.vy = -370;
+              e.vy = -375;
               e.hopTimer = 1.15;
               e.sx = 0.82;
               e.sy = 1.22;
@@ -1721,7 +2313,7 @@
 
           if (e.state === "shellSlide") {
             if (Math.random() < 0.35) {
-              spawnDust(e.x + e.w * 0.5, e.y + e.h, 1, "rgba(255, 194, 118, 0.7)");
+              spawnDust(e.x + e.w * 0.5, e.y + e.h, 1, "rgba(255, 198, 122, 0.72)");
             }
             for (const other of world.enemies) {
               if (other === e || !other.alive) continue;
@@ -1732,11 +2324,13 @@
                 e.y + e.h > other.y
               ) {
                 other.alive = false;
-                spawnSparkles(other.x + other.w * 0.5, other.y + other.h * 0.5, "#F4B852", 9);
+                spawnSparkles(other.x + other.w * 0.5, other.y + other.h * 0.5, "#FFC44D", 9);
                 audio.stomp(2);
               }
             }
           }
+
+          if (world.screen !== "playing") continue;
 
           for (const p of world.players) {
             if (p.bubble) continue;
@@ -1768,23 +2362,23 @@
                   e.sy = 0.78;
                 } else {
                   e.alive = false;
-                  spawnSparkles(e.x + e.w * 0.5, e.y + e.h * 0.5, "#F29D5C", 9);
-                  spawnFloatText(e.x + e.w * 0.5, e.y - 6, "SCRAPPED!", "#FFE0B8");
+                  spawnSparkles(e.x + e.w * 0.5, e.y + e.h * 0.5, "#FF9F5A", 9);
+                  spawnFloatText(e.x + e.w * 0.5, e.y - 6, "SCRAPPED!", "#FFE4B8");
                   net.sendEvent({ type: "enemyKill", id: e.id });
                 }
               } else if (e.type === "shell" && e.state === "shellIdle") {
                 const dir = (p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? 1 : -1;
                 e.state = "shellSlide";
-                e.vx = dir * 360;
+                e.vx = dir * 370;
                 e.x += dir * 6;
                 audio.stomp(1);
                 spawnDust(e.x + e.w * 0.5, e.y + e.h, 5);
               } else if (p.invuln <= 0) {
                 p.invuln = 1.3;
-                p.vy = -340;
-                p.vx = ((p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? -1 : 1) * 200;
+                p.vy = -345;
+                p.vx = ((p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? -1 : 1) * 205;
                 triggerSquish(p, 1.30, 0.72);
-                spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#E46D3A", 8);
+                spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#F26D3D", 8);
                 audio.hurt();
                 if (world.mode !== "1p" || world.remotePlayers.size > 0) {
                   enterRescueBubble(p);
@@ -1810,9 +2404,13 @@
           sp.squash += sp.squashVel * dt;
         }
 
-        // Gentle steam wisps from foreground floor vents
+        for (const cp of world.checkpoints) {
+          if (cp.pulse > 0) cp.pulse = Math.max(0, cp.pulse - dt * 1.4);
+        }
+
+        // Gentle sunlit steam wisps from floor vents
         for (const prop of world.fgProps) {
-          if (prop.kind === "steamVent" && Math.random() < dt * 3.5) {
+          if (prop.kind === "steamVent" && Math.random() < dt * 3.2) {
             world.particles.push({
               x: prop.x + (Math.random() - 0.5) * 14,
               y: prop.y - 8,
@@ -1821,7 +2419,7 @@
               r: 6 + Math.random() * 6,
               life: 0.9 + Math.random() * 0.5,
               maxLife: 1.4,
-              color: "rgba(224, 214, 198, 0.28)",
+              color: "rgba(235, 224, 206, 0.28)",
               kind: "steam"
             });
           }
@@ -1869,16 +2467,28 @@
       }
 
       /* =========================================================================
-         11. SMOOTH SHAKE-FREE CAMERA
+         11. SMOOTH SHAKE-FREE CAMERA (+ SCENIC MAIN SCREEN GLIDE)
          ========================================================================= */
       function updateCamera(dt) {
+        if (world.screen === "menu") {
+          const effW = viewW;
+          const effH = viewH;
+          const maxCamX = Math.max(0, WORLD_W - effW);
+          const maxCamY = Math.max(0, WORLD_H - effH);
+          const pan = (0.5 - 0.5 * Math.cos(world.time * 0.085)) * Math.min(maxCamX, 2400);
+          world.cam.zoom = 1;
+          world.cam.x = lerp(world.cam.x, pan, clamp(dt * 2.5, 0, 1));
+          world.cam.y = lerp(world.cam.y, Math.max(0, maxCamY - 30), clamp(dt * 2.5, 0, 1));
+          return;
+        }
+
         const active = world.players.filter((p) => !p.bubble);
         const list = active.length > 0 ? active : world.players;
         if (list.length === 0) return;
 
         let targetZoom = 1;
-        let focusX = list[0].x + list[0].w * 0.5 + list[0].facing * 52;
-        let focusY = list[0].y + list[0].h * 0.5 - 24;
+        let focusX = list[0].x + list[0].w * 0.5 + list[0].facing * 56;
+        let focusY = list[0].y + list[0].h * 0.5 - 26;
 
         if (world.mode === "2p" && list.length > 1) {
           let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -1911,7 +2521,7 @@
       }
 
       /* =========================================================================
-         12. CANVAS RENDERER — COHESIVE OLIVE-GREEN & RUST-ORANGE MECH WASTELAND
+         12. CANVAS RENDERER — VIBRANT COLOR DEPTH & METALLIC RUST SHINE
          ========================================================================= */
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d", { alpha: false });
@@ -1931,17 +2541,17 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      // Dormant giant rounded olive-green & rust-orange mech silhouette in mid-distance
+      // Dormant giant mechs in mid-distance with atmospheric teal-copper contrast
       function drawDormantMech(cx, baseY, s, tilt, tint, opticColor, phase) {
         ctx.save();
         ctx.translate(cx, baseY);
         ctx.rotate(tilt);
         ctx.scale(s, s);
 
-        const hull = tint === "olive" ? "#46594B" : "#714B3A";
-        const hullHi = tint === "olive" ? "#5B715E" : "#8D5E47";
-        const trim = tint === "olive" ? "#985435" : "#546B54";
-        const dark = "#29322F";
+        const hull = tint === "teal" ? "#355C66" : tint === "copper" ? "#7D4A38" : "#445B63";
+        const hullHi = tint === "teal" ? "#4E828E" : tint === "copper" ? "#A66549" : "#627E87";
+        const trim = tint === "teal" ? "#B85932" : tint === "copper" ? "#467A72" : "#C97E36";
+        const dark = "#1E2C33";
 
         ctx.fillStyle = dark;
         rrect(ctx, -64, -76, 30, 86, 15);
@@ -1953,8 +2563,9 @@
         rrect(ctx, -56, -158, 112, 98, 36);
         ctx.fill();
 
+        // Warm sunlit rim highlight on giant torso
         ctx.fillStyle = hullHi;
-        rrect(ctx, -46, -150, 92, 24, 12);
+        rrect(ctx, -46, -150, 92, 22, 11);
         ctx.fill();
 
         ctx.fillStyle = trim;
@@ -1963,13 +2574,13 @@
         rrect(ctx, 44, -138, 30, 52, 14);
         ctx.fill();
 
-        // Soft hanging moss tufts
-        ctx.fillStyle = "#5B7954";
+        // Rich emerald moss drapes
+        ctx.fillStyle = "#488652";
         rrect(ctx, -66, -144, 42, 14, 7);
         ctx.fill();
         rrect(ctx, -58, -136, 12, 26, 6);
         ctx.fill();
-        rrect(ctx, 18, -158, 32, 12, 6);
+        rrect(ctx, 18, -158, 34, 12, 6);
         ctx.fill();
 
         ctx.fillStyle = hull;
@@ -1990,14 +2601,14 @@
 
         const pulse = 0.52 + 0.48 * Math.sin(world.time * 1.9 + phase);
         ctx.save();
-        ctx.globalAlpha = 0.45 + pulse * 0.55;
+        ctx.globalAlpha = 0.5 + pulse * 0.5;
         ctx.fillStyle = opticColor;
         ctx.beginPath();
         ctx.arc(4, -172, 5.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = 0.20 * pulse;
+        ctx.globalAlpha = 0.24 * pulse;
         ctx.beginPath();
-        ctx.arc(4, -172, 13, 0, Math.PI * 2);
+        ctx.arc(4, -172, 14, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -2011,63 +2622,82 @@
       }
 
       function drawBackground() {
+        // Rich golden-hour cerulean-to-apricot sky (vivid atmospheric contrast!)
         const sky = ctx.createLinearGradient(0, 0, 0, viewH);
-        sky.addColorStop(0.0, "#33474C");
-        sky.addColorStop(0.46, "#586D68");
-        sky.addColorStop(0.78, "#9D775D");
-        sky.addColorStop(1.0, "#C78A5E");
+        sky.addColorStop(0.0,  "#1B3E54");
+        sky.addColorStop(0.36, "#346A7A");
+        sky.addColorStop(0.68, "#A87E62");
+        sky.addColorStop(0.88, "#E39B5E");
+        sky.addColorStop(1.0,  "#F2BC74");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, viewW, viewH);
 
-        // Veiled warm rust-amber sun
-        const sunX = viewW * 0.76 - world.cam.x * 0.025;
-        const sunY = viewH * 0.25;
-        const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 168);
-        sunGlow.addColorStop(0, "rgba(255, 212, 148, 0.54)");
-        sunGlow.addColorStop(0.45, "rgba(232, 150, 92, 0.22)");
-        sunGlow.addColorStop(1, "rgba(232, 150, 92, 0)");
+        // Luminous warm golden sun
+        const sunX = viewW * 0.78 - world.cam.x * 0.015;
+        const sunY = viewH * 0.24;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 220);
+        sunGlow.addColorStop(0, "rgba(255, 236, 178, 0.72)");
+        sunGlow.addColorStop(0.38, "rgba(255, 174, 96, 0.30)");
+        sunGlow.addColorStop(1, "rgba(255, 174, 96, 0)");
         ctx.fillStyle = sunGlow;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 168, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 220, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "rgba(255, 228, 182, 0.72)";
+        ctx.fillStyle = "rgba(255, 246, 212, 0.88)";
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 36, 0, Math.PI * 2);
         ctx.fill();
 
-        // Soft drifting ash clouds
+        // Soft diagonal golden sunbeams
+        ctx.save();
+        ctx.globalAlpha = 0.08;
+        ctx.fillStyle = "#FFE4A6";
+        for (let i = 0; i < 3; i++) {
+          const rx = sunX - 240 + i * 190;
+          ctx.beginPath();
+          ctx.moveTo(rx, 0);
+          ctx.lineTo(rx + 95, 0);
+          ctx.lineTo(rx - 150, viewH);
+          ctx.lineTo(rx - 255, viewH);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Warm sunlit cream & coral clouds
         for (const cl of world.bgClouds) {
-          const cx = ((cl.x + world.time * cl.speed - world.cam.x * 0.12) % (viewW + 460) + (viewW + 460)) % (viewW + 460) - 230;
+          const cx = ((cl.x + world.time * cl.speed - world.cam.x * 0.10) % (viewW + 480) + (viewW + 480)) % (viewW + 480) - 240;
           ctx.save();
           ctx.globalAlpha = cl.alpha;
-          ctx.fillStyle = "#DEC2A4";
+          ctx.fillStyle = "#F7D9B4";
           rrect(ctx, cx, cl.y, cl.w, cl.h, cl.h * 0.5);
           ctx.fill();
-          rrect(ctx, cx + cl.w * 0.18, cl.y - cl.h * 0.34, cl.w * 0.52, cl.h * 0.7, cl.h * 0.35);
+          ctx.fillStyle = "#FFF1D6";
+          rrect(ctx, cx + cl.w * 0.18, cl.y - cl.h * 0.34, cl.w * 0.54, cl.h * 0.72, cl.h * 0.36);
           ctx.fill();
           ctx.restore();
         }
 
-        // Far ruined skyline silhouettes
-        const skylineBase = viewH * 0.76;
-        const farShift = -(world.cam.x * 0.14) % 420;
-        ctx.fillStyle = "#465754";
-        for (let i = -1; i <= Math.ceil(viewW / 420) + 1; i++) {
-          const bx = farShift + i * 420;
-          rrect(ctx, bx + 20, skylineBase - 135, 58, 180, 18);
+        // Far cool indigo-teal skyline ruins
+        const skylineBase = viewH * 0.75;
+        const farShift = -(world.cam.x * 0.12) % 440;
+        ctx.fillStyle = "#335463";
+        for (let i = -1; i <= Math.ceil(viewW / 440) + 1; i++) {
+          const bx = farShift + i * 440;
+          rrect(ctx, bx + 20, skylineBase - 140, 58, 190, 18);
           ctx.fill();
-          rrect(ctx, bx + 98, skylineBase - 95, 72, 140, 20);
+          rrect(ctx, bx + 98, skylineBase - 98, 76, 150, 20);
           ctx.fill();
-          rrect(ctx, bx + 215, skylineBase - 160, 64, 210, 22);
+          rrect(ctx, bx + 215, skylineBase - 168, 66, 220, 22);
           ctx.fill();
-          rrect(ctx, bx + 305, skylineBase - 110, 82, 160, 24);
+          rrect(ctx, bx + 312, skylineBase - 116, 84, 170, 24);
           ctx.fill();
         }
 
-        // Distant hills
-        const hill1Y = viewH * 0.78;
-        ctx.fillStyle = "#41514B";
+        // Mid-distance misty slate-teal mountains
+        const hill1Y = viewH * 0.77;
+        ctx.fillStyle = "#2E4C56";
         ctx.beginPath();
         ctx.moveTo(0, viewH);
         for (let x = 0; x <= viewW + 40; x += 40) {
@@ -2079,7 +2709,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Dormant giant olive & rust mechs
+        // Dormant giant mechs
         const mechBaseY = viewH * 0.85;
         for (const m of world.bgMechs) {
           const mx = m.x - world.cam.x * 0.28;
@@ -2088,9 +2718,9 @@
           }
         }
 
-        // Closer mossy rubble ridge
+        // Closer rich evergreen-teal forested rubble ridge
         const hill2Y = viewH * 0.87;
-        ctx.fillStyle = "#35443C";
+        ctx.fillStyle = "#25403B";
         ctx.beginPath();
         ctx.moveTo(0, viewH);
         for (let x = 0; x <= viewW + 32; x += 32) {
@@ -2102,34 +2732,36 @@
         ctx.closePath();
         ctx.fill();
 
-        // Floating sunlit dust motes
-        ctx.fillStyle = "rgba(255, 224, 180, 0.36)";
+        // Floating sunlit pollen & turquoise reactor motes
         for (const dm of world.dustMotes) {
           const dx = ((dm.x + world.time * dm.vx - world.cam.x * 0.4) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
           const dy = dm.y + Math.sin(world.time * 1.4 + dm.phase) * 14;
+          ctx.fillStyle = dm.tint;
           ctx.beginPath();
           ctx.arc(dx, dy, dm.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Foreground smooth rounded mech-yard props anchored directly to the playable ground
+      // Foreground mech-yard ruins with vibrant copper, teal-steel, and emerald moss
       function drawForegroundProps() {
         for (const prop of world.fgProps) {
+          if (prop.x < world.cam.x - 220 || prop.x > world.cam.x + viewW / world.cam.zoom + 220) continue;
+
           ctx.save();
           ctx.translate(prop.x, prop.y);
 
           if (prop.kind === "mechHand") {
             ctx.scale(prop.scale, prop.scale);
-            // Oxidized rust-orange wrist cuff
-            ctx.fillStyle = "#9C4A28";
+            // Burnished copper wrist cuff
+            ctx.fillStyle = "#A44420";
             rrect(ctx, -38, -22, 76, 26, 12);
             ctx.fill();
-            ctx.fillStyle = "#C66135";
+            ctx.fillStyle = "#DF753E";
             rrect(ctx, -32, -26, 64, 10, 5);
             ctx.fill();
 
-            // Rounded olive-green palm + thick rounded fingers curled smoothly
+            // Cobalt-steel fingers with emerald moss
             const fingers = [
               { x: -30, h: 62, rot: -0.22 },
               { x: -10, h: 74, rot: -0.06 },
@@ -2140,22 +2772,22 @@
               ctx.save();
               ctx.translate(f.x, -16);
               ctx.rotate(f.rot);
-              ctx.fillStyle = "#4A5F49";
+              ctx.fillStyle = "#3E5B66";
               rrect(ctx, -9, -f.h, 18, f.h, 9);
               ctx.fill();
-              ctx.fillStyle = "#627B5E";
-              rrect(ctx, -6, -f.h + 4, 12, 16, 6);
+              ctx.fillStyle = "#678B98";
+              rrect(ctx, -6, -f.h + 4, 10, 16, 5);
               ctx.fill();
-              ctx.fillStyle = "#2E3832";
+              ctx.fillStyle = "#22323A";
               rrect(ctx, -9, -f.h * 0.5, 18, 6, 3);
               ctx.fill();
               ctx.restore();
             }
-            // Soft moss drape over knuckle
-            ctx.fillStyle = "#668557";
-            rrect(ctx, -20, -76, 26, 11, 5.5);
+            ctx.fillStyle = "#539B52";
+            rrect(ctx, -20, -76, 28, 11, 5.5);
             ctx.fill();
-            rrect(ctx, -14, -70, 9, 18, 4.5);
+            ctx.fillStyle = "#86CC68";
+            rrect(ctx, -16, -74, 16, 4.5, 2.2);
             ctx.fill();
 
           } else if (prop.kind === "mechHull" || prop.kind === "mechPod") {
@@ -2163,53 +2795,54 @@
             ctx.save();
             ctx.rotate(isPod ? 0.14 : -0.12);
 
-            // Main rounded olive armor dome
-            ctx.fillStyle = "#4B614A";
+            ctx.fillStyle = isPod ? "#365C68" : "#445D64";
             rrect(ctx, -62, -96, 124, 102, 34);
             ctx.fill();
 
-            // Sun-bleached highlight
-            ctx.fillStyle = "#627C5E";
+            ctx.fillStyle = isPod ? "#568998" : "#66858E";
             rrect(ctx, -48, -88, 96, 20, 10);
             ctx.fill();
 
-            // Bold oxidized rust-orange shoulder stripe
-            ctx.fillStyle = "#BE592E";
+            // Bold burnished rust-orange stripe
+            ctx.fillStyle = "#C95424";
             rrect(ctx, -56, -54, 112, 22, 10);
             ctx.fill();
-            ctx.fillStyle = "#D97445";
+            ctx.fillStyle = "#F08A4E";
             rrect(ctx, -48, -51, 96, 7, 3.5);
             ctx.fill();
 
-            // Dark recessed visor + softly pulsing optic
-            ctx.fillStyle = "#232B28";
+            ctx.fillStyle = "#172228";
             rrect(ctx, -28, -80, 56, 20, 10);
             ctx.fill();
 
             const pulse = 0.5 + 0.5 * Math.sin(world.time * 2.4 + prop.phase);
             ctx.fillStyle = prop.optic;
-            ctx.globalAlpha = 0.45 + pulse * 0.55;
+            ctx.globalAlpha = 0.5 + pulse * 0.5;
             ctx.beginPath();
             ctx.arc(isPod ? -8 : 10, -70, 5.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.globalAlpha = 1;
 
-            // Minimal stencil hull number
-            ctx.fillStyle = "rgba(242, 232, 212, 0.55)";
-            ctx.font = "900 13px Nunito, system-ui, sans-serif";
+            ctx.fillStyle = "rgba(255, 240, 214, 0.72)";
+            ctx.font = "900 13px Inter, system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.fillText(prop.label, 0, -38);
 
-            // Soft moss cap
-            ctx.fillStyle = "#68875A";
-            rrect(ctx, -36, -99, 52, 13, 6.5);
+            // Vivid emerald moss cap + tiny marigold bloom
+            ctx.fillStyle = "#529B52";
+            rrect(ctx, -36, -99, 54, 13, 6.5);
             ctx.fill();
-            rrect(ctx, -28, -90, 11, 20, 5.5);
+            ctx.fillStyle = "#8CD168";
+            rrect(ctx, -30, -97, 34, 5, 2.5);
+            ctx.fill();
+            ctx.fillStyle = "#FFD24C";
+            ctx.beginPath();
+            ctx.arc(-18, -100, 3.2, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
 
           } else if (prop.kind === "conduit") {
-            ctx.strokeStyle = "#5C685E";
+            ctx.strokeStyle = "#48616B";
             ctx.lineWidth = 14;
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -2218,46 +2851,46 @@
             ctx.quadraticCurveTo(prop.w * 0.5, -prop.h, prop.w * 0.5, 4);
             ctx.stroke();
 
-            ctx.strokeStyle = "#B65B32";
+            ctx.strokeStyle = "#E07236";
             ctx.lineWidth = 5;
             ctx.beginPath();
             ctx.moveTo(-prop.w * 0.36, -prop.h * 0.72);
             ctx.quadraticCurveTo(0, -prop.h * 1.06, prop.w * 0.36, -prop.h * 0.72);
             ctx.stroke();
 
-            ctx.fillStyle = "#3E4842";
+            ctx.fillStyle = "#2A3B44";
             rrect(ctx, -prop.w * 0.5 - 10, -14, 20, 14, 6);
             ctx.fill();
             rrect(ctx, prop.w * 0.5 - 10, -14, 20, 14, 6);
             ctx.fill();
 
           } else if (prop.kind === "pylon") {
-            ctx.fillStyle = "#48524B";
+            ctx.fillStyle = "#344650";
             rrect(ctx, -12, -10, 24, 12, 5);
             ctx.fill();
-            ctx.fillStyle = "#627362";
+            ctx.fillStyle = "#5B7884";
             rrect(ctx, -5, -72, 10, 66, 5);
             ctx.fill();
-            ctx.fillStyle = "#CE6233";
+            ctx.fillStyle = "#E26B32";
             rrect(ctx, -6, -46, 12, 12, 4);
             ctx.fill();
             const blink = Math.sin(world.time * 3.2 + prop.phase) > 0.15;
-            ctx.fillStyle = blink ? "#FFC25C" : "#6D5434";
+            ctx.fillStyle = blink ? "#FFD056" : "#6D5434";
             ctx.beginPath();
             ctx.arc(0, -76, 5.5, 0, Math.PI * 2);
             ctx.fill();
             if (blink) {
-              ctx.fillStyle = "rgba(255, 194, 92, 0.24)";
+              ctx.fillStyle = "rgba(255, 208, 86, 0.28)";
               ctx.beginPath();
-              ctx.arc(0, -76, 16, 0, Math.PI * 2);
+              ctx.arc(0, -76, 17, 0, Math.PI * 2);
               ctx.fill();
             }
 
           } else if (prop.kind === "steamVent") {
-            ctx.fillStyle = "#3B443F";
+            ctx.fillStyle = "#2F4048";
             rrect(ctx, -20, -9, 40, 11, 5);
             ctx.fill();
-            ctx.fillStyle = "#B85C33";
+            ctx.fillStyle = "#D86A34";
             rrect(ctx, -14, -12, 28, 5, 2.5);
             ctx.fill();
           }
@@ -2266,9 +2899,10 @@
         }
       }
 
-      // Auto-tiled smooth rounded Armored Concrete Deck ("G") & Olive/Rust Mech Hull Bulkheads ("#")
+      // Richly colored Armored Concrete + Emerald Moss ("G") & Cobalt-Steel/Copper Bulkheads ("#")
       function drawTerrain(startCol, endCol) {
-        const stencilCodes = ["01", "04", "07", "B2"];
+        const stencilCodes = ["01", "04", "07", "X1"];
+        const flowerColors = ["#FFD24C", "#FF7B6B", "#7BE8F5"];
 
         for (let r = 0; r < LEVEL_ROWS; r++) {
           for (let c = startCol; c <= endCol; c++) {
@@ -2291,34 +2925,38 @@
                 bl: !dn && !lt ? rad : 0
               };
 
-              ctx.fillStyle = "#4C544E";
+              // Warm slate-stone & blue-grey structural concrete
+              ctx.fillStyle = "#48545E";
               rrect(ctx, x, y, TILE + 0.6, TILE + 0.6, corners);
               ctx.fill();
 
-              ctx.fillStyle = "rgba(32, 38, 35, 0.24)";
+              // Recessed concrete panel
+              ctx.fillStyle = "rgba(25, 34, 42, 0.28)";
               rrect(ctx, x + 5, y + (up ? 5 : 16), TILE - 10, TILE - (up ? 10 : 22), 7);
               ctx.fill();
 
-              const seed = (c * 7 + r * 13) % 7;
-              if (seed === 0 || seed === 3) {
-                ctx.fillStyle = "rgba(196, 94, 48, 0.34)";
+              // Warm oxidized rust & subtle teal patina stains for visual variety
+              const seed = (c * 7 + r * 13) % 8;
+              if (seed === 0 || seed === 4) {
+                ctx.fillStyle = "rgba(214, 96, 44, 0.36)";
                 rrect(ctx, x + 7, y + 20, 22, 13, 6.5);
                 ctx.fill();
               } else if (seed === 2) {
-                ctx.fillStyle = "rgba(96, 122, 86, 0.24)";
+                ctx.fillStyle = "rgba(72, 168, 158, 0.26)";
                 rrect(ctx, x + 16, y + 18, 22, 14, 7);
                 ctx.fill();
               }
 
+              // Deep underside shadow + swaying emerald vine on overhangs
               if (!dn) {
-                ctx.fillStyle = "#313834";
+                ctx.fillStyle = "#26313A";
                 rrect(ctx, x, y + TILE - 9, TILE + 0.6, 9.6, {
                   tl: 0, tr: 0, br: corners.br, bl: corners.bl
                 });
                 ctx.fill();
                 if (c % 3 === 1) {
                   const sway = Math.sin(world.time * 1.8 + c) * 2.5;
-                  ctx.strokeStyle = "#5F7E52";
+                  ctx.strokeStyle = "#4D9650";
                   ctx.lineWidth = 4.5;
                   ctx.lineCap = "round";
                   ctx.beginPath();
@@ -2328,33 +2966,47 @@
                 }
               }
 
+              // Top sunlit steel deck + lush vibrant emerald moss & wildflowers
               if (!up) {
-                ctx.fillStyle = "#62735E";
-                rrect(ctx, x, y, TILE + 0.6, 14, {
+                ctx.fillStyle = "#5A6E7A";
+                rrect(ctx, x, y, TILE + 0.6, 13, {
                   tl: corners.tl, tr: corners.tr, br: 5, bl: 5
                 });
                 ctx.fill();
 
                 if (c % 4 === 1 || c % 4 === 2) {
-                  ctx.fillStyle = "#BE5E32";
+                  ctx.fillStyle = "#D86832";
                   rrect(ctx, x + 6, y + 9, TILE - 12, 4, 2);
                   ctx.fill();
                 }
 
-                ctx.fillStyle = "#85997E";
-                rrect(ctx, x + (lt ? 0 : 7), y + 2.5, TILE - (lt ? 0 : 7) - (rt ? 0 : 7), 4, 2);
+                // Sunlit steel rim highlight
+                ctx.fillStyle = "#8AA3B0";
+                rrect(ctx, x + (lt ? 0 : 7), y + 2, TILE - (lt ? 0 : 7) - (rt ? 0 : 7), 3.5, 1.8);
                 ctx.fill();
 
-                if (c % 3 !== 2) {
-                  ctx.fillStyle = "#6B8B5A";
-                  rrect(ctx, x + (c % 2 === 0 ? 4 : 14), y - 1, 26, 10, 5);
+                // Vivid sunlit emerald/lime moss cushion
+                if (c % 4 !== 3) {
+                  const mx = x + (c % 2 === 0 ? 3 : 11);
+                  const mw = c % 3 === 0 ? 34 : 26;
+                  ctx.fillStyle = "#4A944E";
+                  rrect(ctx, mx, y - 2, mw, 11, 5.5);
                   ctx.fill();
-                  ctx.fillStyle = "#85A672";
-                  rrect(ctx, x + (c % 2 === 0 ? 8 : 18), y + 1, 16, 4, 2);
+                  ctx.fillStyle = "#83CE64";
+                  rrect(ctx, mx + 4, y - 0.5, mw - 10, 4.5, 2.2);
                   ctx.fill();
+
+                  // Tiny colorful wildflowers breaking up monotony
+                  if (c % 5 === 1 || c % 7 === 2) {
+                    ctx.fillStyle = flowerColors[(c + r) % flowerColors.length];
+                    ctx.beginPath();
+                    ctx.arc(mx + mw * 0.5, y - 3.2, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
                 }
               }
             } else if (ch === "#") {
+              // Cobalt-Steel & Burnished Copper-Hazard Bulkhead (Wall-Jumpable!)
               const up = r > 0 && world.grid[r - 1][c] === "#";
               const dn = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "#";
               const lt = c > 0 && world.grid[r][c - 1] === "#";
@@ -2367,49 +3019,53 @@
                 bl: !dn && !lt ? rad : 0
               };
 
-              ctx.fillStyle = "#52684E";
+              // Deep forged teal-steel armor base
+              ctx.fillStyle = "#365664";
               rrect(ctx, x, y, TILE + 0.5, TILE + 0.5, corners);
               ctx.fill();
 
-              ctx.fillStyle = "#42553F";
+              // Recessed beveled panel
+              ctx.fillStyle = "#29434F";
               rrect(ctx, x + 5, y + 5, TILE - 10, TILE - 10, 8);
               ctx.fill();
 
+              // Bright burnished copper-amber header stripe
               if (!up) {
-                ctx.fillStyle = "#C95D2E";
+                ctx.fillStyle = "#DF6A2E";
                 rrect(ctx, x + 5, y + 4, TILE - 10, 11, { tl: 7, tr: 7, br: 4, bl: 4 });
                 ctx.fill();
-                ctx.fillStyle = "#E68352";
+                ctx.fillStyle = "#FFB46E";
                 rrect(ctx, x + 9, y + 6, TILE - 18, 3.5, 1.8);
                 ctx.fill();
               } else {
-                ctx.fillStyle = "rgba(201, 93, 46, 0.55)";
+                ctx.fillStyle = "rgba(240, 134, 62, 0.56)";
                 rrect(ctx, x + 7, y + 18, TILE - 14, 7, 3.5);
                 ctx.fill();
               }
 
-              // Soft rust grip strips marking wall-jumpable vertical sides
+              // Bright copper wall-jump grip rails on exposed vertical edges
               if (!lt) {
-                ctx.fillStyle = "#D47846";
-                rrect(ctx, x + 1, y + 14, 4, 20, 2);
+                ctx.fillStyle = "#FF9A52";
+                rrect(ctx, x + 1, y + 12, 4.5, 24, 2.2);
                 ctx.fill();
               }
               if (!rt) {
-                ctx.fillStyle = "#D47846";
-                rrect(ctx, x + TILE - 5, y + 14, 4, 20, 2);
+                ctx.fillStyle = "#FF9A52";
+                rrect(ctx, x + TILE - 5.5, y + 12, 4.5, 24, 2.2);
                 ctx.fill();
               }
 
+              // Stencil code or glowing cyan status LED
               if (!up && (c + r) % 2 === 0) {
-                ctx.fillStyle = "rgba(242, 233, 216, 0.52)";
-                ctx.font = "900 10px Nunito, system-ui, sans-serif";
+                ctx.fillStyle = "rgba(248, 242, 228, 0.68)";
+                ctx.font = "900 10px Inter, system-ui, sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(stencilCodes[(c + r) % stencilCodes.length], x + TILE * 0.5, y + 32);
+                ctx.fillText(stencilCodes[(c + r) % stencilCodes.length], x + TILE * 0.5, y + 33);
               } else {
                 const ledOn = Math.sin(world.time * 2.5 + c + r) > -0.2;
-                ctx.fillStyle = ledOn ? "#6EE2D4" : "#38524D";
+                ctx.fillStyle = ledOn ? "#74F5EA" : "#2D5258";
                 ctx.beginPath();
-                ctx.arc(x + TILE - 12, y + TILE - 12, 2.6, 0, Math.PI * 2);
+                ctx.arc(x + TILE - 12, y + TILE - 12, 2.8, 0, Math.PI * 2);
                 ctx.fill();
               }
             }
@@ -2417,9 +3073,10 @@
         }
       }
 
-      // Suspended weathered industrial steel catwalks with rounded truss cutouts & vines
+      // Color-coded industrial steel catwalks with metallic sheen & swaying emerald vines
       function drawPlatforms() {
         for (const pl of world.platforms) {
+          if (pl.x + pl.w < world.cam.x - 80 || pl.x > world.cam.x + viewW / world.cam.zoom + 80) continue;
           const y = pl.y + pl.dip;
 
           const vineCount = Math.max(1, Math.floor(pl.w / 84));
@@ -2427,7 +3084,7 @@
             const vx = pl.x + 28 + i * 74;
             const len = 14 + ((i * 11 + Math.floor(pl.seed * 7)) % 14);
             const sway = Math.sin(world.time * 1.9 + pl.seed + i) * 3;
-            ctx.strokeStyle = "#5F7E52";
+            ctx.strokeStyle = "#4E9A54";
             ctx.lineWidth = 4;
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -2459,74 +3116,146 @@
           ctx.fill();
           rrect(ctx, pl.x + pl.w - 9, y + 5, 7, pl.h - 10, 3.5);
           ctx.fill();
+
+          // Tiny glowing marker dots on end caps
+          ctx.fillStyle = pl.colors.light;
+          ctx.beginPath();
+          ctx.arc(pl.x + 5.5, y + 11.5, 2, 0, Math.PI * 2);
+          ctx.arc(pl.x + pl.w - 5.5, y + 11.5, 2, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
-      // Hydraulic mech-knee jump pistons
+      // Hydraulic jump pistons with chrome struts & fiery copper cushion
       function drawSprings() {
         for (const sp of world.springs) {
           const comp = clamp(sp.squash, -0.25, 0.5);
           const capY = sp.y + comp * 14;
 
-          ctx.fillStyle = "#3E4C40";
+          ctx.fillStyle = "#2E4652";
           rrect(ctx, sp.x + 3, sp.y + sp.h - 11, sp.w - 6, 11, 5.5);
           ctx.fill();
 
-          ctx.fillStyle = "#8C9892";
+          // Shiny chrome struts
+          ctx.fillStyle = "#BFD1DA";
           rrect(ctx, sp.x + 10, capY + 8, 7, sp.y + sp.h - capY - 13, 3.5);
           ctx.fill();
           rrect(ctx, sp.x + sp.w - 17, capY + 8, 7, sp.y + sp.h - capY - 13, 3.5);
           ctx.fill();
 
-          ctx.fillStyle = "#9E401B";
+          ctx.fillStyle = "#9C3B16";
           rrect(ctx, sp.x, capY + 3, sp.w, 13, 7);
           ctx.fill();
 
-          ctx.fillStyle = "#DF6B38";
+          const capGrad = ctx.createLinearGradient(sp.x, capY, sp.x, capY + 12);
+          capGrad.addColorStop(0, "#FFA056");
+          capGrad.addColorStop(1, "#D85A24");
+          ctx.fillStyle = capGrad;
           rrect(ctx, sp.x, capY, sp.w, 12, 7);
           ctx.fill();
 
-          ctx.fillStyle = "#FFD180";
-          rrect(ctx, sp.x + 9, capY + 3.5, sp.w - 18, 4, 2);
+          ctx.fillStyle = "#FFF0B0";
+          rrect(ctx, sp.x + 9, capY + 3, sp.w - 18, 3.8, 1.9);
           ctx.fill();
         }
       }
 
-      // Glowing rounded reactor energy cells
+      // Mid-level Checkpoint Relay Towers
+      function drawCheckpoints() {
+        for (const cp of world.checkpoints) {
+          const cx = cp.x;
+          const cy = cp.y;
+          const lit = cp.activated;
+          const glowColor = lit ? "#6DF5E8" : "#F09B4E";
+          const pulse = 0.58 + 0.42 * Math.sin(world.time * (lit ? 6 : 2.5));
+
+          // Base mount
+          ctx.fillStyle = "#344C58";
+          rrect(ctx, cx - 20, cy - 12, 40, 12, 6);
+          ctx.fill();
+          ctx.fillStyle = "#DF6A2E";
+          rrect(ctx, cx - 13, cy - 17, 26, 6, 3);
+          ctx.fill();
+
+          // Mast
+          ctx.fillStyle = "#7D9AA6";
+          rrect(ctx, cx - 4.5, cy - 76, 9, 62, 4.5);
+          ctx.fill();
+
+          // Flag / holo-panel when active
+          if (lit) {
+            ctx.save();
+            ctx.fillStyle = "rgba(109, 245, 232, 0.28)";
+            rrect(ctx, cx + 4, cy - 72, 28, 18, 6);
+            ctx.fill();
+            ctx.strokeStyle = "#7CF7EC";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Lantern orb
+          ctx.save();
+          ctx.globalAlpha = (lit ? 0.42 : 0.20) * pulse;
+          ctx.fillStyle = glowColor;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 82, lit ? 28 : 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = "#2A3E48";
+          rrect(ctx, cx - 11, cy - 92, 22, 20, 9);
+          ctx.fill();
+
+          ctx.fillStyle = glowColor;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 82, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(cx - 2, cy - 84, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Radiant amber reactor energy cells
       function drawCells() {
         for (const cell of world.cellItems) {
           if (cell.collected) continue;
+          if (cell.x < world.cam.x - 60 || cell.x > world.cam.x + viewW / world.cam.zoom + 60) continue;
+
           const bob = Math.sin(world.time * 3.6 + cell.phase) * 4.5;
           const cx = cell.x;
           const cy = cell.y + bob;
 
           ctx.save();
-          ctx.globalAlpha = 0.28 + 0.12 * Math.sin(world.time * 5 + cell.phase);
-          ctx.fillStyle = "#FFBC52";
+          ctx.globalAlpha = 0.30 + 0.14 * Math.sin(world.time * 5 + cell.phase);
+          ctx.fillStyle = "#FFC44D";
           ctx.beginPath();
-          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 18.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
-          ctx.fillStyle = "#3E4A44";
+          ctx.fillStyle = "#334752";
           rrect(ctx, cx - 8.5, cy - 12.5, 17, 25, 7);
           ctx.fill();
 
           const grad = ctx.createLinearGradient(cx - 7, cy - 8, cx + 7, cy + 8);
-          grad.addColorStop(0, "#FFF4C0");
-          grad.addColorStop(0.5, "#FFB948");
-          grad.addColorStop(1, "#D66822");
+          grad.addColorStop(0, "#FFF9CE");
+          grad.addColorStop(0.45, "#FFC448");
+          grad.addColorStop(1, "#DF6A1E");
           ctx.fillStyle = grad;
           rrect(ctx, cx - 6.8, cy - 7.5, 13.6, 15, 5);
           ctx.fill();
 
-          ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-          rrect(ctx, cx - 4.2, cy - 5.2, 3.2, 7, 1.6);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          rrect(ctx, cx - 4.2, cy - 5.2, 3.2, 7.2, 1.6);
           ctx.fill();
         }
       }
 
-      // Olive & rust-orange salvage extraction comms tower
+      // Grand Extraction Comms Beacon at end of Level 1
       function drawGoalBeacon() {
         const gx = world.goal.x;
         const gy = world.goal.y;
@@ -2534,58 +3263,60 @@
         const pulse = 0.55 + 0.45 * Math.sin(world.time * (lit ? 7 : 3));
 
         if (lit) {
-          const beam = ctx.createLinearGradient(gx, gy - 110, gx, gy - 420);
-          beam.addColorStop(0, "rgba(116, 244, 224, 0.42)");
-          beam.addColorStop(1, "rgba(116, 244, 224, 0)");
+          const beam = ctx.createLinearGradient(gx, gy - 110, gx, gy - 460);
+          beam.addColorStop(0, "rgba(116, 248, 232, 0.48)");
+          beam.addColorStop(1, "rgba(116, 248, 232, 0)");
           ctx.fillStyle = beam;
-          rrect(ctx, gx - 20, gy - 420, 40, 310, 20);
+          rrect(ctx, gx - 24, gy - 460, 48, 350, 24);
           ctx.fill();
         }
 
-        ctx.fillStyle = "#485C47";
-        rrect(ctx, gx - 26, gy - 16, 52, 16, 8);
+        ctx.fillStyle = "#355360";
+        rrect(ctx, gx - 28, gy - 16, 56, 16, 8);
         ctx.fill();
-        ctx.fillStyle = "#C65D30";
-        rrect(ctx, gx - 18, gy - 23, 36, 9, 4.5);
-        ctx.fill();
-
-        ctx.fillStyle = "#6C7D72";
-        rrect(ctx, gx - 6.5, gy - 106, 13, 86, 6.5);
+        ctx.fillStyle = "#DF6A2E";
+        rrect(ctx, gx - 20, gy - 24, 40, 10, 5);
         ctx.fill();
 
-        ctx.fillStyle = "#3F5043";
-        rrect(ctx, gx - 18, gy - 128, 36, 30, 13);
-        ctx.fill();
-        ctx.fillStyle = "#C95D2E";
-        rrect(ctx, gx - 14, gy - 104, 28, 6, 3);
+        ctx.fillStyle = "#88A4B0";
+        rrect(ctx, gx - 6.5, gy - 114, 13, 92, 6.5);
         ctx.fill();
 
-        const glowColor = lit ? "#78F5E2" : "#F4B852";
+        ctx.fillStyle = "#2E4854";
+        rrect(ctx, gx - 20, gy - 138, 40, 32, 14);
+        ctx.fill();
+        ctx.fillStyle = "#E87436";
+        rrect(ctx, gx - 15, gy - 112, 30, 6.5, 3.2);
+        ctx.fill();
+
+        const glowColor = lit ? "#78F8E6" : "#FFC852";
         ctx.save();
-        ctx.globalAlpha = (lit ? 0.46 : 0.24) * pulse;
+        ctx.globalAlpha = (lit ? 0.5 : 0.28) * pulse;
         ctx.fillStyle = glowColor;
         ctx.beginPath();
-        ctx.arc(gx, gy - 114, lit ? 48 : 30, 0, Math.PI * 2);
+        ctx.arc(gx, gy - 122, lit ? 52 : 34, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         ctx.fillStyle = glowColor;
         ctx.beginPath();
-        ctx.arc(gx, gy - 114, 9.5, 0, Math.PI * 2);
+        ctx.arc(gx, gy - 122, 10, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
-        ctx.arc(gx - 2.5, gy - 116.5, 3, 0, Math.PI * 2);
+        ctx.arc(gx - 2.6, gy - 124.6, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Smooth rounded apocalyptic mech enemies
+      // Vivid metallic mech enemies
       function drawEnemies(alpha) {
         for (const e of world.enemies) {
           if (!e.alive) continue;
           const x = lerp(e.prevX, e.x, alpha);
           const y = lerp(e.prevY, e.y, alpha);
+          if (x < world.cam.x - 80 || x > world.cam.x + viewW / world.cam.zoom + 80) continue;
+
           const cx = x + e.w * 0.5;
           const botY = y + e.h;
 
@@ -2593,7 +3324,7 @@
           if (shY !== null) {
             const dist = Math.max(0, shY - botY);
             const scale = clamp(1 - dist / 190, 0.25, 1);
-            ctx.fillStyle = `rgba(20, 26, 24, ${0.34 * scale})`;
+            ctx.fillStyle = `rgba(14, 22, 26, ${0.38 * scale})`;
             ctx.beginPath();
             ctx.ellipse(cx, shY + 1, 14 * scale, 4 * scale, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -2604,79 +3335,94 @@
           ctx.scale(e.sx, e.sy);
 
           if (e.type === "walker") {
+            // Gunmetal & crimson-rust Scrap-Walker Drone with specular dome
             const step = Math.sin(e.phase * 2) * 2.5;
-            ctx.fillStyle = "#313835";
+            ctx.fillStyle = "#243138";
             rrect(ctx, -11, -7 + step, 8, 7, 3.5);
             ctx.fill();
             rrect(ctx, 3, -7 - step, 8, 7, 3.5);
             ctx.fill();
 
-            ctx.fillStyle = "#566C52";
+            const hullGrad = ctx.createLinearGradient(-15, -30, 15, -8);
+            hullGrad.addColorStop(0, "#6E8D9B");
+            hullGrad.addColorStop(0.55, "#3E5966");
+            hullGrad.addColorStop(1, "#243740");
+            ctx.fillStyle = hullGrad;
             rrect(ctx, -15.5, -31, 31, 26, 13);
             ctx.fill();
 
-            ctx.fillStyle = "#C95D2E";
+            ctx.fillStyle = "#E05A34";
             rrect(ctx, -12, -31, 24, 9, { tl: 9, tr: 9, br: 4, bl: 4 });
             ctx.fill();
+            ctx.fillStyle = "rgba(255, 228, 200, 0.55)";
+            rrect(ctx, -8, -29.5, 12, 3, 1.5);
+            ctx.fill();
 
-            ctx.fillStyle = "#202725";
+            ctx.fillStyle = "#141D22";
             rrect(ctx, -10 + e.facing * 2, -21, 20, 9.5, 4.75);
             ctx.fill();
 
-            ctx.fillStyle = "#FFBE55";
+            ctx.fillStyle = "#FFD056";
             ctx.beginPath();
-            ctx.arc(e.facing * 4.5, -16.2, 3.1, 0, Math.PI * 2);
+            ctx.arc(e.facing * 4.5, -16.2, 3.2, 0, Math.PI * 2);
             ctx.fill();
           } else if (e.type === "slime") {
+            // Luminous Turquoise Plasma Core Pod
             const pulse = 0.65 + 0.35 * Math.sin(e.phase * 1.4);
-            ctx.fillStyle = `rgba(92, 224, 204, ${0.24 * pulse})`;
+            ctx.fillStyle = `rgba(76, 232, 224, ${0.28 * pulse})`;
             ctx.beginPath();
-            ctx.arc(0, -14, 20, 0, Math.PI * 2);
+            ctx.arc(0, -14, 21, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = "#48B5A5";
+            const coreGrad = ctx.createRadialGradient(-4, -20, 2, 0, -15, 16);
+            coreGrad.addColorStop(0, "#C4FFF8");
+            coreGrad.addColorStop(0.5, "#42D1C6");
+            coreGrad.addColorStop(1, "#1D7F82");
+            ctx.fillStyle = coreGrad;
             rrect(ctx, -14, -27, 28, 25, 13);
             ctx.fill();
-            ctx.fillStyle = "#8DF0E0";
-            rrect(ctx, -8, -23, 12, 8, 4);
-            ctx.fill();
 
-            ctx.fillStyle = "#3E4A45";
+            ctx.fillStyle = "#2E4048";
             rrect(ctx, -16, -11, 32, 11, 5.5);
             ctx.fill();
-            ctx.fillStyle = "#C96335";
+            ctx.fillStyle = "#E67236";
             rrect(ctx, -11, -7.5, 22, 4, 2);
             ctx.fill();
           } else {
+            // Metallic Emerald & Copper Roll-Bot
             const tucked = e.state !== "walk";
             if (!tucked) {
               const step = Math.sin(e.phase * 2.2) * 2;
-              ctx.fillStyle = "#38433B";
+              ctx.fillStyle = "#263632";
               rrect(ctx, -10, -6 + step, 7, 6, 3);
               ctx.fill();
               rrect(ctx, 3, -6 - step, 7, 6, 3);
               ctx.fill();
             }
 
-            ctx.fillStyle = "#526D4F";
+            const shellGrad = ctx.createLinearGradient(-15, -30, 15, -4);
+            shellGrad.addColorStop(0, "#7AC784");
+            shellGrad.addColorStop(0.5, "#3E8454");
+            shellGrad.addColorStop(1, "#234F35");
+            ctx.fillStyle = shellGrad;
             rrect(ctx, -16, tucked ? -25 : -30, 32, tucked ? 25 : 26, 13);
             ctx.fill();
 
-            ctx.fillStyle = "#769470";
-            rrect(ctx, -10, tucked ? -22 : -27, 20, 6.5, 3.2);
+            ctx.fillStyle = "rgba(224, 255, 224, 0.52)";
+            rrect(ctx, -10, tucked ? -22.5 : -27.5, 18, 5, 2.5);
             ctx.fill();
 
-            ctx.fillStyle = "#CE6132";
+            ctx.fillStyle = "#E26B32";
             rrect(ctx, -15, tucked ? -14 : -16, 30, 6.5, 3.2);
             ctx.fill();
 
             if (!tucked) {
-              ctx.fillStyle = "#1E2621";
+              ctx.fillStyle = "#14201B";
               rrect(ctx, e.facing * 2 - 5, -23, 13, 6.5, 3.2);
               ctx.fill();
-              ctx.fillStyle = "#FFE194";
+              ctx.fillStyle = "#FFE696";
               ctx.beginPath();
-              ctx.arc(e.facing * 5.5, -19.8, 2.2, 0, Math.PI * 2);
+              ctx.arc(e.facing * 5.5, -19.8, 2.3, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -2685,7 +3431,9 @@
         }
       }
 
-      // Smooth rounded Mini-Mech Recon Bot character
+      // =========================================================================
+      // SCRAPPY PLAYER RENDERER — TRUE BRUSHED RUST-METAL SHINE & SPECULAR SHEEN
+      // =========================================================================
       function drawPlayer(p, alpha, isRemote = false) {
         const x = lerp(p.prevX, p.x, alpha);
         const y = lerp(p.prevY, p.y, alpha);
@@ -2701,7 +3449,7 @@
           if (shY !== null) {
             const dist = Math.max(0, shY - botY);
             const scale = clamp(1 - dist / 220, 0.22, 1);
-            ctx.fillStyle = `rgba(18, 24, 22, ${0.36 * scale})`;
+            ctx.fillStyle = `rgba(12, 18, 22, ${0.40 * scale})`;
             ctx.beginPath();
             ctx.ellipse(cx, shY + 1, 15 * scale, 4.4 * scale, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -2710,90 +3458,205 @@
 
         ctx.save();
         if (!isRemote && p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) {
-          ctx.globalAlpha = 0.5;
+          ctx.globalAlpha = 0.52;
         }
 
         ctx.translate(cx, botY);
         ctx.rotate(p.tilt || 0);
         ctx.scale(p.sx || 1, p.sy || 1);
 
-        // Rounded back thruster pack
-        const packX = -facing * 14 - 4;
-        ctx.fillStyle = pal.trim || "#4F634C";
-        rrect(ctx, packX, -27, 8, 15, 4);
+        // 1. Brushed Steel Back Thruster Pack with Copper Nozzle Collar
+        const packX = -facing * 14.5 - 4.5;
+        const packGrad = ctx.createLinearGradient(packX, -28, packX + 9, -12);
+        packGrad.addColorStop(0, pal.trimHi);
+        packGrad.addColorStop(0.55, pal.trim);
+        packGrad.addColorStop(1, "#1D2A32");
+        ctx.fillStyle = packGrad;
+        rrect(ctx, packX, -27.5, 9, 15.5, 4.5);
+        ctx.fill();
+        ctx.fillStyle = "#E88242";
+        rrect(ctx, packX + 1, -15, 7, 3.2, 1.6);
         ctx.fill();
 
-        // Warm thruster glow burst on jump / wall-jump
+        // Dual-layer plasma thruster flame burst on jump / wall-jump
         if ((p.jetGlow || 0) > 0.05) {
           ctx.save();
           ctx.globalAlpha = clamp(p.jetGlow, 0, 1);
-          ctx.fillStyle = "#FFC866";
-          rrect(ctx, packX + 1.5, -13, 5, 9 * p.jetGlow, 2.5);
+          ctx.fillStyle = "#FFAE42";
+          rrect(ctx, packX + 1, -12.5, 7, 11 * p.jetGlow, 3.5);
+          ctx.fill();
+          ctx.fillStyle = "#9AF8FF";
+          rrect(ctx, packX + 2.5, -12.5, 4, 6.5 * p.jetGlow, 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Stubby rounded mech feet
+        // 2. Articulated Metallic Boots with Specular Toe Glints
         const stride = p.grounded && Math.abs(p.vx || 0) > 20 ? Math.sin(p.runCycle || 0) * 4.5 : 0;
-        ctx.fillStyle = pal.foot;
-        rrect(ctx, -10.5 + stride, -7, 8.5, 7, 3.5);
-        ctx.fill();
-        rrect(ctx, 2 - stride, -7, 8.5, 7, 3.5);
+        const drawBoot = (bx) => {
+          const bg = ctx.createLinearGradient(bx, -7.5, bx, 0);
+          bg.addColorStop(0, pal.footHi);
+          bg.addColorStop(0.45, pal.foot);
+          bg.addColorStop(1, "#1B2328");
+          ctx.fillStyle = bg;
+          rrect(ctx, bx, -7.5, 9, 7.5, 3.6);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          rrect(ctx, bx + 1.8, -6.5, 4.2, 1.8, 0.9);
+          ctx.fill();
+        };
+        drawBoot(-10.8 + stride);
+        drawBoot(1.8 - stride);
+
+        // 3. Outer Dark-Iron Rim / Drop Bevel
+        ctx.fillStyle = pal.metalDark;
+        rrect(ctx, -15.5, -38.5, 31, 33.5, 14.5);
         ctx.fill();
 
-        // Smooth rounded armored capsule torso
-        ctx.fillStyle = pal.shade;
-        rrect(ctx, -15, -36, 30, 32, 14);
+        // 4. Main Cylindrical Rusted-Metal Capsule Chassis (Multi-Stop Metallic Gradient)
+        ctx.save();
+        rrect(ctx, -14.8, -37.8, 29.6, 31.8, 13.8);
+        ctx.clip();
+
+        // Horizontal cylindrical metal shading + cool sky bounce rim-light on shadow edge
+        const cylGrad = ctx.createLinearGradient(-15, -36, 15, -10);
+        cylGrad.addColorStop(0.00, pal.metalLight);
+        cylGrad.addColorStop(0.24, pal.metalMid);
+        cylGrad.addColorStop(0.56, pal.metalRust);
+        cylGrad.addColorStop(0.84, pal.metalDark);
+        cylGrad.addColorStop(1.00, pal.rimBounce);
+        ctx.fillStyle = cylGrad;
+        ctx.fillRect(-16, -39, 32, 34);
+
+        // Top-down warm golden sunlight dome bloom
+        const domeGlow = ctx.createRadialGradient(-5.5, -33, 2, -2, -26, 20);
+        domeGlow.addColorStop(0, "rgba(255, 244, 212, 0.72)");
+        domeGlow.addColorStop(0.45, "rgba(255, 198, 132, 0.22)");
+        domeGlow.addColorStop(1, "rgba(255, 198, 132, 0)");
+        ctx.fillStyle = domeGlow;
+        ctx.fillRect(-16, -39, 32, 34);
+
+        // Subtle weathered rust patina & oxidized iron pitting near lower rim
+        ctx.fillStyle = pal.patina;
+        ctx.globalAlpha = 0.52;
+        rrect(ctx, -13, -12, 10, 5.5, 2.7);
+        ctx.fill();
+        rrect(ctx, 4, -10.5, 9, 4.5, 2.2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-8.5, -14.5, 1.8, 0, Math.PI * 2);
+        ctx.arc(9.5, -31.5, 2.1, 0, Math.PI * 2);
+        ctx.arc(6.5, -13.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Contrasting Gunmetal-Steel Waist Collar with Specular Bevel + Rivets
+        const bandGrad = ctx.createLinearGradient(-15, -15, 15, -10);
+        bandGrad.addColorStop(0, pal.trimHi);
+        bandGrad.addColorStop(0.5, pal.trim);
+        bandGrad.addColorStop(1, "#1C2930");
+        ctx.fillStyle = bandGrad;
+        ctx.fillRect(-15, -14.5, 30, 5.5);
+
+        // Tiny bright chrome rivets along the armor belt
+        ctx.fillStyle = "#E6F4FA";
+        ctx.beginPath();
+        ctx.arc(-9.5, -11.8, 1.1, 0, Math.PI * 2);
+        ctx.arc(0, -11.8, 1.1, 0, Math.PI * 2);
+        ctx.arc(9.5, -11.8, 1.1, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = pal.body;
-        rrect(ctx, -15, -37.5, 30, 30.5, 14);
+        // Dynamic Moving Specular Metallic Sheen Band (shifts with motion, tilt & light!)
+        const sheenShift = Math.sin(world.time * 2.2 + (p.x || 0) * 0.015) * 4.5 + clamp((p.vx || 0) * 0.015, -4, 4);
+        ctx.save();
+        ctx.translate(sheenShift - 4, -22);
+        ctx.rotate(0.32);
+        const sheenGrad = ctx.createLinearGradient(-6, 0, 6, 0);
+        sheenGrad.addColorStop(0.0, "rgba(255, 250, 236, 0)");
+        sheenGrad.addColorStop(0.42, "rgba(255, 246, 224, 0.42)");
+        sheenGrad.addColorStop(0.50, "rgba(255, 255, 255, 0.78)");
+        sheenGrad.addColorStop(0.60, "rgba(255, 244, 218, 0.30)");
+        sheenGrad.addColorStop(1.0, "rgba(255, 250, 236, 0)");
+        ctx.fillStyle = sheenGrad;
+        ctx.fillRect(-6, -24, 12, 48);
+        ctx.restore();
+
+        // Crisp Bare-Chrome Scratched Top Rim Glint
+        ctx.fillStyle = "rgba(255, 252, 242, 0.82)";
+        rrect(ctx, -9.5, -36.2, 16, 3.2, 1.6);
         ctx.fill();
 
-        // Contrasting olive/rust waist trim band
-        ctx.fillStyle = pal.trim || pal.shade;
-        rrect(ctx, -14.5, -14.5, 29, 5.5, 2.75);
-        ctx.fill();
+        ctx.restore(); // End metallic chassis clip
 
-        // Clean top helmet highlight
-        ctx.fillStyle = pal.hi;
-        rrect(ctx, -10, -34.5, 20, 6.2, 3.1);
-        ctx.fill();
+        // Subtle metallic specular outline stroke
+        ctx.strokeStyle = "rgba(255, 230, 194, 0.34)";
+        ctx.lineWidth = 1.2;
+        rrect(ctx, -14.8, -37.8, 29.6, 31.8, 13.8);
+        ctx.stroke();
 
-        // Dark recessed glass visor
-        const lookX = facing * 3.5;
+        // 5. Recessed Curved Glass Visor with Diagonal Reflection Streak
+        const lookX = facing * 3.4;
         const lookY = clamp((p.vy || 0) * 0.004, -2, 2);
+        const vx = -11 + lookX * 0.65;
+        const vy = -27.8 + lookY * 0.5;
+
+        // Chrome visor bezel
+        ctx.fillStyle = "rgba(214, 236, 245, 0.45)";
+        rrect(ctx, vx - 1, vy - 1, 24, 13.6, 6.8);
+        ctx.fill();
+
         ctx.fillStyle = pal.visor;
-        rrect(ctx, -11 + lookX * 0.65, -27.5 + lookY * 0.5, 22, 11.5, 5.75);
+        rrect(ctx, vx, vy, 22, 11.6, 5.8);
         ctx.fill();
 
-        // Expressive glowing rounded eyes
+        // Expressive Glowing Eyes (with natural periodic blink)
+        const blinking = !isRemote && p.blinkTimer < 0;
+        const eyeH = blinking ? 1.6 : 5.6;
+        const eyeY = blinking ? -22.2 + lookY : -24.8 + lookY;
         ctx.fillStyle = pal.eye;
-        rrect(ctx, -6.5 + lookX, -24.5 + lookY, 4.2, 5.6, 2.1);
+        rrect(ctx, -6.5 + lookX, eyeY, 4.3, eyeH, 2.1);
         ctx.fill();
-        rrect(ctx, 2.3 + lookX, -24.5 + lookY, 4.2, 5.6, 2.1);
+        rrect(ctx, 2.2 + lookX, eyeY, 4.3, eyeH, 2.1);
         ctx.fill();
 
-        // Clean rounded top sensor nub
-        ctx.fillStyle = pal.trim || pal.shade;
-        rrect(ctx, -3.2, -41.5, 6.4, 5, 2.5);
+        // Crisp diagonal glass glare on visor
+        ctx.save();
+        rrect(ctx, vx, vy, 22, 11.6, 5.8);
+        ctx.clip();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.beginPath();
+        ctx.moveTo(vx + 3, vy);
+        ctx.lineTo(vx + 8.5, vy);
+        ctx.lineTo(vx + 4.5, vy + 12);
+        ctx.lineTo(vx - 1, vy + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 6. Metallic Antenna Fin / Top Sensor Cap with Chrome Glint
+        ctx.fillStyle = pal.trim;
+        rrect(ctx, -3.5, -42.5, 7, 5.5, 2.8);
+        ctx.fill();
+        ctx.fillStyle = "#7CF7EC";
+        ctx.beginPath();
+        ctx.arc(0, -42.2, 2.2, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
 
-        // Iridescent rescue bubble overlay
+        // Iridescent Rescue Bubble Overlay
         if (p.bubble) {
           ctx.save();
           const bcy = y + h * 0.5;
           const grad = ctx.createRadialGradient(cx - 8, bcy - 10, 4, cx, bcy, 29);
-          grad.addColorStop(0, "rgba(255, 255, 255, 0.52)");
-          grad.addColorStop(0.65, "rgba(130, 232, 220, 0.24)");
-          grad.addColorStop(1, "rgba(120, 220, 210, 0.58)");
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.56)");
+          grad.addColorStop(0.65, "rgba(120, 238, 228, 0.26)");
+          grad.addColorStop(1, "rgba(100, 224, 218, 0.62)");
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(cx, bcy, 28, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "rgba(220, 255, 250, 0.85)";
+          ctx.strokeStyle = "rgba(220, 255, 250, 0.88)";
           ctx.lineWidth = 2.2;
           ctx.stroke();
           ctx.restore();
@@ -2814,12 +3677,12 @@
         }
 
         ctx.save();
-        ctx.font = "900 14px Nunito, system-ui, sans-serif";
+        ctx.font = "900 14px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         for (const ft of world.floatTexts) {
           const t = clamp(ft.life / ft.maxLife, 0, 1);
           ctx.globalAlpha = t;
-          ctx.fillStyle = "rgba(20, 26, 24, 0.72)";
+          ctx.fillStyle = "rgba(14, 20, 26, 0.78)";
           ctx.fillText(ft.text, ft.x, ft.y + 1.5);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
@@ -2828,7 +3691,7 @@
       }
 
       function drawOffscreenBadges() {
-        if (world.remotePlayers.size === 0) return;
+        if (world.screen !== "playing" || world.remotePlayers.size === 0) return;
         for (const rp of world.remotePlayers.values()) {
           const sx = (rp.x + 15 - world.cam.x) * world.cam.zoom;
           const sy = (rp.y + 19 - world.cam.y) * world.cam.zoom;
@@ -2839,17 +3702,17 @@
           const pal = BOT_PALETTES[(rp.paletteIndex || 1) % BOT_PALETTES.length];
 
           ctx.save();
-          ctx.fillStyle = "rgba(34, 42, 38, 0.90)";
-          ctx.strokeStyle = pal.body;
+          ctx.fillStyle = "rgba(24, 33, 38, 0.90)";
+          ctx.strokeStyle = pal.metalMid;
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.arc(bx, by, 16, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = pal.body;
+          ctx.fillStyle = pal.metalLight;
           ctx.beginPath();
-          ctx.arc(bx, by, 8, 0, Math.PI * 2);
+          ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -2871,6 +3734,7 @@
         drawTerrain(startCol, endCol);
         drawPlatforms();
         drawSprings();
+        drawCheckpoints();
         drawGoalBeacon();
         drawCells();
         drawEnemies(alpha);
@@ -2885,18 +3749,18 @@
         drawParticlesAndTexts();
         ctx.restore();
 
-        // Warm subtle atmospheric horizon haze tying foreground & sky together
-        const haze = ctx.createLinearGradient(0, viewH * 0.78, 0, viewH);
-        haze.addColorStop(0, "rgba(198, 128, 76, 0)");
-        haze.addColorStop(1, "rgba(42, 34, 28, 0.16)");
+        // Warm subtle vignette/atmosphere along bottom edge
+        const haze = ctx.createLinearGradient(0, viewH * 0.80, 0, viewH);
+        haze.addColorStop(0, "rgba(226, 146, 78, 0)");
+        haze.addColorStop(1, "rgba(20, 26, 32, 0.22)");
         ctx.fillStyle = haze;
-        ctx.fillRect(0, viewH * 0.78, viewW, viewH * 0.22);
+        ctx.fillRect(0, viewH * 0.80, viewW, viewH * 0.20);
 
         drawOffscreenBadges();
       }
 
       /* =========================================================================
-         13. REAL SERVERLESS ONLINE P2P ADAPTER (TRYSTERO v0.27+ NOSTR & MQTT)
+         13. SERVERLESS ONLINE P2P ADAPTER (PEERJS PORT-443 DEFAULT + TRYSTERO)
          ========================================================================= */
       function isWebSocketBlockedBySandbox() {
         try {
@@ -2918,10 +3782,10 @@
         }
       }
 
-      function extractPeerId(ctx) {
-        if (!ctx) return "peer";
-        if (typeof ctx === "string") return ctx;
-        return ctx.peerId || ctx.userId || "peer";
+      function extractPeerId(ctxObj) {
+        if (!ctxObj) return "peer";
+        if (typeof ctxObj === "string") return ctxObj;
+        return ctxObj.peerId || ctxObj.userId || "peer";
       }
 
       function bindTrysteroAction(room, name, onMsg) {
@@ -2934,9 +3798,9 @@
           };
         }
         if (act && typeof act.onMessage === "function") {
-          act.onMessage((data, ctx) => onMsg(data, extractPeerId(ctx)));
+          act.onMessage((data, ctxObj) => onMsg(data, extractPeerId(ctxObj)));
         } else if (act) {
-          act.onMessage = (data, ctx) => onMsg(data, extractPeerId(ctx));
+          act.onMessage = (data, ctxObj) => onMsg(data, extractPeerId(ctxObj));
         }
         return (payload) => {
           if (!act || typeof act.send !== "function") return;
@@ -2944,25 +3808,79 @@
         };
       }
 
+      function loadScriptOnce(url, timeoutMs = 9000) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          let done = false;
+          const timer = setTimeout(() => {
+            if (!done) {
+              done = true;
+              s.remove();
+              reject(new Error("Timed out loading " + url));
+            }
+          }, timeoutMs);
+          s.src = url;
+          s.async = true;
+          s.onload = () => {
+            if (!done) {
+              done = true;
+              clearTimeout(timer);
+              resolve();
+            }
+          };
+          s.onerror = () => {
+            if (!done) {
+              done = true;
+              clearTimeout(timer);
+              s.remove();
+              reject(new Error("Failed to load " + url));
+            }
+          };
+          document.head.appendChild(s);
+        });
+      }
+
       class OnlineNet {
         constructor() {
           this.room = null;
           this.mod = null;
+          this.peer = null;
+          this.isHost = false;
+          this.hostConns = new Map();
+          this.guestConn = null;
           this.roomCode = "";
-          this.relayType = "nostr"; // "nostr" | "mqtt"
-          this.mode = "offline";    // "offline" | "preview" | "live"
+          this.relayType = "peerjs"; // "peerjs" | "torrent" | "nostr"
+          this.mode = "offline";     // "offline" | "preview" | "live"
           this.sendStateFn = null;
           this.sendEventFn = null;
           this.lastSend = 0;
           this.relayPollTimer = 0;
           this.previewBotTimer = 0;
           this.bc = null;
-          this.joining = false;
+          this.joinGen = 0;
+        }
+
+        async loadPeerJS() {
+          if (typeof window.Peer === "function") return window.Peer;
+          const urls = [
+            "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+            "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+          ];
+          let lastErr = null;
+          for (const url of urls) {
+            try {
+              await loadScriptOnce(url);
+              if (typeof window.Peer === "function") return window.Peer;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          throw lastErr || new Error("Could not load PeerJS library from CDN.");
         }
 
         async loadTrystero(strategy) {
-          const urls = strategy === "mqtt"
-            ? ["https://esm.run/@trystero-p2p/mqtt", "https://esm.sh/@trystero-p2p/mqtt"]
+          const urls = strategy === "torrent"
+            ? ["https://esm.run/@trystero-p2p/torrent", "https://esm.sh/@trystero-p2p/torrent"]
             : ["https://esm.run/trystero", "https://esm.sh/trystero"];
 
           let lastErr = null;
@@ -2977,36 +3895,343 @@
           throw lastErr || new Error("Could not load Trystero P2P module from CDN.");
         }
 
+        applyRemoteState(peerId, data) {
+          if (!data) return;
+          const rp = this.ensureRemote(peerId);
+          rp.tx = data.x;
+          rp.ty = data.y;
+          rp.facing = data.f || 1;
+          rp.tsx = data.sx || 1;
+          rp.tsy = data.sy || 1;
+          rp.ttilt = data.t || 0;
+          rp.tjet = data.j || 0;
+          rp.bubble = !!data.b;
+          rp.grounded = !!data.g;
+          rp.vx = data.vx || 0;
+          rp.vy = data.vy || 0;
+          updatePeerCount();
+        }
+
+        applyRemoteEvent(ev) {
+          if (!ev) return;
+          if (ev.type === "coin") {
+            const c = world.cellItems.find((item) => item.id === ev.id);
+            if (c && !c.collected) collectCell(c.id, c.x, c.y, false);
+          } else if (ev.type === "checkpoint") {
+            activateCheckpoint(ev.id, false);
+          } else if (ev.type === "enemyKill") {
+            const en = world.enemies.find((e) => e.id === ev.id);
+            if (en && en.alive) {
+              en.alive = false;
+              spawnSparkles(en.x + en.w * 0.5, en.y + en.h * 0.5, "#FF9F5A", 8);
+            }
+          } else if (ev.type === "goal") {
+            triggerGoal(false);
+          }
+        }
+
         async join(rawCode) {
-          if (this.joining) return;
-          this.joining = true;
-          const code = (rawCode || "RUSTY").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "RUSTY";
+          const gen = ++this.joinGen;
+          const code = (rawCode || "SCRAPX").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "SCRAPX";
+
+          await this.leave(true);
+          if (gen !== this.joinGen) return;
+
+          this.roomCode = code;
+          world.mode = "online";
+          enterGameplayScreen();
+          world.players = [createPlayer("local-p1", 0, 0, world.activeSpawn || world.spawns[0])];
+          updateModeButtons();
 
           try {
-            await this.leave(true);
-            this.roomCode = code;
-            world.mode = "online";
-            world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
-            updateModeButtons();
+            const url = new URL(window.location.href);
+            url.searchParams.set("room", code);
+            window.history.replaceState({}, "", url.toString());
+          } catch (_) {}
 
-            try {
-              const url = new URL(window.location.href);
-              url.searchParams.set("room", code);
-              window.history.replaceState({}, "", url.toString());
-            } catch (_) {}
+          if (isWebSocketBlockedBySandbox()) {
+            this.startPreviewRoom(code);
+            return;
+          }
 
-            if (isWebSocketBlockedBySandbox()) {
-              this.startPreviewRoom(code);
+          if (this.relayType === "peerjs") {
+            await this.joinPeerJS(code, gen, 0);
+          } else {
+            await this.joinTrystero(code, gen);
+          }
+        }
+
+        getPeerOptions() {
+          return {
+            debug: 0,
+            secure: true,
+            config: {
+              iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" },
+                { urls: "stun:stun.cloudflare.com:3478" }
+              ]
+            }
+          };
+        }
+
+        async joinPeerJS(code, gen, attempt) {
+          try {
+            setNetStatus("Connecting...", "connecting", `Connecting to PeerJS cloud (port 443) for room ${code}...`);
+            const PeerCtor = await this.loadPeerJS();
+            if (gen !== this.joinGen) return;
+
+            const hostId = "scrappyx-v1-" + code.toLowerCase();
+            const hostPeer = new PeerCtor(hostId, this.getPeerOptions());
+            let decided = false;
+
+            const failTimer = setTimeout(() => {
+              if (!decided && gen === this.joinGen) {
+                decided = true;
+                try { hostPeer.destroy(); } catch (_) {}
+                setNetStatus("Connection Timeout", "error", "PeerJS signaling timed out. Try switching to Torrent or check your Wi-Fi.");
+              }
+            }, 12000);
+
+            hostPeer.on("open", () => {
+              if (decided || gen !== this.joinGen) {
+                try { hostPeer.destroy(); } catch (_) {}
+                return;
+              }
+              decided = true;
+              clearTimeout(failTimer);
+              this.peer = hostPeer;
+              this.isHost = true;
+              this.mode = "live";
+
+              this.sendStateFn = (payload) => {
+                const msg = { k: "s", p: hostPeer.id, d: payload };
+                for (const c of this.hostConns.values()) {
+                  if (c && c.open) {
+                    try { c.send(msg); } catch (_) {}
+                  }
+                }
+              };
+
+              this.sendEventFn = (ev) => {
+                const msg = { k: "e", d: ev };
+                for (const c of this.hostConns.values()) {
+                  if (c && c.open) {
+                    try { c.send(msg); } catch (_) {}
+                  }
+                }
+              };
+
+              hostPeer.on("connection", (conn) => {
+                if (gen !== this.joinGen) return;
+                const attachConn = () => {
+                  this.hostConns.set(conn.peer, conn);
+                  this.ensureRemote(conn.peer);
+                  updatePeerCount();
+                  this.updatePeerJSDetail();
+                  this.pushLocalSnapshotNow();
+                  for (const c of world.cellItems) {
+                    if (c.collected && conn.open) {
+                      try { conn.send({ k: "e", d: { type: "coin", id: c.id } }); } catch (_) {}
+                    }
+                  }
+                  for (const cp of world.checkpoints) {
+                    if (cp.activated && conn.open) {
+                      try { conn.send({ k: "e", d: { type: "checkpoint", id: cp.id } }); } catch (_) {}
+                    }
+                  }
+                  showToast("A friend joined!");
+                  audio.bubble();
+                };
+
+                if (conn.open) attachConn();
+                else conn.on("open", attachConn);
+
+                conn.on("data", (msg) => {
+                  if (!msg || typeof msg !== "object") return;
+                  if (msg.k === "s") {
+                    this.applyRemoteState(conn.peer, msg.d);
+                    for (const [otherId, otherConn] of this.hostConns.entries()) {
+                      if (otherId !== conn.peer && otherConn.open) {
+                        try { otherConn.send({ k: "s", p: conn.peer, d: msg.d }); } catch (_) {}
+                      }
+                    }
+                  } else if (msg.k === "e") {
+                    this.applyRemoteEvent(msg.d);
+                    for (const [otherId, otherConn] of this.hostConns.entries()) {
+                      if (otherId !== conn.peer && otherConn.open) {
+                        try { otherConn.send({ k: "e", d: msg.d }); } catch (_) {}
+                      }
+                    }
+                  }
+                });
+
+                const cleanupConn = () => {
+                  this.hostConns.delete(conn.peer);
+                  world.remotePlayers.delete(conn.peer);
+                  updatePeerCount();
+                  this.updatePeerJSDetail();
+                  for (const otherConn of this.hostConns.values()) {
+                    if (otherConn.open) {
+                      try { otherConn.send({ k: "leave", p: conn.peer }); } catch (_) {}
+                    }
+                  }
+                  showToast("A player left");
+                };
+                conn.on("close", cleanupConn);
+                conn.on("error", cleanupConn);
+              });
+
+              hostPeer.on("disconnected", () => {
+                if (this.mode === "live" && !hostPeer.destroyed) {
+                  try { hostPeer.reconnect(); } catch (_) {}
+                }
+              });
+
+              setNetStatus("Live · " + code, "online", `Online as Host via PeerJS (port 443)! Open this invite link on your other device to join room ${code}.`);
+              updatePeerCount();
+              showToast("Hosting Room " + code);
+            });
+
+            hostPeer.on("error", (err) => {
+              if (gen !== this.joinGen) return;
+              if (!decided && err && err.type === "unavailable-id") {
+                decided = true;
+                clearTimeout(failTimer);
+                try { hostPeer.destroy(); } catch (_) {}
+                this.joinPeerAsGuest(PeerCtor, code, hostId, gen, attempt);
+              } else if (!decided) {
+                decided = true;
+                clearTimeout(failTimer);
+                try { hostPeer.destroy(); } catch (_) {}
+                this.mode = "offline";
+                const msg = err && (err.type || err.message) ? `${err.type || "error"}: ${err.message || ""}` : "PeerJS broker unreachable";
+                setNetStatus("Connection Error", "error", `PeerJS error (${msg}). Try switching to Torrent relay.`);
+                showToast("PeerJS connection failed");
+              }
+            });
+          } catch (err) {
+            if (gen !== this.joinGen) return;
+            this.mode = "offline";
+            setNetStatus("Connection Error", "error", `Failed to initialize PeerJS (${err.message || err}). Try switching to Torrent relay.`);
+          }
+        }
+
+        joinPeerAsGuest(PeerCtor, code, hostId, gen, attempt) {
+          setNetStatus("Joining Host...", "connecting", `Room ${code} found! Opening direct WebRTC link to host...`);
+          const guestPeer = new PeerCtor(undefined, this.getPeerOptions());
+          this.peer = guestPeer;
+          this.isHost = false;
+
+          let connected = false;
+          const connectTimer = setTimeout(() => {
+            if (!connected && gen === this.joinGen) {
+              if (attempt < 1) {
+                try { guestPeer.destroy(); } catch (_) {}
+                this.joinPeerJS(code, gen, attempt + 1);
+              } else {
+                setNetStatus("Host Unreachable", "error", `Found room ${code}, but WebRTC handshake timed out. Try tapping Torrent on both devices.`);
+              }
+            }
+          }, 12000);
+
+          guestPeer.on("open", () => {
+            if (gen !== this.joinGen) {
+              try { guestPeer.destroy(); } catch (_) {}
               return;
             }
+            const conn = guestPeer.connect(hostId, { reliable: true, serialization: "json" });
+            this.guestConn = conn;
 
+            conn.on("open", () => {
+              if (gen !== this.joinGen) return;
+              connected = true;
+              clearTimeout(connectTimer);
+              this.mode = "live";
+              this.ensureRemote(hostId);
+
+              this.sendStateFn = (payload) => {
+                if (conn.open) {
+                  try { conn.send({ k: "s", d: payload }); } catch (_) {}
+                }
+              };
+
+              this.sendEventFn = (ev) => {
+                if (conn.open) {
+                  try { conn.send({ k: "e", d: ev }); } catch (_) {}
+                }
+              };
+
+              setNetStatus("Live · " + code, "online", `Connected directly over WebRTC P2P to room ${code}!`);
+              updatePeerCount();
+              this.pushLocalSnapshotNow();
+              showToast("Connected to Room " + code + "!");
+              audio.bubble();
+            });
+
+            conn.on("data", (msg) => {
+              if (!msg || typeof msg !== "object") return;
+              if (msg.k === "s") {
+                this.applyRemoteState(msg.p || hostId, msg.d);
+              } else if (msg.k === "e") {
+                this.applyRemoteEvent(msg.d);
+              } else if (msg.k === "leave") {
+                world.remotePlayers.delete(msg.p);
+                updatePeerCount();
+              }
+            });
+
+            conn.on("close", () => {
+              if (gen !== this.joinGen) return;
+              clearTimeout(connectTimer);
+              world.remotePlayers.clear();
+              updatePeerCount();
+              setNetStatus("Host Left", "connecting", "Host disconnected. Click Join to start a fresh room.");
+              showToast("Host disconnected");
+            });
+
+            conn.on("error", () => {
+              if (gen !== this.joinGen || connected) return;
+              clearTimeout(connectTimer);
+              setNetStatus("Connection Error", "error", "Could not complete WebRTC handshake with host. Try clicking Join again or switching to Torrent.");
+            });
+          });
+
+          guestPeer.on("error", (err) => {
+            if (gen !== this.joinGen) return;
+            clearTimeout(connectTimer);
+            if (err && err.type === "peer-unavailable" && attempt < 2) {
+              try { guestPeer.destroy(); } catch (_) {}
+              setTimeout(() => {
+                if (gen === this.joinGen) this.joinPeerJS(code, gen, attempt + 1);
+              }, 900);
+              return;
+            }
+            const msg = err && (err.type || err.message) ? `${err.type || "error"}: ${err.message || ""}` : "Connection error";
+            setNetStatus("Connection Error", "error", `PeerJS guest error (${msg}). Click Join again or try Torrent.`);
+          });
+        }
+
+        updatePeerJSDetail() {
+          if (this.mode !== "live" || this.relayType !== "peerjs") return;
+          const peers = world.remotePlayers.size;
+          if (peers > 0) {
+            setNetDetail(`Direct WebRTC P2P active with ${peers} friend${peers > 1 ? "s" : ""} in room ${this.roomCode}!`);
+          } else {
+            setNetDetail(`Online as Host via PeerJS (port 443)! Open the invite link on another device to join room ${this.roomCode}.`);
+          }
+        }
+
+        async joinTrystero(code, gen) {
+          try {
             setNetStatus("Connecting...", "connecting", `Connecting to ${this.relayType.toUpperCase()} signaling relays for room ${code}...`);
 
             const mod = await this.loadTrystero(this.relayType);
+            if (gen !== this.joinGen) return;
             this.mod = mod;
 
             const room = mod.joinRoom(
-              { appId: "rust-moss-mech-platformer-v2", identity: "none" },
+              { appId: "scrappy-x-platformer-v1", identity: "none" },
               code
             );
             this.room = room;
@@ -3015,12 +4240,12 @@
             if (typeof room.onError === "function") {
               room.onError((err) => {
                 const msg = (err && (err.message || err.code)) ? `${err.code || "net"}: ${err.message || ""}` : "Signaling notice";
-                setNetDetail(`Notice (${msg}). If stuck, try switching to ${this.relayType === "nostr" ? "MQTT" : "Nostr"} relay.`);
+                setNetDetail(`Notice (${msg}). Try switching to PeerJS relay.`);
               });
             }
 
-            const onJoin = (ctx) => {
-              const id = extractPeerId(ctx);
+            const onJoin = (ctxObj) => {
+              const id = extractPeerId(ctxObj);
               this.ensureRemote(id);
               updatePeerCount();
               this.pushLocalSnapshotNow();
@@ -3031,78 +4256,51 @@
               audio.bubble();
             };
 
-            const onLeave = (ctx) => {
-              const id = extractPeerId(ctx);
+            const onLeave = (ctxObj) => {
+              const id = extractPeerId(ctxObj);
               world.remotePlayers.delete(id);
               updatePeerCount();
               showToast("A player left");
             };
 
-            if (typeof room.onPeerJoin === "function") {
-              room.onPeerJoin(onJoin, { replay: true });
-            } else {
-              room.onPeerJoin = onJoin;
-            }
+            if (typeof room.onPeerJoin === "function") room.onPeerJoin(onJoin, { replay: true });
+            else room.onPeerJoin = onJoin;
 
-            if (typeof room.onPeerLeave === "function") {
-              room.onPeerLeave(onLeave);
-            } else {
-              room.onPeerLeave = onLeave;
-            }
+            if (typeof room.onPeerLeave === "function") room.onPeerLeave(onLeave);
+            else room.onPeerLeave = onLeave;
 
             this.sendStateFn = bindTrysteroAction(room, "state", (data, peerId) => {
-              if (!data) return;
-              const rp = this.ensureRemote(peerId);
-              rp.tx = data.x;
-              rp.ty = data.y;
-              rp.facing = data.f || 1;
-              rp.tsx = data.sx || 1;
-              rp.tsy = data.sy || 1;
-              rp.ttilt = data.t || 0;
-              rp.tjet = data.j || 0;
-              rp.bubble = !!data.b;
-              rp.grounded = !!data.g;
-              rp.vx = data.vx || 0;
-              rp.vy = data.vy || 0;
-              updatePeerCount();
+              this.applyRemoteState(peerId, data);
             });
 
             this.sendEventFn = bindTrysteroAction(room, "event", (ev) => {
-              if (!ev) return;
-              if (ev.type === "coin") {
-                const c = world.cellItems.find((item) => item.id === ev.id);
-                if (c && !c.collected) collectCell(c.id, c.x, c.y, false);
-              } else if (ev.type === "enemyKill") {
-                const en = world.enemies.find((e) => e.id === ev.id);
-                if (en && en.alive) {
-                  en.alive = false;
-                  spawnSparkles(en.x + en.w * 0.5, en.y + en.h * 0.5, "#F29D5C", 8);
-                }
-              } else if (ev.type === "goal") {
-                triggerGoal(false);
-              }
+              this.applyRemoteEvent(ev);
             });
 
             if (room.ready && typeof room.ready.then === "function") {
               await room.ready.catch(() => {});
             }
 
+            if (gen !== this.joinGen) return;
             setNetStatus("Live · " + code, "online", `Online via ${this.relayType.toUpperCase()}! Share the invite link or open it on another device to play together live.`);
             updatePeerCount();
             this.updateRelayDiagnostics();
             showToast("Online in Room " + code);
           } catch (err) {
+            if (gen !== this.joinGen) return;
             this.mode = "offline";
             const reason = err && err.message ? err.message : "Could not connect to P2P relays.";
-            setNetStatus("Connection Error", "error", `Failed to connect (${reason}). Try switching between Nostr / MQTT or check Wi-Fi.`);
+            setNetStatus("Connection Error", "error", `Failed to connect (${reason}). Try switching to PeerJS relay.`);
             showToast("Online connection failed");
-          } finally {
-            this.joining = false;
           }
         }
 
         updateRelayDiagnostics() {
           if (this.mode !== "live") return;
+          if (this.relayType === "peerjs") {
+            this.updatePeerJSDetail();
+            return;
+          }
           const peers = world.remotePlayers.size;
           if (peers > 0) {
             setNetDetail(`Direct WebRTC P2P active with ${peers} friend${peers > 1 ? "s" : ""} in room ${this.roomCode}!`);
@@ -3117,7 +4315,7 @@
                 setNetDetail(
                   openCount > 0
                     ? `Online (${openCount}/${values.length} ${this.relayType.toUpperCase()} relays open) · Waiting for a friend to open room ${this.roomCode}.`
-                    : `Connecting to ${this.relayType.toUpperCase()} relays (0/${values.length} open)... If this stays at 0, tap MQTT.`
+                    : `Connecting to ${this.relayType.toUpperCase()} relays (0/${values.length} open)... If this stays at 0, tap PeerJS.`
                 );
               }
             } catch (_) {}
@@ -3135,7 +4333,7 @@
 
           try {
             if (typeof BroadcastChannel !== "undefined") {
-              this.bc = new BroadcastChannel("rust-moss-" + code);
+              this.bc = new BroadcastChannel("scrappyx-" + code);
               this.bc.onmessage = (e) => {
                 const msg = e.data;
                 if (!msg || !msg.id) return;
@@ -3153,7 +4351,7 @@
           } catch (_) {}
 
           updatePeerCount();
-          showToast("Sandbox Preview (Upload to GitHub Pages for Live P2P)");
+          showToast("Sandbox Preview (Host on GitHub Pages for Live P2P)");
         }
 
         ensureRemote(peerId, forcedPal = null) {
@@ -3186,7 +4384,8 @@
               jetGlow: 0,
               tjet: 0,
               runCycle: 0,
-              bubble: false
+              bubble: false,
+              blinkTimer: 3
             };
             world.remotePlayers.set(peerId, rp);
           }
@@ -3265,10 +4464,24 @@
             this.room = null;
             try { await oldRoom.leave(); } catch (_) {}
           }
+          if (this.guestConn) {
+            try { this.guestConn.close(); } catch (_) {}
+            this.guestConn = null;
+          }
+          for (const c of this.hostConns.values()) {
+            try { c.close(); } catch (_) {}
+          }
+          this.hostConns.clear();
+          if (this.peer) {
+            const oldPeer = this.peer;
+            this.peer = null;
+            try { oldPeer.destroy(); } catch (_) {}
+          }
           if (this.bc) {
             try { this.bc.close(); } catch (_) {}
             this.bc = null;
           }
+          this.isHost = false;
           this.sendStateFn = null;
           this.sendEventFn = null;
           this.mode = "offline";
@@ -3287,10 +4500,27 @@
 
       const net = new OnlineNet();
 
+      const releaseNetOnUnload = () => {
+        try {
+          if (net.peer && !net.peer.destroyed) net.peer.destroy();
+        } catch (_) {}
+      };
+      window.addEventListener("beforeunload", releaseNetOnUnload);
+      window.addEventListener("pagehide", releaseNetOnUnload);
+
       /* =========================================================================
-         14. HUD, MODAL & TOUCH CONTROLS WIRING
+         14. MAIN SCREEN, HUD, MODAL & TOUCH CONTROLS WIRING
          ========================================================================= */
+      const mainScreen = document.getElementById("main-screen");
+      const hudLayer = document.getElementById("hud-layer");
+      const menuPlay1p = document.getElementById("menu-play-1p");
+      const menuPlay2p = document.getElementById("menu-play-2p");
+      const menuPlayOnline = document.getElementById("menu-play-online");
+      const menuMuteBtn = document.getElementById("menu-mute-btn");
+
       const hudCoins = document.getElementById("hud-coins");
+      const hudProgress = document.getElementById("hud-progress");
+      const btnMenu = document.getElementById("btn-menu");
       const btn1p = document.getElementById("btn-1p");
       const btn2p = document.getElementById("btn-2p");
       const btnOnline = document.getElementById("btn-online");
@@ -3300,15 +4530,19 @@
       const iconSoundOff = document.getElementById("icon-sound-off");
       const p2Legend = document.getElementById("p2-legend");
       const goalBanner = document.getElementById("goal-banner");
+      const goalText = document.getElementById("goal-text");
+      const goalSub = document.getElementById("goal-sub");
       const btnPlayAgain = document.getElementById("btn-play-again");
+      const btnGoalMenu = document.getElementById("btn-goal-menu");
       const toastEl = document.getElementById("toast");
 
       const onlineModal = document.getElementById("online-modal");
       const btnCloseModal = document.getElementById("btn-close-modal");
       const roomCodeInput = document.getElementById("room-code-input");
       const btnJoinRoom = document.getElementById("btn-join-room");
+      const btnRelayPeerjs = document.getElementById("btn-relay-peerjs");
+      const btnRelayTorrent = document.getElementById("btn-relay-torrent");
       const btnRelayNostr = document.getElementById("btn-relay-nostr");
-      const btnRelayMqtt = document.getElementById("btn-relay-mqtt");
       const btnCopyLink = document.getElementById("btn-copy-link");
       const btnLeaveRoom = document.getElementById("btn-leave-room");
       const roomConnectedActions = document.getElementById("room-connected-actions");
@@ -3327,11 +4561,47 @@
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
       }
 
+      function enterGameplayScreen() {
+        world.screen = "playing";
+        mainScreen.classList.add("hidden");
+        hudLayer.classList.remove("hud-hidden");
+      }
+
+      function openMainScreen() {
+        world.screen = "menu";
+        hideGoalBanner();
+        mainScreen.classList.remove("hidden");
+        hudLayer.classList.add("hud-hidden");
+      }
+
+      function startGameMode(mode) {
+        audio.unlock();
+        audio.click();
+        net.leave(true);
+        world.mode = mode;
+        enterGameplayScreen();
+        updateModeButtons();
+        buildLevel();
+        showToast(mode === "2p" ? "Level 1 · 2P Co-op Ready!" : "Level 1 · Sector 01");
+      }
+
       function updateHudCoins() {
-        hudCoins.textContent = String(world.coins);
+        hudCoins.textContent = `${world.coins} / ${world.totalCells}`;
+      }
+
+      function updateHudProgress() {
+        if (!world.players.length || !world.goal.x) return;
+        const leadX = Math.max(...world.players.map((p) => p.x));
+        const pct = clamp(((leadX - world.spawns[0].x) / Math.max(1, world.goal.x - world.spawns[0].x)) * 100, 0, 100);
+        hudProgress.style.width = pct.toFixed(1) + "%";
       }
 
       function showGoalBanner() {
+        const secs = Math.max(1, Math.round(world.runTime));
+        const mins = Math.floor(secs / 60);
+        const rem = String(secs % 60).padStart(2, "0");
+        goalText.textContent = "Level 1 Clear!";
+        goalSub.textContent = `${world.coins}/${world.totalCells} Cells · Time ${mins}:${rem}`;
         goalBanner.classList.add("show");
       }
 
@@ -3344,6 +4614,12 @@
         btn2p.classList.toggle("active", world.mode === "2p");
         btnOnline.classList.toggle("active", world.mode === "online");
         p2Legend.style.display = world.mode === "2p" ? "inline-flex" : "none";
+      }
+
+      function syncMuteUI() {
+        iconSoundOn.style.display = audio.muted ? "none" : "block";
+        iconSoundOff.style.display = audio.muted ? "block" : "none";
+        if (menuMuteBtn) menuMuteBtn.textContent = audio.muted ? "Sound: OFF" : "Sound: ON";
       }
 
       function setNetDetail(text) {
@@ -3371,44 +4647,61 @@
 
       function setRelayStrategy(type) {
         net.relayType = type;
+        btnRelayPeerjs.classList.toggle("selected", type === "peerjs");
+        btnRelayTorrent.classList.toggle("selected", type === "torrent");
         btnRelayNostr.classList.toggle("selected", type === "nostr");
-        btnRelayMqtt.classList.toggle("selected", type === "mqtt");
-        if (net.mode === "live" && net.roomCode) {
+        if (net.roomCode) {
           net.join(net.roomCode);
         }
       }
+
+      // Main screen buttons
+      menuPlay1p.addEventListener("click", () => startGameMode("1p"));
+      menuPlay2p.addEventListener("click", () => startGameMode("2p"));
+      menuPlayOnline.addEventListener("click", () => {
+        audio.unlock();
+        audio.click();
+        if (!roomCodeInput.value) roomCodeInput.value = net.roomCode || "SCRAPX";
+        onlineModal.classList.add("open");
+      });
+      menuMuteBtn.addEventListener("click", () => {
+        audio.muted = !audio.muted;
+        syncMuteUI();
+        if (!audio.muted) audio.click();
+      });
+
+      btnMenu.addEventListener("click", () => {
+        audio.click();
+        openMainScreen();
+      });
+
+      btnGoalMenu.addEventListener("click", () => {
+        audio.click();
+        openMainScreen();
+      });
+
+      btnRelayPeerjs.addEventListener("click", () => {
+        audio.click();
+        setRelayStrategy("peerjs");
+      });
+
+      btnRelayTorrent.addEventListener("click", () => {
+        audio.click();
+        setRelayStrategy("torrent");
+      });
 
       btnRelayNostr.addEventListener("click", () => {
         audio.click();
         setRelayStrategy("nostr");
       });
 
-      btnRelayMqtt.addEventListener("click", () => {
-        audio.click();
-        setRelayStrategy("mqtt");
-      });
-
-      btn1p.addEventListener("click", () => {
-        audio.click();
-        net.leave(true);
-        world.mode = "1p";
-        updateModeButtons();
-        buildLevel();
-      });
-
-      btn2p.addEventListener("click", () => {
-        audio.click();
-        net.leave(true);
-        world.mode = "2p";
-        updateModeButtons();
-        buildLevel();
-        showToast("2P Local Active");
-      });
+      btn1p.addEventListener("click", () => startGameMode("1p"));
+      btn2p.addEventListener("click", () => startGameMode("2p"));
 
       btnOnline.addEventListener("click", () => {
         audio.click();
         if (!roomCodeInput.value) {
-          roomCodeInput.value = net.roomCode || "RUSTY";
+          roomCodeInput.value = net.roomCode || "SCRAPX";
         }
         onlineModal.classList.add("open");
       });
@@ -3443,7 +4736,7 @@
       btnCopyLink.addEventListener("click", () => {
         audio.click();
         const url = new URL(window.location.href);
-        url.searchParams.set("room", net.roomCode || "RUSTY");
+        url.searchParams.set("room", net.roomCode || "SCRAPX");
         const str = url.toString();
         try {
           const ta = document.createElement("textarea");
@@ -3457,7 +4750,7 @@
           document.body.removeChild(ta);
           showToast("Invite Link Copied!");
         } catch (_) {
-          showToast("Share code: " + (net.roomCode || "RUSTY"));
+          showToast("Share code: " + (net.roomCode || "SCRAPX"));
         }
       });
 
@@ -3473,8 +4766,7 @@
 
       btnMute.addEventListener("click", () => {
         audio.muted = !audio.muted;
-        iconSoundOn.style.display = audio.muted ? "none" : "block";
-        iconSoundOff.style.display = audio.muted ? "block" : "none";
+        syncMuteUI();
         if (!audio.muted) audio.click();
       });
 
@@ -3508,10 +4800,16 @@
          ========================================================================= */
       function stepSimulation(dt) {
         world.time += dt;
+        if (world.screen === "playing" && !world.goalReached) {
+          world.runTime += dt;
+        }
         for (const p of world.players) {
           updatePlayer(p, dt);
         }
-        handleCoopHeadBounces();
+        if (world.screen === "playing") {
+          handleCoopHeadBounces();
+          updateHudProgress();
+        }
         updateEnemies(dt);
         updatePropsAndParticles(dt);
         updateCamera(dt);
@@ -3539,8 +4837,9 @@
       window.onload = () => {
         initScenery();
         buildLevel();
+        syncMuteUI();
 
-        // Auto-join room if opened via ?room=CODE invite link
+        // Auto-join room if opened directly via ?room=CODE invite link
         try {
           const params = new URLSearchParams(window.location.search);
           const autoRoom = params.get("room");
