@@ -6,19 +6,19 @@
   <title>Rust &amp; Moss</title>
   <style>
     /* =========================================================================
-       RUST & MOSS — SMOOTH ROUNDED POST-APOCALYPTIC MECH AESTHETIC & MINIMAL UI
+       RUST & MOSS — SMOOTH ROUNDED APOCALYPTIC MECH AESTHETIC & MINIMAL UI
        ========================================================================= */
     :root {
-      --pill-bg: rgba(36, 44, 41, 0.80);
-      --pill-border: rgba(214, 198, 174, 0.34);
-      --pill-shadow: 0 8px 24px rgba(18, 22, 20, 0.32), 0 2px 6px rgba(18, 22, 20, 0.22);
+      --pill-bg: rgba(34, 42, 38, 0.84);
+      --pill-border: rgba(216, 198, 170, 0.34);
+      --pill-shadow: 0 8px 24px rgba(16, 20, 18, 0.36), 0 2px 6px rgba(16, 20, 18, 0.24);
       --ink: #F2E9DC;
-      --ink-soft: #B4BEB6;
-      --coral: #E46D3A;
-      --coral-deep: #BD4F23;
-      --sky: #5FA9B8;
-      --mint: #74A86B;
-      --butter: #F4B852;
+      --ink-soft: #B2BEB4;
+      --rust: #D86432;
+      --rust-deep: #A9451D;
+      --olive: #68875D;
+      --teal: #5EA6B2;
+      --amber: #F0B44C;
     }
 
     * {
@@ -34,7 +34,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #3B5054;
+      background: #35474A;
       font-family: "Nunito", "Quicksand", "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--ink);
       touch-action: none;
@@ -100,7 +100,7 @@
 
     .btn-pill:hover {
       transform: translateY(-2px) scale(1.02);
-      background: rgba(52, 62, 58, 0.94);
+      background: rgba(50, 60, 54, 0.94);
     }
 
     .btn-pill:active {
@@ -108,7 +108,7 @@
     }
 
     .btn-pill.active {
-      background: linear-gradient(180deg, #E87A47 0%, #C75728 100%);
+      background: linear-gradient(180deg, #DF6E3A 0%, #B84C21 100%);
       border-color: rgba(255, 224, 198, 0.65);
       color: #FFFFFF;
     }
@@ -118,13 +118,13 @@
       padding: 0;
     }
 
-    .coin-dot {
-      width: 18px;
+    .cell-icon {
+      width: 14px;
       height: 18px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #FFF1BA, #FFB443 55%, #D97224 100%);
-      border: 2px solid #FFE4A3;
-      box-shadow: 0 0 10px rgba(255, 176, 67, 0.55);
+      border-radius: 5px;
+      background: linear-gradient(180deg, #4B554F 0%, #4B554F 20%, #FFC85A 22%, #E88228 78%, #4B554F 80%, #4B554F 100%);
+      border: 1.5px solid #FFE2A8;
+      box-shadow: 0 0 10px rgba(248, 176, 68, 0.52);
       flex-shrink: 0;
     }
 
@@ -139,19 +139,24 @@
 
     .status-dot.online {
       background: #7DE08D;
-      box-shadow: 0 0 10px rgba(125, 224, 141, 0.75);
+      box-shadow: 0 0 10px rgba(125, 224, 141, 0.8);
     }
 
-    .status-dot.preview {
-      background: #F4B852;
-      box-shadow: 0 0 10px rgba(244, 184, 82, 0.75);
+    .status-dot.connecting {
+      background: #F0B44C;
+      box-shadow: 0 0 10px rgba(240, 180, 76, 0.8);
     }
 
-    /* Online Room Popover */
+    .status-dot.error {
+      background: #F26D5B;
+      box-shadow: 0 0 10px rgba(242, 109, 91, 0.8);
+    }
+
+    /* Online Room Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(20, 26, 24, 0.52);
+      background: rgba(18, 24, 22, 0.56);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
@@ -166,20 +171,20 @@
     }
 
     .modal-card {
-      width: min(360px, 100%);
-      background: #2C3532;
-      border: 2.5px solid rgba(214, 198, 174, 0.32);
+      width: min(375px, 100%);
+      background: #29322E;
+      border: 2.5px solid rgba(216, 198, 170, 0.34);
       border-radius: 28px;
-      box-shadow: 0 20px 50px rgba(12, 16, 15, 0.48);
+      box-shadow: 0 22px 54px rgba(10, 14, 13, 0.52);
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      gap: 13px;
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
       to   { opacity: 1; transform: scale(1) translateY(0); }
     }
 
@@ -200,6 +205,7 @@
     .room-row {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
 
     .room-input {
@@ -207,8 +213,8 @@
       min-width: 0;
       height: 46px;
       border-radius: 16px;
-      border: 2px solid rgba(214, 198, 174, 0.26);
-      background: #212826;
+      border: 2px solid rgba(216, 198, 170, 0.26);
+      background: #1E2522;
       padding: 0 14px;
       font-family: inherit;
       font-size: 16px;
@@ -221,8 +227,8 @@
     }
 
     .room-input:focus {
-      border-color: var(--coral);
-      background: #1B211F;
+      border-color: var(--rust);
+      background: #181E1C;
     }
 
     .primary-btn {
@@ -230,56 +236,77 @@
       padding: 0 18px;
       border: none;
       border-radius: 16px;
-      background: linear-gradient(180deg, #86B87A 0%, #63965B 100%);
+      background: linear-gradient(180deg, #7AA66F 0%, #58824F 100%);
       color: #FFFFFF;
       font-family: inherit;
       font-size: 15px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 0 #477041, 0 8px 18px rgba(34, 52, 32, 0.38);
+      box-shadow: 0 5px 0 #3E6038, 0 8px 18px rgba(26, 40, 24, 0.42);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .primary-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 #477041;
+      box-shadow: 0 2px 0 #3E6038;
     }
 
     .secondary-btn {
-      height: 44px;
+      height: 42px;
       padding: 0 14px;
-      border: 2px solid rgba(214, 198, 174, 0.24);
+      border: 2px solid rgba(216, 198, 170, 0.24);
       border-radius: 16px;
-      background: #35403C;
+      background: #333E39;
       color: var(--ink);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
     .secondary-btn:hover {
-      background: #404D48;
+      background: #3D4A44;
+    }
+
+    .relay-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .relay-chip.selected {
+      background: rgba(216, 100, 50, 0.26);
+      border-color: var(--rust);
+      color: #FFD9C4;
     }
 
     .danger-btn {
-      background: rgba(228, 109, 58, 0.18);
-      border-color: rgba(228, 109, 58, 0.45);
-      color: #FF9C75;
+      background: rgba(216, 100, 50, 0.18);
+      border-color: rgba(216, 100, 50, 0.48);
+      color: #FFA078;
     }
 
     .room-status {
       font-size: 13px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      background: #232A28;
+      font-weight: 800;
+      color: var(--ink);
+      background: #202724;
       border-radius: 14px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .net-detail {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      padding: 0 4px;
     }
 
     .modal-actions {
@@ -310,8 +337,8 @@
       gap: 5px;
       padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(36, 44, 41, 0.76);
-      border: 1.5px solid rgba(214, 198, 174, 0.28);
+      background: rgba(34, 42, 38, 0.78);
+      border: 1.5px solid rgba(216, 198, 170, 0.28);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       font-size: 12px;
@@ -334,9 +361,9 @@
       height: 21px;
       padding: 0 5px;
       border-radius: 7px;
-      background: #46524D;
-      border: 1.5px solid #5B6963;
-      box-shadow: 0 2px 0 #262E2B;
+      background: #45514B;
+      border: 1.5px solid #5B6962;
+      box-shadow: 0 2px 0 #242C29;
       font-family: inherit;
       font-size: 11px;
       font-weight: 900;
@@ -351,8 +378,8 @@
       transform: translateX(-50%) translateY(-10px) scale(0.94);
       padding: 9px 16px;
       border-radius: 999px;
-      background: rgba(36, 44, 41, 0.94);
-      border: 2px solid rgba(214, 198, 174, 0.36);
+      background: rgba(34, 42, 38, 0.94);
+      border: 2px solid rgba(216, 198, 170, 0.36);
       color: var(--ink);
       font-size: 13px;
       font-weight: 800;
@@ -380,9 +407,9 @@
       gap: 12px;
       padding: 10px 12px 10px 20px;
       border-radius: 999px;
-      background: rgba(36, 44, 41, 0.92);
-      border: 2.5px solid rgba(244, 184, 82, 0.55);
-      box-shadow: 0 16px 38px rgba(16, 20, 18, 0.38);
+      background: rgba(34, 42, 38, 0.94);
+      border: 2.5px solid rgba(114, 232, 214, 0.58);
+      box-shadow: 0 16px 38px rgba(14, 18, 16, 0.42);
       opacity: 0;
       pointer-events: none;
       z-index: 30;
@@ -401,7 +428,7 @@
       color: var(--ink);
     }
 
-    /* Mobile / Touch Controls */
+    /* Mobile / iPad Touch Controls */
     .touch-controls {
       position: fixed;
       left: max(16px, env(safe-area-inset-left));
@@ -428,9 +455,9 @@
       width: 68px;
       height: 68px;
       border-radius: 26px;
-      border: 2.5px solid rgba(214, 198, 174, 0.35);
-      background: rgba(36, 44, 41, 0.72);
-      box-shadow: 0 8px 20px rgba(16, 20, 18, 0.32);
+      border: 2.5px solid rgba(216, 198, 170, 0.35);
+      background: rgba(34, 42, 38, 0.74);
+      box-shadow: 0 8px 20px rgba(14, 18, 16, 0.34);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -444,17 +471,17 @@
       width: 76px;
       height: 76px;
       border-radius: 999px;
-      background: rgba(228, 109, 58, 0.88);
+      background: rgba(216, 100, 50, 0.88);
       color: #FFFFFF;
     }
 
     .touch-btn.pressed {
       transform: scale(0.9);
-      background: rgba(58, 70, 65, 0.95);
+      background: rgba(56, 68, 62, 0.95);
     }
 
     .touch-btn.jump-btn.pressed {
-      background: rgba(196, 86, 40, 0.98);
+      background: rgba(182, 76, 32, 0.98);
     }
 
     @media (max-width: 640px) {
@@ -473,18 +500,18 @@
   </style>
 </head>
 <body>
-  <!-- Full-viewport smooth rounded vector canvas -->
+  <!-- Full-viewport smooth rounded mech-apocalypse canvas -->
   <canvas id="game"></canvas>
 
   <!-- Minimal Floating HUD -->
   <div class="hud-layer">
     <div class="hud-top">
       <div class="hud-group">
-        <div class="pill" aria-label="Energy Cells">
-          <span class="coin-dot"></span>
+        <div class="pill" aria-label="Reactor Cells">
+          <span class="cell-icon"></span>
           <span id="hud-coins">0</span>
         </div>
-        <button id="btn-reset" class="pill btn-pill icon-btn" type="button" title="Reset Level (R)" aria-label="Reset Level">
+        <button id="btn-reset" class="pill btn-pill icon-btn" type="button" title="Reset Sector (R)" aria-label="Reset Sector">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
@@ -517,25 +544,25 @@
     <!-- Compact Keycap Legend -->
     <div id="key-legend" class="key-legend">
       <div class="key-chip">
-        <span class="swatch" style="background:#E46D3A;"></span>
+        <span class="swatch" style="background:#D86432;"></span>
         <kbd>A</kbd><kbd>D</kbd> <kbd>Space</kbd>
       </div>
       <div id="p2-legend" class="key-chip" style="display:none;">
-        <span class="swatch" style="background:#74A36E;"></span>
+        <span class="swatch" style="background:#6F9664;"></span>
         <kbd>←</kbd><kbd>→</kbd> <kbd>↑</kbd>
       </div>
     </div>
 
     <!-- Goal Celebration Banner -->
     <div id="goal-banner" class="goal-banner">
-      <span id="goal-text" class="goal-text">Beacon Lit!</span>
+      <span id="goal-text" class="goal-text">Extraction Beacon Active!</span>
       <button id="btn-play-again" class="primary-btn" type="button" style="height:38px; padding:0 16px; border-radius:999px; font-size:14px;">Play Again</button>
     </div>
 
     <!-- Soft Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <!-- Mobile / Touch Controls -->
+    <!-- Mobile / iPad Touch Controls -->
     <div id="touch-controls" class="touch-controls">
       <div class="touch-pad">
         <button id="touch-left" class="touch-btn" type="button" aria-label="Move Left">
@@ -553,12 +580,12 @@
     </div>
   </div>
 
-  <!-- Online Room Modal (Zero-Server Trystero P2P + Safe Preview Fallback) -->
+  <!-- Online Room Modal (Trystero v0.27+ Serverless P2P WebRTC) -->
   <div id="online-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="online-title">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="online-title" class="modal-title">Online Room (P2P)</h2>
-        <button id="btn-close-modal" class="pill btn-pill icon-btn" type="button" style="height:34px; width:34px; box-shadow:none; background:#3A4642;" aria-label="Close">
+        <button id="btn-close-modal" class="pill btn-pill icon-btn" type="button" style="height:34px; width:34px; box-shadow:none; background:#3A4641;" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -571,12 +598,24 @@
           <span id="net-dot" class="status-dot"></span>
           <span id="net-status-text">Offline</span>
         </div>
-        <span id="net-peers-count"></span>
+        <span id="net-peers-count" style="color:var(--ink-soft);"></span>
+      </div>
+
+      <div id="net-detail" class="net-detail">
+        Enter a room code and click Join, then open the invite link on another device or browser tab.
       </div>
 
       <div class="room-row">
         <input id="room-code-input" class="room-input" type="text" maxlength="6" placeholder="RUSTY" aria-label="Room Code" />
         <button id="btn-join-room" class="primary-btn" type="button">Join</button>
+      </div>
+
+      <div class="room-row" style="justify-content:space-between; padding:0 2px;">
+        <span style="font-size:12px; font-weight:800; color:var(--ink-soft);">Signaling Relay</span>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-relay-nostr" class="secondary-btn relay-chip selected" type="button">Nostr</button>
+          <button id="btn-relay-mqtt" class="secondary-btn relay-chip" type="button">MQTT</button>
+        </div>
       </div>
 
       <div id="room-connected-actions" class="modal-actions" style="display:none;">
@@ -591,12 +630,12 @@
       "use strict";
 
       /* =========================================================================
-         1. CONSTANTS, PHYSICS TUNING & CLEAN RECON-BOT PALETTES
+         1. CONSTANTS, PHYSICS TUNING & GREEN / RUST-ORANGE MECH BOT PALETTES
          ========================================================================= */
       const TILE = 48;
       const FIXED_DT = 1 / 60;
 
-      // Responsive, forgiving Mario-style movement physics + wall-slide/wall-jump
+      // Smooth momentum physics + forgiving wall-slide & wall-jump
       const PHYS = {
         GRAV: 1520,
         APEX_GRAV_MULT: 0.70,
@@ -612,7 +651,7 @@
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13,
         CORNER_NUDGE: 9,
-        WALL_SLIDE_MAX: 140,
+        WALL_SLIDE_MAX: 138,
         WALL_JUMP_X: 335,
         WALL_JUMP_Y: -595,
         WALL_COYOTE: 0.12,
@@ -623,23 +662,23 @@
         HEAD_BOUNCE_VEL: -620
       };
 
-      // Clean minimalist rounded recon-bot palettes (rust-orange, mech-olive, scrap-teal, hazard-ochre)
+      // Mini-mech recon bot palettes harmonized with olive-green & rust-orange ruins
       const BOT_PALETTES = [
-        { name: "Rust",  body: "#E46D3A", hi: "#F4976C", shade: "#B4471F", visor: "#232B29", eye: "#FFF2C8", foot: "#6D3520" },
-        { name: "Moss",  body: "#74A36E", hi: "#9DC696", shade: "#4E7749", visor: "#202A25", eye: "#E8FFDA", foot: "#385634" },
-        { name: "Teal",  body: "#5FA9B8", hi: "#8CCAD6", shade: "#3E7B89", visor: "#1D282C", eye: "#D8FBFF", foot: "#2D5A66" },
-        { name: "Ochre", body: "#E8AE4C", hi: "#F8CE7D", shade: "#B87E25", visor: "#28241E", eye: "#FFF6D6", foot: "#7C5218" }
+        { name: "Rust",  body: "#D96634", hi: "#EE9163", shade: "#9E401A", trim: "#586E53", visor: "#1E2523", eye: "#FFE89E", foot: "#543222" },
+        { name: "Olive", body: "#6C8E61", hi: "#92B486", shade: "#476240", trim: "#C95D2E", visor: "#1B241F", eye: "#D7FFCC", foot: "#334730" },
+        { name: "Teal",  body: "#5A9BA8", hi: "#85C1CD", shade: "#3B6E7A", trim: "#D8733F", visor: "#192428", eye: "#CCF8FF", foot: "#294D56" },
+        { name: "Ochre", body: "#DE9E42", hi: "#F3C270", shade: "#A36E20", trim: "#556E52", visor: "#252019", eye: "#FFF4C8", foot: "#6E4916" }
       ];
 
       /* =========================================================================
-         2. COMPACT TEST COURSE WITH WALL-JUMP SHAFTS
+         2. COMPACT MECH-YARD COURSE WITH WALL-JUMP BULKHEADS
          Legend:
-           G = Mossy Concrete Ground    # = Weathered Steel Block (wall-jumpable)
-           P = Semisolid Catwalk        M = Pneumatic Jump Piston
-           C = Energy Cell              E = Scrap Walker
-           S = Coolant Slime            T = Armored Shell Bot
-           1 = P1 Spawn                 2 = P2 Spawn
-           B = Extraction Beacon (Goal)
+           G = Armored Concrete & Moss Deck     # = Olive/Rust Mech Hull Bulkhead
+           P = Industrial Steel Catwalk         M = Hydraulic Jump Piston
+           C = Reactor Energy Cell              E = Scrap-Walker Drone
+           S = Leaking Plasma Core              T = Armored Roll-Bot
+           1 = P1 Spawn                         2 = P2 Spawn
+           B = Extraction Comms Beacon (Goal)
          ========================================================================= */
       const RAW_LEVEL = [
         "................................................................",
@@ -720,8 +759,8 @@
 
         wallJump() {
           this.unlock();
-          this.tone("sine", this.jitter(280), this.jitter(590), 0.12, 0.10);
-          this.tone("triangle", this.jitter(190), this.jitter(420), 0.08, 0.05);
+          this.tone("sine", this.jitter(285), this.jitter(595), 0.12, 0.10);
+          this.tone("triangle", this.jitter(195), this.jitter(430), 0.08, 0.05);
         }
 
         land() {
@@ -785,6 +824,15 @@
       const lerp = (a, b, t) => a + (b - a) * t;
       const approach = (v, target, delta) => (v < target ? Math.min(v + delta, target) : Math.max(v - delta, target));
 
+      function hashStr(s) {
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+
       function rrect(ctx, x, y, w, h, r) {
         let tl, tr, br, bl;
         if (typeof r === "number") {
@@ -836,36 +884,52 @@
         cam: { x: 0, y: 0, zoom: 1, shake: 0 },
         bgClouds: [],
         dustMotes: [],
-        bgMechs: []
+        bgMechs: [],
+        fgProps: []
       };
 
-      // Generate atmospheric parallax elements once
+      // Generate atmospheric parallax elements + foreground mech-yard ruins
       function initScenery() {
         world.bgClouds = [
-          { x: 140,  y: 92,  w: 170, h: 46, speed: 6.5, alpha: 0.34 },
-          { x: 520,  y: 66,  w: 220, h: 52, speed: 4.5, alpha: 0.28 },
-          { x: 960,  y: 115, w: 190, h: 44, speed: 8.0, alpha: 0.30 },
-          { x: 1440, y: 80,  w: 240, h: 54, speed: 5.2, alpha: 0.25 },
-          { x: 1920, y: 122, w: 175, h: 42, speed: 7.2, alpha: 0.32 },
-          { x: 2420, y: 74,  w: 215, h: 48, speed: 5.8, alpha: 0.27 }
+          { x: 140,  y: 88,  w: 175, h: 46, speed: 6.2, alpha: 0.30 },
+          { x: 520,  y: 62,  w: 225, h: 52, speed: 4.4, alpha: 0.24 },
+          { x: 960,  y: 112, w: 195, h: 44, speed: 7.5, alpha: 0.28 },
+          { x: 1440, y: 78,  w: 245, h: 54, speed: 5.0, alpha: 0.24 },
+          { x: 1920, y: 118, w: 180, h: 42, speed: 6.8, alpha: 0.30 },
+          { x: 2420, y: 72,  w: 220, h: 48, speed: 5.6, alpha: 0.26 }
         ];
 
         world.dustMotes = [];
-        for (let i = 0; i < 36; i++) {
+        for (let i = 0; i < 40; i++) {
           world.dustMotes.push({
-            x: Math.random() * 1800,
+            x: Math.random() * 1900,
             y: Math.random() * 720,
-            r: 1.4 + Math.random() * 2.4,
-            vx: 8 + Math.random() * 14,
+            r: 1.5 + Math.random() * 2.5,
+            vx: 8 + Math.random() * 15,
             phase: Math.random() * Math.PI * 2
           });
         }
 
         world.bgMechs = [
-          { x: 260,  scale: 1.05, tilt: -0.10, tint: "olive", optic: "#F4B852", phase: 0.4 },
-          { x: 890,  scale: 1.32, tilt:  0.07, tint: "rust",  optic: "#6EE0D8", phase: 1.8 },
-          { x: 1580, scale: 0.96, tilt: -0.14, tint: "olive", optic: "#F4B852", phase: 3.1 },
-          { x: 2220, scale: 1.20, tilt:  0.09, tint: "rust",  optic: "#F28B50", phase: 4.5 }
+          { x: 240,  scale: 1.08, tilt: -0.10, tint: "olive", optic: "#F0B44C", phase: 0.4 },
+          { x: 880,  scale: 1.36, tilt:  0.07, tint: "rust",  optic: "#6EE0D8", phase: 1.8 },
+          { x: 1560, scale: 0.98, tilt: -0.13, tint: "olive", optic: "#F0B44C", phase: 3.1 },
+          { x: 2200, scale: 1.22, tilt:  0.09, tint: "rust",  optic: "#F28B50", phase: 4.5 }
+        ];
+
+        // Smooth rounded foreground ruins embedded directly on the playable ground (row 13 = y 624)
+        const groundY = 13 * TILE;
+        world.fgProps = [
+          { kind: "mechHand",  x: 2.3 * TILE,  y: groundY, scale: 1.0 },
+          { kind: "conduit",   x: 6.8 * TILE,  y: groundY, w: 94, h: 52 },
+          { kind: "pylon",     x: 11.3 * TILE, y: groundY, phase: 0.5 },
+          { kind: "mechHull",  x: 20.6 * TILE, y: groundY, label: "04", optic: "#F0B44C", phase: 1.4 },
+          { kind: "steamVent", x: 29.8 * TILE, y: groundY, phase: 0.2 },
+          { kind: "conduit",   x: 35.8 * TILE, y: groundY, w: 110, h: 60 },
+          { kind: "mechPod",   x: 42.2 * TILE, y: groundY, label: "07", optic: "#66E3D4", phase: 2.7 },
+          { kind: "steamVent", x: 45.2 * TILE, y: groundY, phase: 2.1 },
+          { kind: "pylon",     x: 52.8 * TILE, y: 12 * TILE, phase: 1.9 },
+          { kind: "mechHand",  x: 61.5 * TILE, y: 12 * TILE, scale: 0.85 }
         ];
       }
 
@@ -893,6 +957,7 @@
           lastWallDir: 0,
           wallSlideDir: 0,
           wallLock: 0,
+          jetGlow: 0,
           sx: 1,
           sy: 1,
           svx: 0,
@@ -921,10 +986,11 @@
         world.goalReached = false;
         world.goalTimer = 0;
 
+        // Weathered olive-drab & oxidized rust-orange steel catwalk palettes
         const platPalette = [
-          { top: "#7D9B76", body: "#4E5F52", shade: "#39473D" },
-          { top: "#CE7648", body: "#844A32", shade: "#5D3322" },
-          { top: "#6A949E", body: "#466068", shade: "#33474D" }
+          { top: "#738E64", body: "#485847", shade: "#313D32", accent: "#C95D2E" },
+          { top: "#CF703E", body: "#84442A", shade: "#5A2D1C", accent: "#6C8A5E" },
+          { top: "#6A8F94", body: "#445B60", shade: "#2E3F43", accent: "#D8733F" }
         ];
 
         // Parse contiguous horizontal semisolid catwalks ("P")
@@ -942,10 +1008,11 @@
                 x: startC * TILE,
                 y: r * TILE + 4,
                 w: (c - startC) * TILE,
-                h: 22,
+                h: 24,
                 dip: 0,
                 dipVel: 0,
-                colors: platPalette[platIdx % platPalette.length]
+                colors: platPalette[platIdx % platPalette.length],
+                seed: platIdx * 1.7 + 0.5
               });
               platIdx++;
             } else {
@@ -980,10 +1047,10 @@
               world.grid[r][c] = ".";
             } else if (ch === "M") {
               world.springs.push({
-                x: px + 4,
-                y: py + TILE - 28,
-                w: TILE - 8,
-                h: 28,
+                x: px + 3,
+                y: py + TILE - 30,
+                w: TILE - 6,
+                h: 30,
                 squash: 0,
                 squashVel: 0
               });
@@ -1003,7 +1070,7 @@
                 vy: 0,
                 facing: -1,
                 alive: true,
-                state: "walk", // "walk" | "shellIdle" | "shellSlide"
+                state: "walk",
                 hopTimer: 0.7 + (enemyId % 3) * 0.35,
                 sx: 1,
                 sy: 1,
@@ -1030,7 +1097,6 @@
         updateHudCoins();
         hideGoalBanner();
 
-        // Center camera nicely on spawn
         world.cam.x = Math.max(0, world.players[0].x - 240);
         world.cam.y = Math.max(0, world.players[0].y - 320);
         world.cam.zoom = 1;
@@ -1038,7 +1104,7 @@
       }
 
       /* =========================================================================
-         6. INPUT SYSTEM (A / D + SPACE FOR P1, ARROWS FOR P2, TOUCH)
+         6. INPUT SYSTEM (A / D + SPACE FOR P1, ARROWS FOR P2, TOUCH FOR IPAD)
          ========================================================================= */
       const keys = Object.create(null);
       const touchState = { left: false, right: false, jump: false };
@@ -1082,7 +1148,6 @@
             jump: !!keys["ArrowUp"]
           };
         }
-        // 1P & Online: A/D + Space (Arrow Left/Right also work comfortably)
         return {
           left: !!keys["KeyA"] || !!keys["ArrowLeft"] || touchState.left,
           right: !!keys["KeyD"] || !!keys["ArrowRight"] || touchState.right,
@@ -1093,17 +1158,12 @@
       /* =========================================================================
          7. PARTICLES & JUICE EFFECTS (ZERO CAMERA SHAKE)
          ========================================================================= */
-      function addShake() {
-        // Camera shake disabled for smooth, eye-friendly viewing
-        world.cam.shake = 0;
-      }
-
       function triggerSquish(p, sx, sy) {
         p.sx = sx;
         p.sy = sy;
       }
 
-      function spawnDust(x, y, count = 4, color = "rgba(218, 206, 186, 0.72)") {
+      function spawnDust(x, y, count = 4, color = "rgba(218, 202, 178, 0.72)") {
         for (let i = 0; i < count; i++) {
           const ang = -Math.PI * (0.12 + Math.random() * 0.76);
           const spd = 25 + Math.random() * 72;
@@ -1193,8 +1253,19 @@
       }
 
       /* =========================================================================
-         9. PLAYER SIMULATION (MARIO MOMENTUM + WALL SLIDE/JUMP + BUBBLE RESCUE)
+         9. PLAYER SIMULATION (MOMENTUM + WALL SLIDE/JUMP + BUBBLE RESCUE)
          ========================================================================= */
+      function getActiveTeammates(p) {
+        const list = [];
+        for (const other of world.players) {
+          if (other !== p && !other.bubble) list.push(other);
+        }
+        for (const rp of world.remotePlayers.values()) {
+          if (!rp.bubble) list.push(rp);
+        }
+        return list;
+      }
+
       function enterRescueBubble(p) {
         const teammates = getActiveTeammates(p);
         if (teammates.length > 0) {
@@ -1209,7 +1280,6 @@
           audio.bubble();
           spawnSparkles(p.x + p.w * 0.5, p.y + p.h * 0.5, "#9BE8DF", 8);
         } else {
-          // Solo fallback: clean respawn at start
           const sp = world.spawns[p.slot % world.spawns.length];
           p.x = sp.x;
           p.y = sp.y;
@@ -1226,22 +1296,12 @@
         }
       }
 
-      function getActiveTeammates(p) {
-        const list = [];
-        for (const other of world.players) {
-          if (other !== p && !other.bubble) list.push(other);
-        }
-        for (const rp of world.remotePlayers.values()) {
-          if (!rp.bubble) list.push(rp);
-        }
-        return list;
-      }
-
       function updatePlayer(p, dt) {
         p.prevX = p.x;
         p.prevY = p.y;
 
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        if (p.jetGlow > 0) p.jetGlow = Math.max(0, p.jetGlow - dt * 4.5);
 
         // Volume-preserving spring squash & stretch recovery
         const k = 260;
@@ -1266,7 +1326,6 @@
           p.x = lerp(p.x, tx, clamp(dt * 3.6, 0, 1));
           p.y = lerp(p.y, ty, clamp(dt * 3.6, 0, 1));
 
-          // Pop when touched by teammate (or after jumping if close)
           for (const m of mates) {
             const dx = (p.x + p.w * 0.5) - (m.x + 15);
             const dy = (p.y + p.h * 0.5) - (m.y + 19);
@@ -1324,12 +1383,13 @@
           p.jumpBuf = Math.max(0, p.jumpBuf - dt);
         }
 
-        // Execute ground jump or wall jump
+        // Ground jump or smooth Wall Jump
         if (p.jumpBuf > 0 && p.coyote > 0) {
           p.vy = PHYS.JUMP_VEL;
           p.grounded = false;
           p.coyote = 0;
           p.jumpBuf = 0;
+          p.jetGlow = 1;
           triggerSquish(p, 0.80, 1.24);
           spawnDust(p.x + p.w * 0.5, p.y + p.h, 5);
           audio.jump();
@@ -1343,23 +1403,24 @@
           p.wallCoyote = 0;
           p.wallSlideDir = 0;
           p.wallLock = PHYS.WALL_LOCK;
+          p.jetGlow = 1;
           triggerSquish(p, 0.78, 1.26);
-          spawnDust(p.lastWallDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.55, 6);
+          spawnDust(p.lastWallDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.55, 6, "rgba(255, 206, 148, 0.85)");
           audio.wallJump();
         }
 
-        // Variable jump cut when releasing early
+        // Variable jump cut
         if (jumpJustReleased && p.vy < -120) {
           p.vy *= PHYS.JUMP_CUT;
         }
 
-        // Gravity with apex hang-time & gentle wall-slide cap
+        // Gravity with apex hang & smooth wall slide
         const gravMult = (!p.grounded && Math.abs(p.vy) < PHYS.APEX_VEL_THRESH) ? PHYS.APEX_GRAV_MULT : 1.0;
         p.vy = Math.min(PHYS.MAX_FALL, p.vy + PHYS.GRAV * gravMult * dt);
         if (!p.grounded && p.wallSlideDir !== 0 && p.vy > PHYS.WALL_SLIDE_MAX) {
           p.vy = approach(p.vy, PHYS.WALL_SLIDE_MAX, 2400 * dt);
           if (Math.random() < 0.28) {
-            spawnDust(p.wallSlideDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.5, 1);
+            spawnDust(p.wallSlideDir > 0 ? p.x + p.w : p.x, p.y + p.h * 0.5, 1, "rgba(232, 178, 128, 0.75)");
           }
         }
 
@@ -1396,7 +1457,6 @@
         p.y += p.vy * dt;
 
         if (p.vy >= 0) {
-          // Solid floor check
           const footRow = Math.floor((p.y + p.h) / TILE);
           const leftC = Math.floor((p.x + 4) / TILE);
           const rightC = Math.floor((p.x + p.w - 4) / TILE);
@@ -1416,7 +1476,6 @@
             }
           }
 
-          // Semisolid catwalk check
           if (!landedSolid) {
             for (let i = 0; i < world.platforms.length; i++) {
               const pl = world.platforms[i];
@@ -1440,7 +1499,6 @@
             }
           }
         } else if (p.vy < 0) {
-          // Ceiling check with forgiving corner-bonk nudge
           const headRow = Math.floor(p.y / TILE);
           const leftC = Math.floor((p.x + 3) / TILE);
           const rightC = Math.floor((p.x + p.w - 3) / TILE);
@@ -1469,7 +1527,7 @@
           }
         }
 
-        // Detect wall contact for smooth wall-slide & forgiving wall-jump coyote window
+        // Wall-slide & forgiving wall-jump coyote window
         p.wallSlideDir = 0;
         if (!p.grounded) {
           const hitRightWall = touchingWall(p, 1);
@@ -1494,7 +1552,7 @@
           p.runCycle += Math.abs(p.vx) * dt * 0.065;
         }
 
-        // Pneumatic spring pistons
+        // Hydraulic jump pistons
         for (let i = 0; i < world.springs.length; i++) {
           const sp = world.springs[i];
           if (
@@ -1508,15 +1566,17 @@
             p.vy = PHYS.SPRING_VEL;
             p.grounded = false;
             p.coyote = 0;
+            p.jetGlow = 1;
             sp.squash = 0.45;
             sp.squashVel = -6;
             triggerSquish(p, 0.72, 1.35);
             spawnSparkles(sp.x + sp.w * 0.5, sp.y, "#FFA663", 8);
+            spawnDust(sp.x + sp.w * 0.5, sp.y + 8, 4, "rgba(230, 224, 210, 0.65)");
             audio.spring();
           }
         }
 
-        // Energy cell pickups
+        // Reactor energy cell pickups
         for (let i = 0; i < world.cellItems.length; i++) {
           const cell = world.cellItems[i];
           if (cell.collected) continue;
@@ -1588,6 +1648,7 @@
               p.y = o.y - p.h;
               p.vy = PHYS.HEAD_BOUNCE_VEL;
               p.grounded = false;
+              p.jetGlow = 1;
               triggerSquish(p, 0.78, 1.28);
               if (o.sx !== undefined) triggerSquish(o, 1.26, 0.76);
               spawnSparkles(p.x + p.w * 0.5, o.y, "#E9F8EC", 6);
@@ -1607,10 +1668,8 @@
           e.sy = lerp(e.sy, 1, dt * 12);
           e.phase += dt * 5;
 
-          // Gravity
           e.vy = Math.min(PHYS.MAX_FALL, e.vy + PHYS.GRAV * dt);
 
-          // Slime rhythmic hops
           if (e.type === "slime") {
             e.hopTimer -= dt;
             if (e.hopTimer <= 0 && Math.abs(e.vy) < 10) {
@@ -1621,7 +1680,6 @@
             }
           }
 
-          // Horizontal move + wall turn
           e.x += e.vx * dt;
           if (e.vx !== 0) {
             const leadX = e.vx > 0 ? e.x + e.w : e.x;
@@ -1634,7 +1692,6 @@
             }
           }
 
-          // Vertical floor collision
           e.y += e.vy * dt;
           const footRow = Math.floor((e.y + e.h) / TILE);
           const lC = Math.floor((e.x + 4) / TILE);
@@ -1649,7 +1706,6 @@
             }
           }
 
-          // Turn around at ledge edges (unless sliding shell)
           if (grounded && e.state === "walk" && e.vx !== 0) {
             const aheadCol = Math.floor((e.vx > 0 ? e.x + e.w + 4 : e.x - 4) / TILE);
             if (!isSolidTile(aheadCol, footRow)) {
@@ -1663,8 +1719,10 @@
             continue;
           }
 
-          // Sliding shell knocks out other bots
           if (e.state === "shellSlide") {
+            if (Math.random() < 0.35) {
+              spawnDust(e.x + e.w * 0.5, e.y + e.h, 1, "rgba(255, 194, 118, 0.7)");
+            }
             for (const other of world.enemies) {
               if (other === e || !other.alive) continue;
               if (
@@ -1680,7 +1738,6 @@
             }
           }
 
-          // Player collisions (stomp vs shell kick vs hurt)
           for (const p of world.players) {
             if (p.bubble) continue;
             if (
@@ -1712,11 +1769,10 @@
                 } else {
                   e.alive = false;
                   spawnSparkles(e.x + e.w * 0.5, e.y + e.h * 0.5, "#F29D5C", 9);
-                  spawnFloatText(e.x + e.w * 0.5, e.y - 6, "BONK!", "#FFE0B8");
+                  spawnFloatText(e.x + e.w * 0.5, e.y - 6, "SCRAPPED!", "#FFE0B8");
                   net.sendEvent({ type: "enemyKill", id: e.id });
                 }
               } else if (e.type === "shell" && e.state === "shellIdle") {
-                // Kick stationary shell
                 const dir = (p.x + p.w * 0.5) < (e.x + e.w * 0.5) ? 1 : -1;
                 e.state = "shellSlide";
                 e.vx = dir * 360;
@@ -1744,19 +1800,33 @@
           world.coinComboTimer = Math.max(0, world.coinComboTimer - dt);
         }
 
-        // Spring platforms recover smoothly
         for (const pl of world.platforms) {
           pl.dipVel += (-pl.dip * 180 - pl.dipVel * 14) * dt;
           pl.dip += pl.dipVel * dt;
         }
 
-        // Pneumatic jump pistons recover smoothly
         for (const sp of world.springs) {
           sp.squashVel += (-sp.squash * 220 - sp.squashVel * 13) * dt;
           sp.squash += sp.squashVel * dt;
         }
 
-        // Particles
+        // Gentle steam wisps from foreground floor vents
+        for (const prop of world.fgProps) {
+          if (prop.kind === "steamVent" && Math.random() < dt * 3.5) {
+            world.particles.push({
+              x: prop.x + (Math.random() - 0.5) * 14,
+              y: prop.y - 8,
+              vx: 10 + Math.random() * 14,
+              vy: -32 - Math.random() * 26,
+              r: 6 + Math.random() * 6,
+              life: 0.9 + Math.random() * 0.5,
+              maxLife: 1.4,
+              color: "rgba(224, 214, 198, 0.28)",
+              kind: "steam"
+            });
+          }
+        }
+
         for (let i = world.particles.length - 1; i >= 0; i--) {
           const pt = world.particles[i];
           pt.life -= dt;
@@ -1766,12 +1836,18 @@
           }
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
-          pt.vx *= 0.94;
-          if (pt.kind === "spark") pt.vy += 320 * dt;
-          else pt.vy *= 0.92;
+          if (pt.kind === "spark") {
+            pt.vx *= 0.94;
+            pt.vy += 320 * dt;
+          } else if (pt.kind === "steam") {
+            pt.r += dt * 4.5;
+            pt.vx *= 0.99;
+          } else {
+            pt.vx *= 0.94;
+            pt.vy *= 0.92;
+          }
         }
 
-        // Floating text
         for (let i = world.floatTexts.length - 1; i >= 0; i--) {
           const ft = world.floatTexts[i];
           ft.life -= dt;
@@ -1779,7 +1855,6 @@
           if (ft.life <= 0) world.floatTexts.splice(i, 1);
         }
 
-        // Smooth remote player interpolation
         for (const rp of world.remotePlayers.values()) {
           rp.prevX = rp.x;
           rp.prevY = rp.y;
@@ -1788,12 +1863,13 @@
           rp.sx = lerp(rp.sx, rp.tsx, clamp(dt * 16, 0, 1));
           rp.sy = lerp(rp.sy, rp.tsy, clamp(dt * 16, 0, 1));
           rp.tilt = lerp(rp.tilt, rp.ttilt, clamp(dt * 14, 0, 1));
+          rp.jetGlow = lerp(rp.jetGlow || 0, rp.tjet || 0, clamp(dt * 14, 0, 1));
           if (Math.abs(rp.tx - rp.x) > 0.8) rp.runCycle += dt * 11;
         }
       }
 
       /* =========================================================================
-         11. SMOOTH CAMERA (LOOK-AHEAD IN 1P/ONLINE, DYNAMIC ZOOM IN 2P)
+         11. SMOOTH SHAKE-FREE CAMERA
          ========================================================================= */
       function updateCamera(dt) {
         const active = world.players.filter((p) => !p.bubble);
@@ -1835,7 +1911,7 @@
       }
 
       /* =========================================================================
-         12. CANVAS RENDERER — SMOOTH ROUNDED APOCALYPTIC MECH WASTELAND
+         12. CANVAS RENDERER — COHESIVE OLIVE-GREEN & RUST-ORANGE MECH WASTELAND
          ========================================================================= */
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d", { alpha: false });
@@ -1855,44 +1931,40 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      // Draw a dormant rounded olive-green / rust-orange colossal mech silhouette
+      // Dormant giant rounded olive-green & rust-orange mech silhouette in mid-distance
       function drawDormantMech(cx, baseY, s, tilt, tint, opticColor, phase) {
         ctx.save();
         ctx.translate(cx, baseY);
         ctx.rotate(tilt);
         ctx.scale(s, s);
 
-        const hull = tint === "olive" ? "#47594D" : "#6E4B3B";
-        const hullHi = tint === "olive" ? "#5B6F5F" : "#895C46";
-        const trim = tint === "olive" ? "#8E5236" : "#556856";
-        const dark = "#2A3330";
+        const hull = tint === "olive" ? "#46594B" : "#714B3A";
+        const hullHi = tint === "olive" ? "#5B715E" : "#8D5E47";
+        const trim = tint === "olive" ? "#985435" : "#546B54";
+        const dark = "#29322F";
 
-        // Slumped shoulder legs / supports buried in rubble
         ctx.fillStyle = dark;
         rrect(ctx, -64, -76, 30, 86, 15);
         ctx.fill();
         rrect(ctx, 34, -68, 30, 78, 15);
         ctx.fill();
 
-        // Rounded heavy torso pod
         ctx.fillStyle = hull;
         rrect(ctx, -56, -158, 112, 98, 36);
         ctx.fill();
 
-        // Top weathered highlight band
         ctx.fillStyle = hullHi;
         rrect(ctx, -46, -150, 92, 24, 12);
         ctx.fill();
 
-        // Accent shoulder armor plate (rust on olive, olive on rust)
         ctx.fillStyle = trim;
         rrect(ctx, -74, -142, 30, 56, 14);
         ctx.fill();
         rrect(ctx, 44, -138, 30, 52, 14);
         ctx.fill();
 
-        // Soft hanging moss drapes on shoulder
-        ctx.fillStyle = "#5C7C58";
+        // Soft hanging moss tufts
+        ctx.fillStyle = "#5B7954";
         rrect(ctx, -66, -144, 42, 14, 7);
         ctx.fill();
         rrect(ctx, -58, -136, 12, 26, 6);
@@ -1900,12 +1972,10 @@
         rrect(ctx, 18, -158, 32, 12, 6);
         ctx.fill();
 
-        // Smooth rounded head dome
         ctx.fillStyle = hull;
         rrect(ctx, -28, -196, 56, 46, 22);
         ctx.fill();
 
-        // Antenna
         ctx.strokeStyle = dark;
         ctx.lineWidth = 4;
         ctx.lineCap = "round";
@@ -1914,7 +1984,6 @@
         ctx.lineTo(24, -222);
         ctx.stroke();
 
-        // Dark recessed visor slit + softly pulsing optic
         ctx.fillStyle = dark;
         rrect(ctx, -20, -180, 40, 16, 8);
         ctx.fill();
@@ -1932,7 +2001,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Chest vent detail
         ctx.fillStyle = dark;
         rrect(ctx, -24, -110, 48, 12, 6);
         ctx.fill();
@@ -1943,38 +2011,37 @@
       }
 
       function drawBackground() {
-        // 1. Hazy slate-teal to warm rust-amber sky gradient
         const sky = ctx.createLinearGradient(0, 0, 0, viewH);
-        sky.addColorStop(0.0, "#354A4F");
-        sky.addColorStop(0.46, "#5C716E");
-        sky.addColorStop(0.78, "#9E7A62");
-        sky.addColorStop(1.0, "#C98D63");
+        sky.addColorStop(0.0, "#33474C");
+        sky.addColorStop(0.46, "#586D68");
+        sky.addColorStop(0.78, "#9D775D");
+        sky.addColorStop(1.0, "#C78A5E");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, viewW, viewH);
 
-        // 2. Veiled warm amber sun
+        // Veiled warm rust-amber sun
         const sunX = viewW * 0.76 - world.cam.x * 0.025;
-        const sunY = viewH * 0.26;
-        const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 165);
-        sunGlow.addColorStop(0, "rgba(255, 214, 152, 0.52)");
-        sunGlow.addColorStop(0.45, "rgba(232, 156, 98, 0.20)");
-        sunGlow.addColorStop(1, "rgba(232, 156, 98, 0)");
+        const sunY = viewH * 0.25;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 16, sunX, sunY, 168);
+        sunGlow.addColorStop(0, "rgba(255, 212, 148, 0.54)");
+        sunGlow.addColorStop(0.45, "rgba(232, 150, 92, 0.22)");
+        sunGlow.addColorStop(1, "rgba(232, 150, 92, 0)");
         ctx.fillStyle = sunGlow;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 165, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 168, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "rgba(255, 229, 184, 0.72)";
+        ctx.fillStyle = "rgba(255, 228, 182, 0.72)";
         ctx.beginPath();
         ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3. Soft drifting haze clouds
+        // Soft drifting ash clouds
         for (const cl of world.bgClouds) {
           const cx = ((cl.x + world.time * cl.speed - world.cam.x * 0.12) % (viewW + 460) + (viewW + 460)) % (viewW + 460) - 230;
           ctx.save();
           ctx.globalAlpha = cl.alpha;
-          ctx.fillStyle = "#DEC2A6";
+          ctx.fillStyle = "#DEC2A4";
           rrect(ctx, cx, cl.y, cl.w, cl.h, cl.h * 0.5);
           ctx.fill();
           rrect(ctx, cx + cl.w * 0.18, cl.y - cl.h * 0.34, cl.w * 0.52, cl.h * 0.7, cl.h * 0.35);
@@ -1982,10 +2049,10 @@
           ctx.restore();
         }
 
-        // 4. Far ruined skyline towers (smooth rounded silhouettes)
+        // Far ruined skyline silhouettes
         const skylineBase = viewH * 0.76;
         const farShift = -(world.cam.x * 0.14) % 420;
-        ctx.fillStyle = "#485957";
+        ctx.fillStyle = "#465754";
         for (let i = -1; i <= Math.ceil(viewW / 420) + 1; i++) {
           const bx = farShift + i * 420;
           rrect(ctx, bx + 20, skylineBase - 135, 58, 180, 18);
@@ -1998,9 +2065,9 @@
           ctx.fill();
         }
 
-        // 5. Distant rolling wasteland hills
+        // Distant hills
         const hill1Y = viewH * 0.78;
-        ctx.fillStyle = "#43534D";
+        ctx.fillStyle = "#41514B";
         ctx.beginPath();
         ctx.moveTo(0, viewH);
         for (let x = 0; x <= viewW + 40; x += 40) {
@@ -2012,7 +2079,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // 6. Dormant giant green & rust-orange mechs resting in the mid-distance
+        // Dormant giant olive & rust mechs
         const mechBaseY = viewH * 0.85;
         for (const m of world.bgMechs) {
           const mx = m.x - world.cam.x * 0.28;
@@ -2021,9 +2088,9 @@
           }
         }
 
-        // 7. Foreground mossy rubble ridge
+        // Closer mossy rubble ridge
         const hill2Y = viewH * 0.87;
-        ctx.fillStyle = "#36463E";
+        ctx.fillStyle = "#35443C";
         ctx.beginPath();
         ctx.moveTo(0, viewH);
         for (let x = 0; x <= viewW + 32; x += 32) {
@@ -2035,8 +2102,8 @@
         ctx.closePath();
         ctx.fill();
 
-        // 8. Soft drifting warm ash / dust motes
-        ctx.fillStyle = "rgba(255, 226, 186, 0.36)";
+        // Floating sunlit dust motes
+        ctx.fillStyle = "rgba(255, 224, 180, 0.36)";
         for (const dm of world.dustMotes) {
           const dx = ((dm.x + world.time * dm.vx - world.cam.x * 0.4) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
           const dy = dm.y + Math.sin(world.time * 1.4 + dm.phase) * 14;
@@ -2046,8 +2113,163 @@
         }
       }
 
-      // Auto-tiled smooth rounded terrain + steel blocks
+      // Foreground smooth rounded mech-yard props anchored directly to the playable ground
+      function drawForegroundProps() {
+        for (const prop of world.fgProps) {
+          ctx.save();
+          ctx.translate(prop.x, prop.y);
+
+          if (prop.kind === "mechHand") {
+            ctx.scale(prop.scale, prop.scale);
+            // Oxidized rust-orange wrist cuff
+            ctx.fillStyle = "#9C4A28";
+            rrect(ctx, -38, -22, 76, 26, 12);
+            ctx.fill();
+            ctx.fillStyle = "#C66135";
+            rrect(ctx, -32, -26, 64, 10, 5);
+            ctx.fill();
+
+            // Rounded olive-green palm + thick rounded fingers curled smoothly
+            const fingers = [
+              { x: -30, h: 62, rot: -0.22 },
+              { x: -10, h: 74, rot: -0.06 },
+              { x:  12, h: 68, rot:  0.10 },
+              { x:  30, h: 48, rot:  0.28 }
+            ];
+            for (const f of fingers) {
+              ctx.save();
+              ctx.translate(f.x, -16);
+              ctx.rotate(f.rot);
+              ctx.fillStyle = "#4A5F49";
+              rrect(ctx, -9, -f.h, 18, f.h, 9);
+              ctx.fill();
+              ctx.fillStyle = "#627B5E";
+              rrect(ctx, -6, -f.h + 4, 12, 16, 6);
+              ctx.fill();
+              ctx.fillStyle = "#2E3832";
+              rrect(ctx, -9, -f.h * 0.5, 18, 6, 3);
+              ctx.fill();
+              ctx.restore();
+            }
+            // Soft moss drape over knuckle
+            ctx.fillStyle = "#668557";
+            rrect(ctx, -20, -76, 26, 11, 5.5);
+            ctx.fill();
+            rrect(ctx, -14, -70, 9, 18, 4.5);
+            ctx.fill();
+
+          } else if (prop.kind === "mechHull" || prop.kind === "mechPod") {
+            const isPod = prop.kind === "mechPod";
+            ctx.save();
+            ctx.rotate(isPod ? 0.14 : -0.12);
+
+            // Main rounded olive armor dome
+            ctx.fillStyle = "#4B614A";
+            rrect(ctx, -62, -96, 124, 102, 34);
+            ctx.fill();
+
+            // Sun-bleached highlight
+            ctx.fillStyle = "#627C5E";
+            rrect(ctx, -48, -88, 96, 20, 10);
+            ctx.fill();
+
+            // Bold oxidized rust-orange shoulder stripe
+            ctx.fillStyle = "#BE592E";
+            rrect(ctx, -56, -54, 112, 22, 10);
+            ctx.fill();
+            ctx.fillStyle = "#D97445";
+            rrect(ctx, -48, -51, 96, 7, 3.5);
+            ctx.fill();
+
+            // Dark recessed visor + softly pulsing optic
+            ctx.fillStyle = "#232B28";
+            rrect(ctx, -28, -80, 56, 20, 10);
+            ctx.fill();
+
+            const pulse = 0.5 + 0.5 * Math.sin(world.time * 2.4 + prop.phase);
+            ctx.fillStyle = prop.optic;
+            ctx.globalAlpha = 0.45 + pulse * 0.55;
+            ctx.beginPath();
+            ctx.arc(isPod ? -8 : 10, -70, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            // Minimal stencil hull number
+            ctx.fillStyle = "rgba(242, 232, 212, 0.55)";
+            ctx.font = "900 13px Nunito, system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(prop.label, 0, -38);
+
+            // Soft moss cap
+            ctx.fillStyle = "#68875A";
+            rrect(ctx, -36, -99, 52, 13, 6.5);
+            ctx.fill();
+            rrect(ctx, -28, -90, 11, 20, 5.5);
+            ctx.fill();
+            ctx.restore();
+
+          } else if (prop.kind === "conduit") {
+            ctx.strokeStyle = "#5C685E";
+            ctx.lineWidth = 14;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-prop.w * 0.5, 4);
+            ctx.quadraticCurveTo(-prop.w * 0.5, -prop.h, 0, -prop.h);
+            ctx.quadraticCurveTo(prop.w * 0.5, -prop.h, prop.w * 0.5, 4);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#B65B32";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-prop.w * 0.36, -prop.h * 0.72);
+            ctx.quadraticCurveTo(0, -prop.h * 1.06, prop.w * 0.36, -prop.h * 0.72);
+            ctx.stroke();
+
+            ctx.fillStyle = "#3E4842";
+            rrect(ctx, -prop.w * 0.5 - 10, -14, 20, 14, 6);
+            ctx.fill();
+            rrect(ctx, prop.w * 0.5 - 10, -14, 20, 14, 6);
+            ctx.fill();
+
+          } else if (prop.kind === "pylon") {
+            ctx.fillStyle = "#48524B";
+            rrect(ctx, -12, -10, 24, 12, 5);
+            ctx.fill();
+            ctx.fillStyle = "#627362";
+            rrect(ctx, -5, -72, 10, 66, 5);
+            ctx.fill();
+            ctx.fillStyle = "#CE6233";
+            rrect(ctx, -6, -46, 12, 12, 4);
+            ctx.fill();
+            const blink = Math.sin(world.time * 3.2 + prop.phase) > 0.15;
+            ctx.fillStyle = blink ? "#FFC25C" : "#6D5434";
+            ctx.beginPath();
+            ctx.arc(0, -76, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            if (blink) {
+              ctx.fillStyle = "rgba(255, 194, 92, 0.24)";
+              ctx.beginPath();
+              ctx.arc(0, -76, 16, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+          } else if (prop.kind === "steamVent") {
+            ctx.fillStyle = "#3B443F";
+            rrect(ctx, -20, -9, 40, 11, 5);
+            ctx.fill();
+            ctx.fillStyle = "#B85C33";
+            rrect(ctx, -14, -12, 28, 5, 2.5);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // Auto-tiled smooth rounded Armored Concrete Deck ("G") & Olive/Rust Mech Hull Bulkheads ("#")
       function drawTerrain(startCol, endCol) {
+        const stencilCodes = ["01", "04", "07", "B2"];
+
         for (let r = 0; r < LEVEL_ROWS; r++) {
           for (let c = startCol; c <= endCol; c++) {
             const ch = world.grid[r][c];
@@ -2061,7 +2283,7 @@
               const dn = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "G";
               const lt = c > 0 && world.grid[r][c - 1] === "G";
               const rt = c < LEVEL_COLS - 1 && world.grid[r][c + 1] === "G";
-              const rad = 16;
+              const rad = 15;
               const corners = {
                 tl: !up && !lt ? rad : 0,
                 tr: !up && !rt ? rad : 0,
@@ -2069,52 +2291,70 @@
                 bl: !dn && !lt ? rad : 0
               };
 
-              // Weathered concrete & steel earth body
-              ctx.fillStyle = "#525853";
+              ctx.fillStyle = "#4C544E";
               rrect(ctx, x, y, TILE + 0.6, TILE + 0.6, corners);
               ctx.fill();
 
-              // Subtle rust-ochre weathering patches
-              if ((c * 7 + r * 13) % 5 === 0) {
-                ctx.fillStyle = "rgba(182, 92, 52, 0.28)";
-                rrect(ctx, x + 8, y + 18, 22, 16, 8);
+              ctx.fillStyle = "rgba(32, 38, 35, 0.24)";
+              rrect(ctx, x + 5, y + (up ? 5 : 16), TILE - 10, TILE - (up ? 10 : 22), 7);
+              ctx.fill();
+
+              const seed = (c * 7 + r * 13) % 7;
+              if (seed === 0 || seed === 3) {
+                ctx.fillStyle = "rgba(196, 94, 48, 0.34)";
+                rrect(ctx, x + 7, y + 20, 22, 13, 6.5);
                 ctx.fill();
-              } else if ((c * 3 + r * 11) % 4 === 0) {
-                ctx.fillStyle = "rgba(42, 48, 45, 0.34)";
-                rrect(ctx, x + 16, y + 22, 20, 12, 6);
+              } else if (seed === 2) {
+                ctx.fillStyle = "rgba(96, 122, 86, 0.24)";
+                rrect(ctx, x + 16, y + 18, 22, 14, 7);
                 ctx.fill();
               }
 
-              // Soft bottom rim shadow on exposed underside
               if (!dn) {
-                ctx.fillStyle = "#363B38";
-                rrect(ctx, x, y + TILE - 8, TILE + 0.6, 8.6, {
+                ctx.fillStyle = "#313834";
+                rrect(ctx, x, y + TILE - 9, TILE + 0.6, 9.6, {
                   tl: 0, tr: 0, br: corners.br, bl: corners.bl
                 });
                 ctx.fill();
+                if (c % 3 === 1) {
+                  const sway = Math.sin(world.time * 1.8 + c) * 2.5;
+                  ctx.strokeStyle = "#5F7E52";
+                  ctx.lineWidth = 4.5;
+                  ctx.lineCap = "round";
+                  ctx.beginPath();
+                  ctx.moveTo(x + 24, y + TILE - 2);
+                  ctx.quadraticCurveTo(x + 24 + sway, y + TILE + 11, x + 24 + sway * 1.4, y + TILE + 20);
+                  ctx.stroke();
+                }
               }
 
-              // Overgrown olive moss cap on exposed top edge
               if (!up) {
-                ctx.fillStyle = "#6E9862";
-                rrect(ctx, x, y, TILE + 0.6, 17, {
-                  tl: corners.tl, tr: corners.tr, br: 7, bl: 7
+                ctx.fillStyle = "#62735E";
+                rrect(ctx, x, y, TILE + 0.6, 14, {
+                  tl: corners.tl, tr: corners.tr, br: 5, bl: 5
                 });
                 ctx.fill();
 
-                ctx.fillStyle = "#8BB87C";
-                rrect(ctx, x + (lt ? 0 : 7), y + 3, TILE - (lt ? 0 : 7) - (rt ? 0 : 7), 5, 3);
+                if (c % 4 === 1 || c % 4 === 2) {
+                  ctx.fillStyle = "#BE5E32";
+                  rrect(ctx, x + 6, y + 9, TILE - 12, 4, 2);
+                  ctx.fill();
+                }
+
+                ctx.fillStyle = "#85997E";
+                rrect(ctx, x + (lt ? 0 : 7), y + 2.5, TILE - (lt ? 0 : 7) - (rt ? 0 : 7), 4, 2);
                 ctx.fill();
 
-                // Soft drooping moss bead
-                if (c % 2 === 0) {
-                  ctx.fillStyle = "#5A8250";
-                  rrect(ctx, x + 10, y + 13, 14, 9, 4.5);
+                if (c % 3 !== 2) {
+                  ctx.fillStyle = "#6B8B5A";
+                  rrect(ctx, x + (c % 2 === 0 ? 4 : 14), y - 1, 26, 10, 5);
+                  ctx.fill();
+                  ctx.fillStyle = "#85A672";
+                  rrect(ctx, x + (c % 2 === 0 ? 8 : 18), y + 1, 16, 4, 2);
                   ctx.fill();
                 }
               }
             } else if (ch === "#") {
-              // Auto-rounded weathered rust-steel structural block (great for wall-jumps!)
               const up = r > 0 && world.grid[r - 1][c] === "#";
               const dn = r < LEVEL_ROWS - 1 && world.grid[r + 1][c] === "#";
               const lt = c > 0 && world.grid[r][c - 1] === "#";
@@ -2127,38 +2367,75 @@
                 bl: !dn && !lt ? rad : 0
               };
 
-              ctx.fillStyle = "#7D6252";
+              ctx.fillStyle = "#52684E";
               rrect(ctx, x, y, TILE + 0.5, TILE + 0.5, corners);
               ctx.fill();
 
-              // Recessed panel bevel
-              ctx.fillStyle = "#624C3F";
+              ctx.fillStyle = "#42553F";
               rrect(ctx, x + 5, y + 5, TILE - 10, TILE - 10, 8);
               ctx.fill();
 
-              // Warm rust highlight on top
               if (!up) {
-                ctx.fillStyle = "#B8724B";
-                rrect(ctx, x + 6, y + 4, TILE - 12, 6, 3);
+                ctx.fillStyle = "#C95D2E";
+                rrect(ctx, x + 5, y + 4, TILE - 10, 11, { tl: 7, tr: 7, br: 4, bl: 4 });
+                ctx.fill();
+                ctx.fillStyle = "#E68352";
+                rrect(ctx, x + 9, y + 6, TILE - 18, 3.5, 1.8);
+                ctx.fill();
+              } else {
+                ctx.fillStyle = "rgba(201, 93, 46, 0.55)";
+                rrect(ctx, x + 7, y + 18, TILE - 14, 7, 3.5);
                 ctx.fill();
               }
 
-              // Soft rivets
-              ctx.fillStyle = "rgba(242, 224, 198, 0.25)";
-              ctx.beginPath();
-              ctx.arc(x + 11, y + 11, 2.2, 0, Math.PI * 2);
-              ctx.arc(x + TILE - 11, y + 11, 2.2, 0, Math.PI * 2);
-              ctx.arc(x + 11, y + TILE - 11, 2.2, 0, Math.PI * 2);
-              ctx.arc(x + TILE - 11, y + TILE - 11, 2.2, 0, Math.PI * 2);
-              ctx.fill();
+              // Soft rust grip strips marking wall-jumpable vertical sides
+              if (!lt) {
+                ctx.fillStyle = "#D47846";
+                rrect(ctx, x + 1, y + 14, 4, 20, 2);
+                ctx.fill();
+              }
+              if (!rt) {
+                ctx.fillStyle = "#D47846";
+                rrect(ctx, x + TILE - 5, y + 14, 4, 20, 2);
+                ctx.fill();
+              }
+
+              if (!up && (c + r) % 2 === 0) {
+                ctx.fillStyle = "rgba(242, 233, 216, 0.52)";
+                ctx.font = "900 10px Nunito, system-ui, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(stencilCodes[(c + r) % stencilCodes.length], x + TILE * 0.5, y + 32);
+              } else {
+                const ledOn = Math.sin(world.time * 2.5 + c + r) > -0.2;
+                ctx.fillStyle = ledOn ? "#6EE2D4" : "#38524D";
+                ctx.beginPath();
+                ctx.arc(x + TILE - 12, y + TILE - 12, 2.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
           }
         }
       }
 
+      // Suspended weathered industrial steel catwalks with rounded truss cutouts & vines
       function drawPlatforms() {
         for (const pl of world.platforms) {
           const y = pl.y + pl.dip;
+
+          const vineCount = Math.max(1, Math.floor(pl.w / 84));
+          for (let i = 0; i < vineCount; i++) {
+            const vx = pl.x + 28 + i * 74;
+            const len = 14 + ((i * 11 + Math.floor(pl.seed * 7)) % 14);
+            const sway = Math.sin(world.time * 1.9 + pl.seed + i) * 3;
+            ctx.strokeStyle = "#5F7E52";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(vx, y + pl.h - 2);
+            ctx.quadraticCurveTo(vx + sway, y + pl.h + len * 0.6, vx + sway * 1.3, y + pl.h + len);
+            ctx.stroke();
+          }
+
           ctx.fillStyle = pl.colors.shade;
           rrect(ctx, pl.x, y + 4, pl.w, pl.h, 11);
           ctx.fill();
@@ -2168,41 +2445,54 @@
           ctx.fill();
 
           ctx.fillStyle = pl.colors.top;
-          rrect(ctx, pl.x + 3, y + 2, pl.w - 6, 7, 4);
+          rrect(ctx, pl.x + 3, y + 2, pl.w - 6, 6.5, 3.2);
+          ctx.fill();
+
+          ctx.fillStyle = pl.colors.shade;
+          for (let sx = pl.x + 18; sx < pl.x + pl.w - 28; sx += 30) {
+            rrect(ctx, sx, y + 11.5, 16, 6, 3);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = pl.colors.accent;
+          rrect(ctx, pl.x + 2, y + 5, 7, pl.h - 10, 3.5);
+          ctx.fill();
+          rrect(ctx, pl.x + pl.w - 9, y + 5, 7, pl.h - 10, 3.5);
           ctx.fill();
         }
       }
 
+      // Hydraulic mech-knee jump pistons
       function drawSprings() {
         for (const sp of world.springs) {
           const comp = clamp(sp.squash, -0.25, 0.5);
           const capY = sp.y + comp * 14;
 
-          // Base plate
-          ctx.fillStyle = "#48524E";
-          rrect(ctx, sp.x + 4, sp.y + sp.h - 10, sp.w - 8, 10, 5);
+          ctx.fillStyle = "#3E4C40";
+          rrect(ctx, sp.x + 3, sp.y + sp.h - 11, sp.w - 6, 11, 5.5);
           ctx.fill();
 
-          // Hydraulic piston shaft
           ctx.fillStyle = "#8C9892";
-          rrect(ctx, sp.x + sp.w * 0.5 - 6, capY + 8, 12, sp.y + sp.h - capY - 12, 5);
+          rrect(ctx, sp.x + 10, capY + 8, 7, sp.y + sp.h - capY - 13, 3.5);
+          ctx.fill();
+          rrect(ctx, sp.x + sp.w - 17, capY + 8, 7, sp.y + sp.h - capY - 13, 3.5);
           ctx.fill();
 
-          // Rounded rust-orange bounce cap
-          ctx.fillStyle = "#B84D24";
+          ctx.fillStyle = "#9E401B";
           rrect(ctx, sp.x, capY + 3, sp.w, 13, 7);
           ctx.fill();
 
-          ctx.fillStyle = "#EC7843";
+          ctx.fillStyle = "#DF6B38";
           rrect(ctx, sp.x, capY, sp.w, 12, 7);
           ctx.fill();
 
-          ctx.fillStyle = "#FFB484";
-          rrect(ctx, sp.x + 7, capY + 2.5, sp.w - 14, 3.5, 2);
+          ctx.fillStyle = "#FFD180";
+          rrect(ctx, sp.x + 9, capY + 3.5, sp.w - 18, 4, 2);
           ctx.fill();
         }
       }
 
+      // Glowing rounded reactor energy cells
       function drawCells() {
         for (const cell of world.cellItems) {
           if (cell.collected) continue;
@@ -2210,81 +2500,87 @@
           const cx = cell.x;
           const cy = cell.y + bob;
 
-          // Soft ambient glow
           ctx.save();
           ctx.globalAlpha = 0.28 + 0.12 * Math.sin(world.time * 5 + cell.phase);
           ctx.fillStyle = "#FFBC52";
           ctx.beginPath();
-          ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
-          // Rounded amber energy orb
-          const grad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 12);
-          grad.addColorStop(0, "#FFF6C8");
-          grad.addColorStop(0.55, "#FFB948");
-          grad.addColorStop(1, "#D66B22");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#3E4A44";
+          rrect(ctx, cx - 8.5, cy - 12.5, 17, 25, 7);
           ctx.fill();
 
-          ctx.strokeStyle = "#FFE5A8";
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          const grad = ctx.createLinearGradient(cx - 7, cy - 8, cx + 7, cy + 8);
+          grad.addColorStop(0, "#FFF4C0");
+          grad.addColorStop(0.5, "#FFB948");
+          grad.addColorStop(1, "#D66822");
+          ctx.fillStyle = grad;
+          rrect(ctx, cx - 6.8, cy - 7.5, 13.6, 15, 5);
+          ctx.fill();
 
-          // Glossy pill highlight
-          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-          rrect(ctx, cx - 5, cy - 6, 4, 6, 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+          rrect(ctx, cx - 4.2, cy - 5.2, 3.2, 7, 1.6);
           ctx.fill();
         }
       }
 
+      // Olive & rust-orange salvage extraction comms tower
       function drawGoalBeacon() {
         const gx = world.goal.x;
         const gy = world.goal.y;
         const lit = world.goalReached;
         const pulse = 0.55 + 0.45 * Math.sin(world.time * (lit ? 7 : 3));
 
-        // Base plinth
-        ctx.fillStyle = "#48524E";
-        rrect(ctx, gx - 24, gy - 14, 48, 14, 7);
+        if (lit) {
+          const beam = ctx.createLinearGradient(gx, gy - 110, gx, gy - 420);
+          beam.addColorStop(0, "rgba(116, 244, 224, 0.42)");
+          beam.addColorStop(1, "rgba(116, 244, 224, 0)");
+          ctx.fillStyle = beam;
+          rrect(ctx, gx - 20, gy - 420, 40, 310, 20);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#485C47";
+        rrect(ctx, gx - 26, gy - 16, 52, 16, 8);
         ctx.fill();
-        ctx.fillStyle = "#6C7973";
-        rrect(ctx, gx - 18, gy - 20, 36, 9, 4.5);
+        ctx.fillStyle = "#C65D30";
+        rrect(ctx, gx - 18, gy - 23, 36, 9, 4.5);
         ctx.fill();
 
-        // Smooth beacon mast
-        ctx.fillStyle = "#7D8B84";
-        rrect(ctx, gx - 6, gy - 102, 12, 86, 6);
+        ctx.fillStyle = "#6C7D72";
+        rrect(ctx, gx - 6.5, gy - 106, 13, 86, 6.5);
         ctx.fill();
 
-        // Top lantern housing
-        ctx.fillStyle = "#3B4542";
-        rrect(ctx, gx - 16, gy - 124, 32, 28, 12);
+        ctx.fillStyle = "#3F5043";
+        rrect(ctx, gx - 18, gy - 128, 36, 30, 13);
+        ctx.fill();
+        ctx.fillStyle = "#C95D2E";
+        rrect(ctx, gx - 14, gy - 104, 28, 6, 3);
         ctx.fill();
 
-        // Beacon core light
         const glowColor = lit ? "#78F5E2" : "#F4B852";
         ctx.save();
-        ctx.globalAlpha = (lit ? 0.42 : 0.24) * pulse;
+        ctx.globalAlpha = (lit ? 0.46 : 0.24) * pulse;
         ctx.fillStyle = glowColor;
         ctx.beginPath();
-        ctx.arc(gx, gy - 110, lit ? 46 : 30, 0, Math.PI * 2);
+        ctx.arc(gx, gy - 114, lit ? 48 : 30, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         ctx.fillStyle = glowColor;
         ctx.beginPath();
-        ctx.arc(gx, gy - 110, 9.5, 0, Math.PI * 2);
+        ctx.arc(gx, gy - 114, 9.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
-        ctx.arc(gx - 2.5, gy - 112.5, 3, 0, Math.PI * 2);
+        ctx.arc(gx - 2.5, gy - 116.5, 3, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // Smooth rounded apocalyptic mech enemies
       function drawEnemies(alpha) {
         for (const e of world.enemies) {
           if (!e.alive) continue;
@@ -2293,12 +2589,11 @@
           const cx = x + e.w * 0.5;
           const botY = y + e.h;
 
-          // Contact shadow
           const shY = findGroundShadow(cx, botY);
           if (shY !== null) {
             const dist = Math.max(0, shY - botY);
             const scale = clamp(1 - dist / 190, 0.25, 1);
-            ctx.fillStyle = `rgba(22, 28, 26, ${0.32 * scale})`;
+            ctx.fillStyle = `rgba(20, 26, 24, ${0.34 * scale})`;
             ctx.beginPath();
             ctx.ellipse(cx, shY + 1, 14 * scale, 4 * scale, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -2309,76 +2604,79 @@
           ctx.scale(e.sx, e.sy);
 
           if (e.type === "walker") {
-            // Cute rounded scrap walker bot
             const step = Math.sin(e.phase * 2) * 2.5;
-            ctx.fillStyle = "#343B38";
+            ctx.fillStyle = "#313835";
             rrect(ctx, -11, -7 + step, 8, 7, 3.5);
             ctx.fill();
             rrect(ctx, 3, -7 - step, 8, 7, 3.5);
             ctx.fill();
 
-            ctx.fillStyle = "#8C543D";
-            rrect(ctx, -15, -30, 30, 25, 12);
+            ctx.fillStyle = "#566C52";
+            rrect(ctx, -15.5, -31, 31, 26, 13);
             ctx.fill();
 
-            ctx.fillStyle = "#A96B50";
-            rrect(ctx, -11, -28, 22, 7, 3.5);
+            ctx.fillStyle = "#C95D2E";
+            rrect(ctx, -12, -31, 24, 9, { tl: 9, tr: 9, br: 4, bl: 4 });
             ctx.fill();
 
-            // Dark visor + amber eye
-            ctx.fillStyle = "#242B29";
-            rrect(ctx, -10 + e.facing * 2, -22, 20, 9, 4.5);
+            ctx.fillStyle = "#202725";
+            rrect(ctx, -10 + e.facing * 2, -21, 20, 9.5, 4.75);
             ctx.fill();
 
-            ctx.fillStyle = "#FFBC59";
+            ctx.fillStyle = "#FFBE55";
             ctx.beginPath();
-            ctx.arc(e.facing * 4, -17.5, 2.8, 0, Math.PI * 2);
+            ctx.arc(e.facing * 4.5, -16.2, 3.1, 0, Math.PI * 2);
             ctx.fill();
           } else if (e.type === "slime") {
-            // Glossy rounded coolant slime
-            ctx.fillStyle = "#4F9B8F";
-            rrect(ctx, -15, -26, 30, 26, { tl: 15, tr: 15, br: 10, bl: 10 });
-            ctx.fill();
-
-            ctx.fillStyle = "#7AD0C2";
-            rrect(ctx, -10, -23, 14, 6, 3);
-            ctx.fill();
-
-            // Minimal dot eyes
-            ctx.fillStyle = "#1E3834";
+            const pulse = 0.65 + 0.35 * Math.sin(e.phase * 1.4);
+            ctx.fillStyle = `rgba(92, 224, 204, ${0.24 * pulse})`;
             ctx.beginPath();
-            ctx.arc(-4 + e.facing * 2, -13, 2.5, 0, Math.PI * 2);
-            ctx.arc(4 + e.facing * 2, -13, 2.5, 0, Math.PI * 2);
+            ctx.arc(0, -14, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#48B5A5";
+            rrect(ctx, -14, -27, 28, 25, 13);
+            ctx.fill();
+            ctx.fillStyle = "#8DF0E0";
+            rrect(ctx, -8, -23, 12, 8, 4);
+            ctx.fill();
+
+            ctx.fillStyle = "#3E4A45";
+            rrect(ctx, -16, -11, 32, 11, 5.5);
+            ctx.fill();
+            ctx.fillStyle = "#C96335";
+            rrect(ctx, -11, -7.5, 22, 4, 2);
             ctx.fill();
           } else {
-            // Armored rounded shell bot
             const tucked = e.state !== "walk";
             if (!tucked) {
               const step = Math.sin(e.phase * 2.2) * 2;
-              ctx.fillStyle = "#414E43";
+              ctx.fillStyle = "#38433B";
               rrect(ctx, -10, -6 + step, 7, 6, 3);
               ctx.fill();
               rrect(ctx, 3, -6 - step, 7, 6, 3);
               ctx.fill();
             }
 
-            ctx.fillStyle = "#5D7D59";
-            rrect(ctx, -16, tucked ? -24 : -29, 32, tucked ? 24 : 25, 13);
+            ctx.fillStyle = "#526D4F";
+            rrect(ctx, -16, tucked ? -25 : -30, 32, tucked ? 25 : 26, 13);
             ctx.fill();
 
-            ctx.fillStyle = "#84A97E";
-            rrect(ctx, -10, tucked ? -21 : -26, 20, 7, 3.5);
+            ctx.fillStyle = "#769470";
+            rrect(ctx, -10, tucked ? -22 : -27, 20, 6.5, 3.2);
             ctx.fill();
 
-            // Rust hazard stripe
-            ctx.fillStyle = "#C96A3B";
-            rrect(ctx, -14, tucked ? -11 : -14, 28, 5, 2.5);
+            ctx.fillStyle = "#CE6132";
+            rrect(ctx, -15, tucked ? -14 : -16, 30, 6.5, 3.2);
             ctx.fill();
 
             if (!tucked) {
-              ctx.fillStyle = "#222B24";
+              ctx.fillStyle = "#1E2621";
+              rrect(ctx, e.facing * 2 - 5, -23, 13, 6.5, 3.2);
+              ctx.fill();
+              ctx.fillStyle = "#FFE194";
               ctx.beginPath();
-              ctx.arc(e.facing * 7, -18, 2.4, 0, Math.PI * 2);
+              ctx.arc(e.facing * 5.5, -19.8, 2.2, 0, Math.PI * 2);
               ctx.fill();
             }
           }
@@ -2387,7 +2685,7 @@
         }
       }
 
-      // Draw sleek rounded recon-bot character (no blush/hats/cherries)
+      // Smooth rounded Mini-Mech Recon Bot character
       function drawPlayer(p, alpha, isRemote = false) {
         const x = lerp(p.prevX, p.x, alpha);
         const y = lerp(p.prevY, p.y, alpha);
@@ -2396,33 +2694,46 @@
         const cx = x + w * 0.5;
         const botY = y + h;
         const pal = p.pal || BOT_PALETTES[(p.paletteIndex || 0) % BOT_PALETTES.length];
+        const facing = p.facing || 1;
 
-        // Ground-projected soft contact shadow
         if (!p.bubble) {
           const shY = findGroundShadow(cx, botY);
           if (shY !== null) {
             const dist = Math.max(0, shY - botY);
             const scale = clamp(1 - dist / 220, 0.22, 1);
-            ctx.fillStyle = `rgba(20, 26, 24, ${0.34 * scale})`;
+            ctx.fillStyle = `rgba(18, 24, 22, ${0.36 * scale})`;
             ctx.beginPath();
             ctx.ellipse(cx, shY + 1, 15 * scale, 4.4 * scale, 0, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Invulnerability blink
+        ctx.save();
         if (!isRemote && p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) {
-          ctx.save();
           ctx.globalAlpha = 0.5;
-        } else {
-          ctx.save();
         }
 
         ctx.translate(cx, botY);
         ctx.rotate(p.tilt || 0);
         ctx.scale(p.sx || 1, p.sy || 1);
 
-        // Stubby rounded feet
+        // Rounded back thruster pack
+        const packX = -facing * 14 - 4;
+        ctx.fillStyle = pal.trim || "#4F634C";
+        rrect(ctx, packX, -27, 8, 15, 4);
+        ctx.fill();
+
+        // Warm thruster glow burst on jump / wall-jump
+        if ((p.jetGlow || 0) > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = clamp(p.jetGlow, 0, 1);
+          ctx.fillStyle = "#FFC866";
+          rrect(ctx, packX + 1.5, -13, 5, 9 * p.jetGlow, 2.5);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Stubby rounded mech feet
         const stride = p.grounded && Math.abs(p.vx || 0) > 20 ? Math.sin(p.runCycle || 0) * 4.5 : 0;
         ctx.fillStyle = pal.foot;
         rrect(ctx, -10.5 + stride, -7, 8.5, 7, 3.5);
@@ -2430,7 +2741,7 @@
         rrect(ctx, 2 - stride, -7, 8.5, 7, 3.5);
         ctx.fill();
 
-        // Smooth rounded capsule body
+        // Smooth rounded armored capsule torso
         ctx.fillStyle = pal.shade;
         rrect(ctx, -15, -36, 30, 32, 14);
         ctx.fill();
@@ -2439,28 +2750,33 @@
         rrect(ctx, -15, -37.5, 30, 30.5, 14);
         ctx.fill();
 
-        // Clean top highlight band
-        ctx.fillStyle = pal.hi;
-        rrect(ctx, -10, -34.5, 20, 6.5, 3.2);
+        // Contrasting olive/rust waist trim band
+        ctx.fillStyle = pal.trim || pal.shade;
+        rrect(ctx, -14.5, -14.5, 29, 5.5, 2.75);
         ctx.fill();
 
-        // Sleek dark visor glass
-        const lookX = (p.facing || 1) * 3.5;
+        // Clean top helmet highlight
+        ctx.fillStyle = pal.hi;
+        rrect(ctx, -10, -34.5, 20, 6.2, 3.1);
+        ctx.fill();
+
+        // Dark recessed glass visor
+        const lookX = facing * 3.5;
         const lookY = clamp((p.vy || 0) * 0.004, -2, 2);
         ctx.fillStyle = pal.visor;
-        rrect(ctx, -11 + lookX * 0.65, -26.5 + lookY * 0.5, 22, 11.5, 5.75);
+        rrect(ctx, -11 + lookX * 0.65, -27.5 + lookY * 0.5, 22, 11.5, 5.75);
         ctx.fill();
 
-        // Expressive glowing rounded eyes inside visor
+        // Expressive glowing rounded eyes
         ctx.fillStyle = pal.eye;
-        rrect(ctx, -6.5 + lookX, -23.5 + lookY, 4.2, 5.8, 2.1);
+        rrect(ctx, -6.5 + lookX, -24.5 + lookY, 4.2, 5.6, 2.1);
         ctx.fill();
-        rrect(ctx, 2.3 + lookX, -23.5 + lookY, 4.2, 5.8, 2.1);
+        rrect(ctx, 2.3 + lookX, -24.5 + lookY, 4.2, 5.6, 2.1);
         ctx.fill();
 
-        // Tiny clean geometric antenna nub on top
-        ctx.fillStyle = pal.shade;
-        rrect(ctx, -3, -41.5, 6, 5, 2.5);
+        // Clean rounded top sensor nub
+        ctx.fillStyle = pal.trim || pal.shade;
+        rrect(ctx, -3.2, -41.5, 6.4, 5, 2.5);
         ctx.fill();
 
         ctx.restore();
@@ -2488,10 +2804,11 @@
         for (const pt of world.particles) {
           const t = clamp(pt.life / pt.maxLife, 0, 1);
           ctx.save();
-          ctx.globalAlpha = t;
+          ctx.globalAlpha = pt.kind === "steam" ? t * 0.65 : t;
           ctx.fillStyle = pt.color;
+          const rad = pt.kind === "steam" ? pt.r : Math.max(1, pt.r * t);
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, Math.max(1, pt.r * t), 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -2502,7 +2819,7 @@
         for (const ft of world.floatTexts) {
           const t = clamp(ft.life / ft.maxLife, 0, 1);
           ctx.globalAlpha = t;
-          ctx.fillStyle = "rgba(22, 28, 26, 0.7)";
+          ctx.fillStyle = "rgba(20, 26, 24, 0.72)";
           ctx.fillText(ft.text, ft.x, ft.y + 1.5);
           ctx.fillStyle = ft.color;
           ctx.fillText(ft.text, ft.x, ft.y);
@@ -2510,12 +2827,8 @@
         ctx.restore();
       }
 
-      // Off-screen teammate edge badges for Online mode
       function drawOffscreenBadges() {
         if (world.remotePlayers.size === 0) return;
-        const effW = viewW / world.cam.zoom;
-        const effH = viewH / world.cam.zoom;
-
         for (const rp of world.remotePlayers.values()) {
           const sx = (rp.x + 15 - world.cam.x) * world.cam.zoom;
           const sy = (rp.y + 19 - world.cam.y) * world.cam.zoom;
@@ -2526,7 +2839,7 @@
           const pal = BOT_PALETTES[(rp.paletteIndex || 1) % BOT_PALETTES.length];
 
           ctx.save();
-          ctx.fillStyle = "rgba(36, 44, 41, 0.88)";
+          ctx.fillStyle = "rgba(34, 42, 38, 0.90)";
           ctx.strokeStyle = pal.body;
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -2554,6 +2867,7 @@
         const startCol = Math.max(0, Math.floor(world.cam.x / TILE) - 1);
         const endCol = Math.min(LEVEL_COLS - 1, Math.ceil((world.cam.x + effW) / TILE) + 1);
 
+        drawForegroundProps();
         drawTerrain(startCol, endCol);
         drawPlatforms();
         drawSprings();
@@ -2571,11 +2885,18 @@
         drawParticlesAndTexts();
         ctx.restore();
 
+        // Warm subtle atmospheric horizon haze tying foreground & sky together
+        const haze = ctx.createLinearGradient(0, viewH * 0.78, 0, viewH);
+        haze.addColorStop(0, "rgba(198, 128, 76, 0)");
+        haze.addColorStop(1, "rgba(42, 34, 28, 0.16)");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, viewH * 0.78, viewW, viewH * 0.22);
+
         drawOffscreenBadges();
       }
 
       /* =========================================================================
-         13. ZERO-SERVER ONLINE P2P ADAPTER (TRYSTERO ON GITHUB PAGES + PREVIEW BOT)
+         13. REAL SERVERLESS ONLINE P2P ADAPTER (TRYSTERO v0.27+ NOSTR & MQTT)
          ========================================================================= */
       function isWebSocketBlockedBySandbox() {
         try {
@@ -2597,69 +2918,140 @@
         }
       }
 
+      function extractPeerId(ctx) {
+        if (!ctx) return "peer";
+        if (typeof ctx === "string") return ctx;
+        return ctx.peerId || ctx.userId || "peer";
+      }
+
+      function bindTrysteroAction(room, name, onMsg) {
+        const act = room.makeAction(name);
+        if (Array.isArray(act)) {
+          const [sendFn, getFn] = act;
+          getFn((data, peerId) => onMsg(data, extractPeerId(peerId)));
+          return (payload) => {
+            try { Promise.resolve(sendFn(payload)).catch(() => {}); } catch (_) {}
+          };
+        }
+        if (act && typeof act.onMessage === "function") {
+          act.onMessage((data, ctx) => onMsg(data, extractPeerId(ctx)));
+        } else if (act) {
+          act.onMessage = (data, ctx) => onMsg(data, extractPeerId(ctx));
+        }
+        return (payload) => {
+          if (!act || typeof act.send !== "function") return;
+          try { Promise.resolve(act.send(payload)).catch(() => {}); } catch (_) {}
+        };
+      }
+
       class OnlineNet {
         constructor() {
           this.room = null;
+          this.mod = null;
           this.roomCode = "";
-          this.mode = "offline"; // "offline" | "preview" | "live"
+          this.relayType = "nostr"; // "nostr" | "mqtt"
+          this.mode = "offline";    // "offline" | "preview" | "live"
           this.sendStateFn = null;
           this.sendEventFn = null;
           this.lastSend = 0;
+          this.relayPollTimer = 0;
           this.previewBotTimer = 0;
           this.bc = null;
+          this.joining = false;
+        }
+
+        async loadTrystero(strategy) {
+          const urls = strategy === "mqtt"
+            ? ["https://esm.run/@trystero-p2p/mqtt", "https://esm.sh/@trystero-p2p/mqtt"]
+            : ["https://esm.run/trystero", "https://esm.sh/trystero"];
+
+          let lastErr = null;
+          for (const url of urls) {
+            try {
+              const mod = await import(url);
+              if (mod && typeof mod.joinRoom === "function") return mod;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          throw lastErr || new Error("Could not load Trystero P2P module from CDN.");
         }
 
         async join(rawCode) {
+          if (this.joining) return;
+          this.joining = true;
           const code = (rawCode || "RUSTY").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "RUSTY";
-          this.leave(true);
-          this.roomCode = code;
-          world.mode = "online";
-          world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
-          updateModeButtons();
 
-          // Update URL query safely for shareable invite links
           try {
-            const url = new URL(window.location.href);
-            url.searchParams.set("room", code);
-            window.history.replaceState({}, "", url.toString());
-          } catch (_) {}
+            await this.leave(true);
+            this.roomCode = code;
+            world.mode = "online";
+            world.players = [createPlayer("local-p1", 0, 0, world.spawns[0])];
+            updateModeButtons();
 
-          if (isWebSocketBlockedBySandbox()) {
-            this.startPreviewRoom(code);
-            return;
-          }
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.set("room", code);
+              window.history.replaceState({}, "", url.toString());
+            } catch (_) {}
 
-          setNetStatus("Connecting...", "preview");
-          try {
-            const mod = await import("https://esm.run/trystero");
-            const room = mod.joinRoom({ appId: "rust-moss-platformer-v1", identity: "none" }, code);
+            if (isWebSocketBlockedBySandbox()) {
+              this.startPreviewRoom(code);
+              return;
+            }
+
+            setNetStatus("Connecting...", "connecting", `Connecting to ${this.relayType.toUpperCase()} signaling relays for room ${code}...`);
+
+            const mod = await this.loadTrystero(this.relayType);
+            this.mod = mod;
+
+            const room = mod.joinRoom(
+              { appId: "rust-moss-mech-platformer-v2", identity: "none" },
+              code
+            );
             this.room = room;
             this.mode = "live";
 
             if (typeof room.onError === "function") {
-              room.onError(() => {
-                setNetStatus("Relay Notice (" + code + ")", "preview");
+              room.onError((err) => {
+                const msg = (err && (err.message || err.code)) ? `${err.code || "net"}: ${err.message || ""}` : "Signaling notice";
+                setNetDetail(`Notice (${msg}). If stuck, try switching to ${this.relayType === "nostr" ? "MQTT" : "Nostr"} relay.`);
               });
             }
 
-            const [sendState, getState] = room.makeAction("state");
-            const [sendEvent, getEvent] = room.makeAction("event");
-            this.sendStateFn = sendState;
-            this.sendEventFn = sendEvent;
-
-            room.onPeerJoin((peerId) => {
-              this.ensureRemote(peerId);
+            const onJoin = (ctx) => {
+              const id = extractPeerId(ctx);
+              this.ensureRemote(id);
               updatePeerCount();
-              showToast("A friend hopped in!");
+              this.pushLocalSnapshotNow();
+              for (const c of world.cellItems) {
+                if (c.collected) this.sendEvent({ type: "coin", id: c.id });
+              }
+              showToast("A friend connected!");
               audio.bubble();
-            });
+            };
 
-            room.onPeerLeave((peerId) => {
-              world.remotePlayers.delete(peerId);
+            const onLeave = (ctx) => {
+              const id = extractPeerId(ctx);
+              world.remotePlayers.delete(id);
               updatePeerCount();
-            });
+              showToast("A player left");
+            };
 
-            getState((data, peerId) => {
+            if (typeof room.onPeerJoin === "function") {
+              room.onPeerJoin(onJoin, { replay: true });
+            } else {
+              room.onPeerJoin = onJoin;
+            }
+
+            if (typeof room.onPeerLeave === "function") {
+              room.onPeerLeave(onLeave);
+            } else {
+              room.onPeerLeave = onLeave;
+            }
+
+            this.sendStateFn = bindTrysteroAction(room, "state", (data, peerId) => {
+              if (!data) return;
               const rp = this.ensureRemote(peerId);
               rp.tx = data.x;
               rp.ty = data.y;
@@ -2667,13 +3059,15 @@
               rp.tsx = data.sx || 1;
               rp.tsy = data.sy || 1;
               rp.ttilt = data.t || 0;
+              rp.tjet = data.j || 0;
               rp.bubble = !!data.b;
               rp.grounded = !!data.g;
               rp.vx = data.vx || 0;
               rp.vy = data.vy || 0;
+              updatePeerCount();
             });
 
-            getEvent((ev) => {
+            this.sendEventFn = bindTrysteroAction(room, "event", (ev) => {
               if (!ev) return;
               if (ev.type === "coin") {
                 const c = world.cellItems.find((item) => item.id === ev.id);
@@ -2689,25 +3083,56 @@
               }
             });
 
-            setNetStatus("Room " + code, "online");
+            if (room.ready && typeof room.ready.then === "function") {
+              await room.ready.catch(() => {});
+            }
+
+            setNetStatus("Live · " + code, "online", `Online via ${this.relayType.toUpperCase()}! Share the invite link or open it on another device to play together live.`);
             updatePeerCount();
-            showToast("Joined Room " + code);
-          } catch (_) {
-            this.startPreviewRoom(code);
+            this.updateRelayDiagnostics();
+            showToast("Online in Room " + code);
+          } catch (err) {
+            this.mode = "offline";
+            const reason = err && err.message ? err.message : "Could not connect to P2P relays.";
+            setNetStatus("Connection Error", "error", `Failed to connect (${reason}). Try switching between Nostr / MQTT or check Wi-Fi.`);
+            showToast("Online connection failed");
+          } finally {
+            this.joining = false;
+          }
+        }
+
+        updateRelayDiagnostics() {
+          if (this.mode !== "live") return;
+          const peers = world.remotePlayers.size;
+          if (peers > 0) {
+            setNetDetail(`Direct WebRTC P2P active with ${peers} friend${peers > 1 ? "s" : ""} in room ${this.roomCode}!`);
+            return;
+          }
+          if (this.mod && typeof this.mod.getRelaySockets === "function") {
+            try {
+              const sockets = this.mod.getRelaySockets() || {};
+              const values = Object.values(sockets);
+              const openCount = values.filter((s) => s && s.readyState === 1).length;
+              if (values.length > 0) {
+                setNetDetail(
+                  openCount > 0
+                    ? `Online (${openCount}/${values.length} ${this.relayType.toUpperCase()} relays open) · Waiting for a friend to open room ${this.roomCode}.`
+                    : `Connecting to ${this.relayType.toUpperCase()} relays (0/${values.length} open)... If this stays at 0, tap MQTT.`
+                );
+              }
+            } catch (_) {}
           }
         }
 
         startPreviewRoom(code) {
           this.mode = "preview";
-          setNetStatus("Preview Room " + code, "preview");
+          setNetStatus("Preview Sandbox", "connecting", "This Preview box blocks outside internet connections. Upload this file as index.html to GitHub Pages for live online multiplayer!");
 
-          // Spawn a smooth companion bot so multiplayer head-bouncing works inside Preview
           const sp = world.spawns[1];
-          const bot = this.ensureRemote("preview-bot", 2);
+          const bot = this.ensureRemote("preview-bot", 1);
           bot.x = bot.prevX = bot.tx = sp.x;
           bot.y = bot.prevY = bot.ty = sp.y;
 
-          // Optional same-origin BroadcastChannel sync for multi-tab testing
           try {
             if (typeof BroadcastChannel !== "undefined") {
               this.bc = new BroadcastChannel("rust-moss-" + code);
@@ -2721,19 +3146,20 @@
                 rp.tsx = msg.sx || 1;
                 rp.tsy = msg.sy || 1;
                 rp.ttilt = msg.t || 0;
+                rp.tjet = msg.j || 0;
                 rp.bubble = !!msg.b;
               };
             }
           } catch (_) {}
 
           updatePeerCount();
-          showToast("Preview Room " + code + " (Bot Active)");
+          showToast("Sandbox Preview (Upload to GitHub Pages for Live P2P)");
         }
 
         ensureRemote(peerId, forcedPal = null) {
           let rp = world.remotePlayers.get(peerId);
           if (!rp) {
-            const idx = forcedPal !== null ? forcedPal : ((world.remotePlayers.size + 1) % BOT_PALETTES.length);
+            const idx = forcedPal !== null ? forcedPal : (1 + (hashStr(String(peerId)) % (BOT_PALETTES.length - 1)));
             const sp = world.spawns[1];
             rp = {
               id: peerId,
@@ -2757,6 +3183,8 @@
               tsy: 1,
               tilt: 0,
               ttilt: 0,
+              jetGlow: 0,
+              tjet: 0,
               runCycle: 0,
               bubble: false
             };
@@ -2765,10 +3193,36 @@
           return rp;
         }
 
+        buildLocalPayload() {
+          const p = world.players[0];
+          if (!p) return null;
+          return {
+            x: Math.round(p.x * 10) / 10,
+            y: Math.round(p.y * 10) / 10,
+            vx: Math.round(p.vx),
+            vy: Math.round(p.vy),
+            f: p.facing,
+            sx: Math.round(p.sx * 100) / 100,
+            sy: Math.round(p.sy * 100) / 100,
+            t: Math.round(p.tilt * 100) / 100,
+            j: Math.round(p.jetGlow * 100) / 100,
+            b: p.bubble ? 1 : 0,
+            g: p.grounded ? 1 : 0
+          };
+        }
+
+        pushLocalSnapshotNow() {
+          const payload = this.buildLocalPayload();
+          if (!payload) return;
+          if (this.sendStateFn) this.sendStateFn(payload);
+          if (this.bc) {
+            try { this.bc.postMessage({ id: "tab-peer", ...payload }); } catch (_) {}
+          }
+        }
+
         tick(dt) {
           if (this.mode === "offline") return;
 
-          // Playful preview companion bot follows behind P1 smoothly
           if (this.mode === "preview") {
             const bot = world.remotePlayers.get("preview-bot");
             const p1 = world.players[0];
@@ -2781,46 +3235,35 @@
               bot.facing = p1.x >= bot.tx ? 1 : -1;
               bot.tsx = hop < 0 ? 0.86 : 1;
               bot.tsy = hop < 0 ? 1.18 : 1;
+              bot.tjet = hop < 0 ? 0.9 : 0;
               bot.ttilt = clamp((bot.tx - bot.x) * 0.012, -0.14, 0.14);
             }
           }
 
-          // Broadcast local P1 state at 20 Hz
+          if (this.mode === "live") {
+            this.relayPollTimer += dt;
+            if (this.relayPollTimer >= 1.2) {
+              this.relayPollTimer = 0;
+              this.updateRelayDiagnostics();
+            }
+          }
+
           this.lastSend += dt;
-          if (this.lastSend >= 0.05 && world.players[0]) {
+          if (this.lastSend >= 0.05) {
             this.lastSend = 0;
-            const p = world.players[0];
-            const payload = {
-              x: Math.round(p.x * 10) / 10,
-              y: Math.round(p.y * 10) / 10,
-              vx: Math.round(p.vx),
-              vy: Math.round(p.vy),
-              f: p.facing,
-              sx: Math.round(p.sx * 100) / 100,
-              sy: Math.round(p.sy * 100) / 100,
-              t: Math.round(p.tilt * 100) / 100,
-              b: p.bubble ? 1 : 0,
-              g: p.grounded ? 1 : 0
-            };
-            if (this.sendStateFn) {
-              try { this.sendStateFn(payload); } catch (_) {}
-            }
-            if (this.bc) {
-              try { this.bc.postMessage({ id: "tab-peer", ...payload }); } catch (_) {}
-            }
+            this.pushLocalSnapshotNow();
           }
         }
 
         sendEvent(ev) {
-          if (this.sendEventFn) {
-            try { this.sendEventFn(ev); } catch (_) {}
-          }
+          if (this.sendEventFn) this.sendEventFn(ev);
         }
 
-        leave(silent = false) {
+        async leave(silent = false) {
           if (this.room) {
-            try { this.room.leave(); } catch (_) {}
+            const oldRoom = this.room;
             this.room = null;
+            try { await oldRoom.leave(); } catch (_) {}
           }
           if (this.bc) {
             try { this.bc.close(); } catch (_) {}
@@ -2831,7 +3274,7 @@
           this.mode = "offline";
           this.roomCode = "";
           world.remotePlayers.clear();
-          setNetStatus("Offline", "offline");
+          setNetStatus("Offline", "offline", "Enter a room code and click Join, then open the invite link on another device or browser tab.");
           updatePeerCount();
           if (!silent) {
             world.mode = "1p";
@@ -2864,12 +3307,15 @@
       const btnCloseModal = document.getElementById("btn-close-modal");
       const roomCodeInput = document.getElementById("room-code-input");
       const btnJoinRoom = document.getElementById("btn-join-room");
+      const btnRelayNostr = document.getElementById("btn-relay-nostr");
+      const btnRelayMqtt = document.getElementById("btn-relay-mqtt");
       const btnCopyLink = document.getElementById("btn-copy-link");
       const btnLeaveRoom = document.getElementById("btn-leave-room");
       const roomConnectedActions = document.getElementById("room-connected-actions");
       const netDot = document.getElementById("net-dot");
       const hudNetDot = document.getElementById("hud-net-dot");
       const netStatusText = document.getElementById("net-status-text");
+      const netDetailEl = document.getElementById("net-detail");
       const netPeersCount = document.getElementById("net-peers-count");
       const hudOnlineLabel = document.getElementById("hud-online-label");
 
@@ -2878,7 +3324,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
       }
 
       function updateHudCoins() {
@@ -2900,12 +3346,18 @@
         p2Legend.style.display = world.mode === "2p" ? "inline-flex" : "none";
       }
 
-      function setNetStatus(text, state) {
+      function setNetDetail(text) {
+        if (netDetailEl) netDetailEl.textContent = text;
+      }
+
+      function setNetStatus(text, state, detail = null) {
         netStatusText.textContent = text;
-        netDot.className = "status-dot" + (state === "online" ? " online" : state === "preview" ? " preview" : "");
-        hudNetDot.className = netDot.className;
-        roomConnectedActions.style.display = state === "offline" ? "none" : "flex";
-        hudOnlineLabel.textContent = state === "offline" ? "Online" : (net.roomCode || "Online");
+        const dotClass = "status-dot" + (state === "online" ? " online" : state === "connecting" ? " connecting" : state === "error" ? " error" : "");
+        netDot.className = dotClass;
+        hudNetDot.className = dotClass;
+        roomConnectedActions.style.display = (state === "offline" || state === "error") ? "none" : "flex";
+        hudOnlineLabel.textContent = (state === "offline" || state === "error") ? "Online" : (net.roomCode || "Online");
+        if (detail !== null) setNetDetail(detail);
       }
 
       function updatePeerCount() {
@@ -2916,6 +3368,25 @@
           netPeersCount.textContent = total + " playing";
         }
       }
+
+      function setRelayStrategy(type) {
+        net.relayType = type;
+        btnRelayNostr.classList.toggle("selected", type === "nostr");
+        btnRelayMqtt.classList.toggle("selected", type === "mqtt");
+        if (net.mode === "live" && net.roomCode) {
+          net.join(net.roomCode);
+        }
+      }
+
+      btnRelayNostr.addEventListener("click", () => {
+        audio.click();
+        setRelayStrategy("nostr");
+      });
+
+      btnRelayMqtt.addEventListener("click", () => {
+        audio.click();
+        setRelayStrategy("mqtt");
+      });
 
       btn1p.addEventListener("click", () => {
         audio.click();
@@ -2954,14 +3425,12 @@
       btnJoinRoom.addEventListener("click", () => {
         audio.click();
         net.join(roomCodeInput.value);
-        onlineModal.classList.remove("open");
       });
 
       roomCodeInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           audio.click();
           net.join(roomCodeInput.value);
-          onlineModal.classList.remove("open");
         }
       });
 
@@ -3009,7 +3478,7 @@
         if (!audio.muted) audio.click();
       });
 
-      // Touch buttons for mobile/tablet
+      // Touch buttons for iPad / mobile
       const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
       const touchControls = document.getElementById("touch-controls");
       if (isTouch) touchControls.classList.add("visible");
